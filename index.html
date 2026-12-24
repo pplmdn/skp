@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Laporan Bulanan SKP</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f2f5f0;color:#222}
+  header{background:#2e7d32;color:#fff;padding:16px 20px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
+  .panel{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .form{flex:1 1 380px;max-width:560px}
+  .preview{flex:2 1 520px}
+  label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:14px;font-family:inherit}
+  textarea{min-height:64px;resize:vertical}
+  input[readonly]{background:#eee;color:#555}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  button{background:#2e7d32;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:14px;cursor:pointer;margin:14px 8px 0 0}
+  button.secondary{background:#555}
+  button:hover{opacity:.9}
+  h2{font-size:16px;margin:18px 0 0;border-bottom:2px solid #2e7d32;padding-bottom:4px}
+  .kegiatan{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
+  /* Laporan */
+  #laporan{font-family:"Times New Roman",Times,serif;font-size:14px;line-height:1.5;color:#000}
+  #laporan h3{text-align:center;margin:2px 0;font-size:16px;text-transform:uppercase}
+  #laporan table{border-collapse:collapse;width:100%;margin:8px 0}
+  #laporan th,#laporan td{border:1px solid #000;padding:5px 7px;vertical-align:top;font-size:13.5px}
+  #laporan .ident{width:100%} #laporan .ident td{border:0;padding:2px 6px;vertical-align:top}
+  #laporan .ttd{page-break-inside:avoid;break-inside:avoid} #laporan .ttd td{border:0;text-align:center;width:50%}
+  @page{margin:18mm 15mm}
+  @media print{
+    body{background:#fff}header,.form,.no-print{display:none!important}
+    .wrap{padding:0}.preview{box-shadow:none;padding:0}
+  }
+.spinner{display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid #bbb;border-top-color:#2e7d32;border-radius:50%;animation:putar .7s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+button:disabled{opacity:.65;cursor:wait}
+.ltt-grid{width:100%;border-collapse:collapse;font-size:13px}
+.ltt-grid th,.ltt-grid td{border:1px solid #ccc;padding:4px}
+.ltt-grid input{width:100%;box-sizing:border-box;padding:6px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Generator Laporan Bulanan SKP</h1>
+  <p>Versi 87 — isi yang berubah saja, laporan bulan baru langsung jadi. Data tersimpan di browser ini.</p>
+</header>
+<div class="wrap">
+  <div class="panel form">
+    <label>Kategori Laporan</label>
+    <select id="kategori">
+      <option value="brigade">Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama) — Brigade Pangan</option>
+      <option value="cpcl">Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah</option>
+      <option value="diseminasi">Laporan Kegiatan Diseminasi Informasi Pertanian</option>
+      <option value="hortikultura">Laporan Kegiatan Pendampingan Peningkatan Produksi Hortikultura</option>
+      <option value="ltt">Laporan Kegiatan Luas Tambah Tanam (LTT) Padi dan Jagung</option>
+      <option value="sp-hilirisasi">Pendampingan Hilirisasi Perkebunan</option>
+      <option value="sp-alsintan">Pendampingan Pemanfaatan Alat dan Mesin Pertanian</option>
+      <option value="sp-irigasi">Pendampingan Pemanfaatan Irigasi Perpompaan dan Perpipaan</option>
+      <option value="sp-ternak">Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak</option>
+      <option value="sp-rdkk">Pendampingan RDKK Pupuk Subsidi</option>
+      <option value="sp-csr">Pendampingan Survey Lokasi Cetak Sawah Rakyat (CSR)</option>
+      <option value="sp-statistik">Jumlah Laporan Data Statistik Perkebunan</option>
+      <option value="sp-verval">Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Subsidi</option>
+      <!-- Kategori lain ditambahkan di sini -->
+    </select>
+    <label>Versi Laporan</label>
+    <select id="versiLaporan">
+      <option value="surat">Surat Pernyataan (tidak dilaksanakan)</option>
+      <option value="laporan" selected>Versi 1</option>
+    </select>
+
+    <label>Gemini API Key (untuk generate kalimat AI, tersimpan hanya di browser ini)</label>
+    <input type="password" id="geminiKey" placeholder="Tempel API key Gemini Anda di sini" autocomplete="off">
+    <button type="button" class="secondary" onclick="tesGemini()">Tes Koneksi Gemini</button> <span id="statusGemini" style="font-size:13px"></span>
+    <h2>Identitas</h2>
+    <label>Profil Pengguna</label>
+    <select id="profil">
+      <option value="desman">Desman, S.Agr (terkunci)</option>
+      <option value="baru">Profil Baru / Pengguna Lain</option>
+    </select>
+    <button type="button" class="secondary" id="btnSimpanProfil" style="display:none" onclick="simpanProfil()">Simpan Profil Ini</button>
+    <button type="button" class="secondary" id="btnHapusProfil" style="display:none" onclick="hapusProfil()">Hapus Profil Tersimpan</button>
+    <label>Nama Penyuluh</label><input id="nama" readonly value="DESMAN, S.Agr">
+    <div class="row">
+      <div><label>NIP</label><input id="nip" readonly value="199505312025051002"></div>
+      <div><label>Jabatan</label><input id="jabatan" readonly value="PENYULUH PERTANIAN AHLI PERTAMA"></div>
+    </div>
+    <div class="row">
+      <div><label>Wilayah Kerja</label><input id="wilayah" readonly value="BONDA KASE"></div>
+      <div><label>Bulan Laporan</label><input id="bulan" type="month"></div>
+    </div>
+
+    <div id="formBrigade">
+    <h2>Data Brigade Pangan</h2>
+    <label>Nama Brigade Pangan</label><input id="bpNama" value="Boka Jaya">
+    <div class="row">
+      <div><label>Desa/Kelurahan</label><input id="bpDesa" value="Bonda Kase"></div>
+      <div><label>Komoditi/Usaha</label><input id="bpKomoditi" value="Padi Sawah"></div>
+    </div>
+    <div class="row">
+      <div><label>Luas Garapan (Ha)</label><input id="bpLuas" value="147"></div>
+      <div><label>Jumlah Anggota</label><input id="bpAnggota" value="15"></div>
+      <div><label>Status Kegiatan</label><input id="bpStatus" value="aktif"></div>
+    </div>
+
+    <h2>Kinerja Pendampingan</h2>
+    <div id="daftarKegiatan"></div>
+    <button type="button" class="secondary" onclick="tambahKegiatan()">+ Tambah Kegiatan</button>
+    <button type="button" class="secondary" onclick="kosongkanKegiatan()">Kosongkan Semua Kegiatan</button>
+
+    <h2>Permasalahan &amp; Tindak Lanjut</h2>
+    <button type="button" onclick="sesuaikanMasalah()">✨ Sesuaikan Permasalahan &amp; Tindak Lanjut dengan Kegiatan</button>
+    <label>Permasalahan (satu baris per poin)</label>
+    <textarea id="permasalahan" placeholder="Kosong. Klik tombol Sesuaikan di atas setelah kegiatan digenerate, atau ketik manual satu baris per poin"></textarea>
+    <label>Tindak Lanjut (satu baris per poin)</label>
+    <textarea id="tindakLanjut" placeholder="Kosong. Klik tombol Sesuaikan di atas setelah kegiatan digenerate, atau ketik manual satu baris per poin"></textarea>
+
+    </div>
+    <div id="formCpcl" style="display:none">
+    <textarea id="cpclPembuka" style="display:none"></textarea>
+    <textarea id="cpclKegiatan" style="display:none"></textarea>
+    <h2>Kegiatan Pengawalan dan Pendampingan CPCL</h2>
+
+    <label>Kegiatan Pengawalan dan Pendampingan</label>
+    <div id="daftarKegiatanCpcl"></div>
+    <button type="button" class="secondary" onclick="tambahKegiatanCpcl()">+ Tambah Kegiatan</button>
+    <button type="button" onclick="sesuaikanCpcl()">✨ Sesuaikan Paragraf dengan Kegiatan</button>
+    <label>Hasil Kegiatan (paragraf, {bulan} = bulan laporan)</label>
+    <textarea id="cpclHasil" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Permasalahan CPCL (satu baris per poin, {bulan} = bulan laporan)</label>
+    <textarea id="cpclMasalah" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Tindak Lanjut CPCL (satu baris per poin)</label>
+    <textarea id="cpclTindak" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    </div>
+
+    <div id="formDiseminasi" style="display:none">
+    <h2>Diseminasi Informasi Pertanian</h2>
+    <label>Pangkat / Golongan</label><input id="disPangkat" value="Penata Muda/ III/a">
+    <label>Dasar Pelaksanaan (satu baris per poin)</label>
+    <textarea id="disDasar" readonly>Permentan Nomor 9 Tahun 2023
+Surat BPPSDMP Nomor B-382/SM.120/I.6/02/2026 tentang Pemanggilan Peserta Pelatihan Dasar CPNS Golongan III Gelombang II Tahun 2026</textarea>
+    <label>Materi Diseminasi (satu baris per poin)</label>
+    <textarea id="disMateri" placeholder="Kosong. Terisi otomatis dari kegiatan saat klik Generate, atau ketik manual satu baris per poin"></textarea>
+    <label>Pemantauan Pelaksanaan Kegiatan</label>
+    <div id="daftarDiseminasi"></div>
+    <button type="button" class="secondary" onclick="tambahDiseminasi()">+ Tambah Kegiatan</button>
+    <button type="button" onclick="generateHasilDiseminasi()">✨ Generate Hasil Kegiatan dari Kegiatan</button>
+    <label>Hasil Kegiatan ({bulan} = bulan laporan)</label>
+    <textarea id="disHasil" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    </div>
+
+    <div id="formHortikultura" style="display:none">
+    <h2>Pendampingan Hortikultura</h2>
+    <label>Komoditas (pisahkan dengan koma kalau lebih dari satu)</label><input id="hortiKomoditas" value="Cabai Keriting" placeholder="cth: Cabai Keriting, Tomat, Bawang Merah">
+    <label>WKPP (satu baris per desa)</label>
+    <textarea id="hortiWkpp">Desa Balimbing
+Desa Bonda Kase
+Desa Kampung Sawah
+Desa Patiluban Hilir
+Desa Patiluban Mudik
+Desa Perkebunan Patiluban
+Desa Sinunukan V
+Desa Tegal Sari</textarea>
+    <label>Kecamatan</label><input id="hortiKecamatan" value="Natal">
+    <label>Latar Belakang ({komoditas} = komoditas)</label>
+    <textarea id="hortiLatar">Sektor pertanian khususnya hortikultura memiliki peran penting dalam meningkatkan pendapatan petani dan memenuhi kebutuhan pangan masyarakat. Salah satu komoditas hortikultura yang memiliki nilai ekonomi tinggi adalah {komoditas}. Namun, dalam pelaksanaannya petani masih menghadapi berbagai kendala seperti teknik budidaya yang belum optimal serta belum adanya pengolahan hasil yang dapat meningkatkan nilai tambah. Oleh karena itu, diperlukan kegiatan pendampingan untuk meningkatkan pengetahuan dan keterampilan petani dalam budidaya serta pengolahan {komoditas}.</textarea>
+    <label>Tujuan (satu baris per poin)</label>
+    <textarea id="hortiTujuan">Meningkatkan produksi {komoditas}
+Meningkatkan pengetahuan dan keterampilan petani
+Mendorong pengolahan hasil cabai
+Meningkatkan pendapatan petani</textarea>
+    <label>Sasaran</label>
+    <textarea id="hortiSasaran">Sasaran kegiatan adalah kelompok tani pada wilayah binaan yang meliputi Desa Balimbing, Desa Bonda Kase, Desa Kampung Sawah, Desa Patiluban Hilir, Desa Patiluban Mudik, Desa Perkebunan Patiluban, Desa Sinunukan V, Desa Tegal Sari, Kecamatan Natal.</textarea>
+    <label>Tempat</label><input id="hortiTempat" value="Desa binaan">
+    <label>Kegiatan (keyword, lalu Generate)</label>
+    <input id="hortiKeyword" placeholder="cth: budidaya dan perawatan fase vegetatif (komoditas otomatis ikut)">
+    <label>Jumlah Materi yang Dihasilkan</label>
+    <select id="hortiJumlahMateri">
+      <option value="3">3 materi</option>
+      <option value="4">4 materi</option>
+      <option value="5">5 materi</option>
+      <option value="6" selected>6 materi</option>
+      <option value="7">7 materi</option>
+      <option value="8">8 materi</option>
+      <option value="10">10 materi</option>
+    </select>
+    <button type="button" onclick="generateHortikultura()">✨ Generate Materi, Hasil, Permasalahan, Upaya, Kesimpulan & Saran</button>
+    <button type="button" class="secondary" onclick="generateHortikultura(true)">🔄 Generate Ulang (Hasil Berbeda)</button>
+    <label>Materi (satu baris per poin)</label>
+    <textarea id="hortiMateri" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Metode Pendampingan (satu baris per poin)</label>
+    <textarea id="hortiMetode" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Hasil Kegiatan</label>
+    <textarea id="hortiHasil" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Permasalahan yang Dihadapi</label>
+    <textarea id="hortiMasalah" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Upaya Pemecahan Masalah</label>
+    <textarea id="hortiUpaya" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Kesimpulan ({bulan} = bulan laporan)</label>
+    <textarea id="hortiKesimpulan" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Saran</label>
+    <textarea id="hortiSaran" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    </div>
+
+
+    <div id="formLtt" style="display:none">
+    <h2>Luas Tambah Tanam (LTT)</h2>
+    <label>Kabupaten</label><input id="lttKabupaten" value="Mandailing Natal">
+    <label>WKPP (satu baris per desa)</label>
+    <textarea id="lttWkpp">Desa Balimbing
+Desa Bonda Kase
+Desa Kampung Sawah
+Desa Patiluban Hilir
+Desa Patiluban Mudik
+Desa Perkebunan Patiluban
+Desa Sinunukan V
+Desa Tegal Sari</textarea>
+    <label>Kecamatan</label><input id="lttKecamatan" value="Natal">
+    <label>Latar Belakang</label>
+    <textarea id="lttLatar">Pembangunan sektor pertanian, khususnya tanaman pangan, merupakan bagian penting dalam mendukung ketahanan pangan nasional. Komoditas padi dan jagung menjadi fokus utama karena berperan sebagai sumber pangan masyarakat sekaligus penopang ekonomi petani. Kegiatan Luas Tambah Tanam (LTT) menjadi salah satu indikator dalam mengukur peningkatan intensitas tanam dan optimalisasi lahan pertanian. Dalam hal ini, penyuluh pertanian berperan aktif dalam melakukan pendampingan, pengawalan budidaya, serta monitoring perkembangan luas tanam di wilayah binaan.</textarea>
+    <label>Tujuan (satu baris per poin)</label>
+    <textarea id="lttTujuan">Meningkatkan produksi komoditas pangan utama.
+Mendorong peningkatan luas tanam petani.
+Memantau perkembangan luas tambah tanam di wilayah binaan.
+Mendukung program swasembada pangan.</textarea>
+    <label>Sasaran</label>
+    <textarea id="lttSasaran">Sasaran kegiatan ini adalah petani, kelompok tani (poktan), dan gabungan kelompok tani (gapoktan) di wilayah binaan.</textarea>
+    <label style="display:none">Waktu dan Tempat</label>
+    <textarea id="lttWaktu" style="display:none">Kegiatan monitoring Luas Tambah Tanam (LTT) dilaksanakan selama bulan {bulan} di wilayah kerja penyuluh pertanian yang meliputi 8 desa binaan, antara lain Desa Balimbing, Desa Bonda Kase, Desa Kampung Sawah, Desa Patiluban Hilir, Desa Patiluban Mudik, Desa Perkebunan Patiluban, Desa Sinunukan V, dan Desa Tegal Sari.</textarea>
+    <label style="display:none">Komoditas yang Didampingi</label>
+    <textarea id="lttKomoditas" style="display:none">Pendampingan dan monitoring LTT dilakukan pada komoditas utama yaitu padi sawah dan padi gogo. Kegiatan yang dilakukan meliputi pengamatan fase pertumbuhan tanaman, identifikasi potensi tanam baru, serta evaluasi kesiapan lahan untuk musim tanam berikutnya. Selain itu, penyuluh juga melakukan komunikasi aktif dengan petani terkait rencana tanam, pola tanam, kondisi lahan, serta kendala yang dihadapi dalam pelaksanaan budidaya padi sawah dan padi gogo.</textarea>
+    <label style="display:none">Data Tambahan Luas Tanam</label>
+    <input type="hidden" id="lttKeyword" placeholder="cth: tambahan 32,5 ha, 8 ha oplah Bonda Kase, 24,5 ha reguler Balimbing">
+    <button type="button" onclick="generateLtt()">✨ Generate Hasil, Permasalahan, Upaya & Kesimpulan</button>
+    <button type="button" class="secondary" onclick="generateLtt(true)">🔄 Generate Ulang (Hasil Berbeda)</button>
+    <label style="display:none">Hasil Kegiatan</label>
+    <textarea id="lttHasil" style="display:none">Berdasarkan hasil pendampingan dan monitoring LTT yang dilakukan di wilayah binaan, terdapat tambahan luas tanam komoditas padi sebesar 32,5 ha, yang terdiri dari 8 ha padi sawah (oplah) dan 24,5 ha padi sawah (reguler). Tambahan LTT tersebut diperoleh melalui pemantauan kondisi lahan, koordinasi dengan petani, serta identifikasi potensi lahan yang siap ditanami. Kegiatan pendampingan juga dilakukan untuk memastikan pelaksanaan tanam berjalan sesuai dengan rencana dan mendukung peningkatan luas tanam padi di wilayah binaan.</textarea>
+    <label>Tabel Luas Tambah Tanam per Desa (Ha)</label>
+    <div id="lttGrid"></div>
+    <textarea id="lttTabelDesa" style="display:none"></textarea>
+    <label>Permasalahan yang Dihadapi</label>
+    <textarea id="lttMasalah" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Upaya Pemecahan Masalah</label>
+    <textarea id="lttUpaya" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    <label>Kesimpulan ({bulan} = bulan laporan)</label>
+    <textarea id="lttKesimpulan" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    </div>
+    <div id="formSuratPernyataan" style="display:none">
+    <h2>Surat Pernyataan</h2>
+    <label>Unit Kerja</label><input id="spUnit" value="BPP Patiluban">
+    <label>Kecamatan</label><input id="spKecamatan" value="Natal">
+    <label>Kabupaten</label><input id="spKabupaten" value="Mandailing Natal">
+    <label>Indikator Kinerja SKP</label>
+    <textarea id="spIndikator"></textarea>
+    <label>Alasan Tidak Dilaksanakan</label>
+    <textarea id="spAlasan"></textarea>
+    </div>
+    <h2>Tanda Tangan</h2>
+    <div class="row">
+      <div><label>Tempat</label><input id="ttdTempat" value="Natal"></div>
+      <div><label>Bulan Tanda Tangan</label><input id="ttdBulan" type="month"></div>
+    </div>
+    <div class="row">
+      <div><label>Koordinator BPP</label><input id="koordinator" readonly value="Gustan"></div>
+      <div><label>NIP Koordinator</label><input id="nipKoordinator" readonly value="198707212017061001"></div>
+    </div>
+
+    <div class="row">
+      <div><label>Upload Tanda Tangan Koordinator</label><input type="file" id="ttdKoordinatorFile" accept="image/*"></div>
+      <div><label>Upload Tanda Tangan Penyuluh</label><input type="file" id="ttdPenyuluhFile" accept="image/*"></div>
+    </div>
+    <button type="button" class="secondary" onclick="simpanPdf()">Simpan PDF</button>
+  </div>
+
+  <div class="panel preview">
+    <div id="laporan"></div>
+  </div>
+</div>
+
+<script>
+const NAMA_BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function bulanTeks(v){ if(!v) return ""; const [y,m]=v.split("-"); return NAMA_BULAN[+m-1]+" "+y; }
+function bulanBerikutnya(v){ const [y,m]=v.split("-").map(Number); const d=new Date(y,m,1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+
+const KEGIATAN_AWAL=[
+ {uraian:"Pendampingan dan pengawalan kegiatan tanam padi",lokasi:"Wilayah Binaan",hasil:"Kegiatan tanam padi terlaksana pada lahan seluas 59,5 ha, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan kegiatan tanam di lapangan."},
+ {uraian:"Pendampingan penanganan hama tanaman padi",lokasi:"Wilayah Binaan",hasil:"Dilakukan pemantauan terhadap serangan organisme pengganggu tumbuhan (OPT) pada tanaman padi serta pendampingan kepada petani dalam upaya pengendalian dan penanganan hama."},
+ {uraian:"Pendampingan pembagian bantuan pestisida",lokasi:"Wilayah Binaan",hasil:"Kegiatan pembagian bantuan pestisida kepada kelompok tani/petani penerima manfaat sebagai upaya mendukung pengendalian hama dan penyakit tanaman serta menjaga produktivitas pertanian."}
+];
+
+
+const KAMUS_KEGIATAN=[
+ {kunci:["banjir"],uraian:"Pendampingan dan pemantauan dampak banjir pada lahan pertanian",hasil:"Dilakukan pemantauan terhadap lahan pertanian yang terdampak banjir di wilayah binaan, pendataan luas areal dan komoditi yang terdampak, serta pendampingan kepada petani terkait penanganan dan pemulihan lahan pascabanjir."},
+ {kunci:["kekeringan"],uraian:"Pendampingan dan pemantauan dampak kekeringan pada lahan pertanian",hasil:"Dilakukan pemantauan terhadap lahan pertanian yang terdampak kekeringan di wilayah binaan, pendataan luas areal terdampak, serta koordinasi dengan kelompok tani terkait upaya pemenuhan kebutuhan air."},
+ {kunci:["longsor"],uraian:"Pendampingan dan pemantauan dampak longsor pada lahan pertanian",hasil:"Dilakukan pemantauan terhadap lahan pertanian yang terdampak longsor di wilayah binaan serta pendataan kerusakan dan koordinasi tindak lanjut penanganan bersama pihak terkait."},
+ {kunci:["persiapan panen","siap panen"],uraian:"Pendampingan persiapan panen padi",hasil:"Dilakukan pendampingan dan pemantauan terhadap kesiapan panen padi di wilayah binaan, meliputi pengecekan kondisi tanaman, kesiapan tenaga kerja dan alat panen, serta koordinasi dengan kelompok tani terkait penentuan waktu panen yang tepat."},
+ {kunci:["panen"],uraian:"Pendampingan dan pengawalan kegiatan panen padi",hasil:"Kegiatan panen padi terlaksana di wilayah binaan, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan panen di lapangan guna memastikan hasil panen tertangani dengan baik."},
+ {kunci:["tanam","penanaman"],uraian:"Pendampingan dan pengawalan kegiatan tanam padi",hasil:"Kegiatan tanam padi terlaksana di wilayah binaan, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan kegiatan tanam di lapangan."},
+ {kunci:["olah lahan","pengolahan lahan","bajak"],uraian:"Pendampingan pengolahan lahan",hasil:"Dilakukan pendampingan dan pemantauan terhadap kegiatan pengolahan lahan di wilayah binaan sebagai persiapan musim tanam, termasuk koordinasi ketersediaan alat dan mesin pertanian."},
+ {kunci:["hama","opt","penyakit"],uraian:"Pendampingan penanganan hama tanaman padi",hasil:"Dilakukan pemantauan terhadap serangan organisme pengganggu tumbuhan (OPT) pada tanaman padi serta pendampingan kepada petani dalam upaya pengendalian dan penanganan hama."},
+ {kunci:["pestisida","bantuan pestisida"],uraian:"Pendampingan pembagian bantuan pestisida",hasil:"Kegiatan pembagian bantuan pestisida kepada kelompok tani/petani penerima manfaat sebagai upaya mendukung pengendalian hama dan penyakit tanaman serta menjaga produktivitas pertanian."},
+ {kunci:["pupuk","pemupukan"],uraian:"Pendampingan pemupukan tanaman padi",hasil:"Dilakukan pendampingan kepada petani terkait pemupukan berimbang sesuai rekomendasi, serta pemantauan ketersediaan dan penyaluran pupuk bersubsidi di wilayah binaan."},
+ {kunci:["benih","bantuan benih"],uraian:"Pendampingan pembagian bantuan benih",hasil:"Kegiatan pembagian bantuan benih kepada kelompok tani/petani penerima manfaat serta pendampingan terkait penggunaan benih unggul bersertifikat."},
+ {kunci:["alsintan","alat mesin","traktor"],uraian:"Pendampingan pemanfaatan alat dan mesin pertanian",hasil:"Dilakukan pendampingan dan pemantauan terhadap pemanfaatan alat dan mesin pertanian oleh kelompok tani/brigade pangan guna mendukung percepatan pengolahan lahan dan tanam."},
+ {kunci:["irigasi","air","pengairan"],uraian:"Pendampingan pembuatan/pengelolaan irigasi dan ketersediaan air",hasil:"Dilakukan pemantauan kondisi jaringan irigasi dan ketersediaan air di wilayah binaan serta koordinasi dengan kelompok tani terkait pengaturan giliran air."},
+ {kunci:["pertemuan","musyawarah","rapat"],uraian:"Pertemuan dan musyawarah kelompok tani",hasil:"Dilakukan pertemuan dengan pengurus dan anggota kelompok tani/brigade pangan untuk membahas rencana kegiatan, kendala di lapangan, serta tindak lanjut pendampingan pada periode berikutnya."},
+ {kunci:["pelatihan","bimbingan teknis","bimtek"],uraian:"Pendampingan pelatihan/bimbingan teknis petani",hasil:"Dilakukan pendampingan kegiatan pelatihan/bimbingan teknis bagi petani guna meningkatkan pengetahuan dan keterampilan dalam penerapan teknologi budidaya pertanian."},
+ {kunci:["monitoring","pemantauan","evaluasi"],uraian:"Monitoring dan evaluasi kegiatan brigade pangan",hasil:"Dilakukan monitoring dan evaluasi terhadap pelaksanaan kegiatan brigade pangan di wilayah binaan, meliputi capaian kegiatan, kendala yang dihadapi, serta rencana tindak lanjut."},
+ {kunci:["data","pendataan","pemutakhiran"],uraian:"Pemutakhiran data kelompok tani dan brigade pangan",hasil:"Dilakukan pemutakhiran data kelompok tani dan brigade pangan di wilayah binaan sebagai bahan perencanaan dan pengusulan program bantuan pemerintah."},
+ {kunci:["gkp","harga gabah","penjualan gabah"],uraian:"Pemantauan harga gabah kering panen (GKP)",hasil:"Dilakukan pemantauan harga gabah kering panen (GKP) di wilayah binaan serta pendampingan kepada petani terkait pemasaran hasil panen."}
+];
+function susunKamus(btn){
+  const box=btn.closest(".kegiatan");
+  const kunciAsli=box.querySelector(".k-uraian").value.trim();
+  const kunci=kunciAsli.toLowerCase();
+  if(!kunci){alert("Ketik kata kuncinya dulu di kolom Uraian Kegiatan, misal: banjir");return;}
+  const komoditi=["biji bunga matahari", "kacang pistachio", "bunga matahari", "kacang panjang", "cengkeh unggul", "jagung hibrida", "kacang tunggak", "singkong karet", "rumput setaria", "kacang almond", "kelapa genjah", "habbatussauda", "kedelai hitam", "kacang polong", "kopi liberika", "kacang kenari", "bawang bombay", "kelapa kopyor", "vanili unggul", "biji semangka", "kemiri sunan", "kacang bogor", "jamur merang", "padi hibrida", "kopi robusta", "kopi arabika", "kakao unggul", "kelapa dalam", "pinang sirih", "kelapa sawit", "jagung manis", "mahkota dewa", "kumis kucing", "biji selasih", "kacang kapri", "jintan hitam", "jati belanda", "kacang hijau", "bawang putih", "sawit unggul", "jamur kuping", "bawang merah", "karet unggul", "rumput gajah", "kacang merah", "kacang tanah", "kunyit putih", "cabai merah", "bawang prei", "jarak pagar", "daun kunyit", "jeruk lemon", "serai dapur", "daun pisang", "bawang daun", "lada unggul", "sereh wangi", "kembang kol", "labu kuning", "jamur tiram", "temu mangga", "daun sendok", "serat nanas", "lidah buaya", "jeruk nipis", "kacang koro", "kopi unggul", "pala unggul", "temu giring", "kacang arab", "rumput odot", "cabai rawit", "daun bawang", "daun pandan", "kacang mete", "kayu putih", "teh unggul", "temu kunci", "padi sawah", "temu ireng", "daun salam", "biji wijen", "jambu biji", "pala banda", "kayu manis", "indigofera", "kurma ajwa", "timun suri", "jeruk siam", "kelengkeng", "daun jeruk", "lempuyang", "strawberi", "kedondong", "brotowali", "tempuyung", "kaliandra", "asam jawa", "biji labu", "buah naga", "jambu air", "asparagus", "ubi jalar", "triticale", "padi gogo", "daun ungu", "labu siam", "flamboyan", "peterseli", "belimbing", "nyamplung", "iles-iles", "buckwheat", "fenugreek", "sambiloto", "temulawak", "daun dewa", "kedawung", "tembakau", "pulosari", "mentimun", "ketumbar", "kapulaga", "lengkeng", "lengkuas", "hazelnut", "kangkung", "amaranth", "singkong", "ketapang", "beringin", "rosemary", "ceplukan", "semangka", "beluntas", "rambutan", "trembesi", "ciplukan", "cempedak", "kastanye", "berangan", "ubi kayu", "mengkudu", "alfalfa", "takokak", "manggis", "meranti", "angsana", "cokelat", "rasberi", "bintaro", "lamtoro", "jewawut", "kecipir", "ginseng", "ganyong", "kesambi", "alpukat", "brokoli", "bluberi", "kentang", "cengkeh", "kenikir", "kedelai", "pegagan", "seledri", "cendana", "langsat", "meniran", "markisa", "jengkol", "kemangi", "jinten", "wortel", "akasia", "pepaya", "kelapa", "gambir", "barley", "anggur", "mangga", "porang", "jagung", "pakcoy", "bangle", "nangka", "mahoni", "dlingo", "buncis", "pandan", "sengon", "walnut", "kenari", "sorgum", "zaitun", "kunyit", "gandum", "durian", "delima", "leunca", "pisang", "persik", "merica", "kencur", "pinang", "selada", "bidara", "vanili", "atsiri", "secang", "gaharu", "blewah", "quinoa", "dringo", "gambas", "terong", "kemiri", "sirsak", "nanas", "kwaci", "bambu", "oyong", "salam", "fonio", "salak", "kubis", "katuk", "kakao", "serai", "mimba", "garut", "milet", "gamal", "kapri", "kapas", "tomat", "sawit", "sereh", "kurma", "sukun", "jambu", "kamut", "nilam", "bayam", "spelt", "melon", "pecan", "wijen", "karet", "jarak", "ranti", "suweg", "sisal", "matoa", "jamur", "jeruk", "abaka", "kelor", "jelai", "talas", "sirih", "cabai", "timun", "petai", "legum", "rotan", "haver", "pala", "teff", "adas", "labu", "sagu", "apel", "duku", "mete", "padi", "tebu", "tuba", "pare", "kiwi", "waru", "kina", "mint", "chia", "sawi", "laos", "enau", "aren", "rami", "sawo", "kopi", "plum", "jati", "leci", "ulin", "jahe", "jute", "asam", "soba", "fuli", "ceri", "lada", "oat", "pir", "teh", "tin", "rye"].find(k=>new RegExp("(^|\\s)"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\s|$)").test(kunci));
+  let cocok=null;
+  if(komoditi && (kunci.includes("hama")||kunci.includes("penyakit")||kunci.includes("opt"))){
+    cocok={uraian:"Pendampingan penanganan hama dan penyakit tanaman "+komoditi,
+      hasil:"Dilakukan pemantauan terhadap serangan organisme pengganggu tumbuhan (OPT) pada tanaman "+komoditi+" di wilayah binaan serta pendampingan kepada petani dalam upaya pengendalian hama dan penyakit secara terpadu guna menjaga produktivitas tanaman."};
+  }else if(komoditi && kunci.includes("panen")){
+    cocok={uraian:"Pendampingan dan pengawalan kegiatan panen "+komoditi,
+      hasil:"Kegiatan panen "+komoditi+" terlaksana di wilayah binaan, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan panen dan penanganan hasil panen di lapangan."};
+  }else if(komoditi && (kunci.includes("tanam")||kunci.includes("penanaman"))){
+    cocok={uraian:"Pendampingan dan pengawalan kegiatan tanam "+komoditi,
+      hasil:"Kegiatan tanam "+komoditi+" terlaksana di wilayah binaan, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan kegiatan tanam di lapangan."};
+  }else if(komoditi && (kunci.includes("pupuk")||kunci.includes("pemupukan"))){
+    cocok={uraian:"Pendampingan pemupukan tanaman "+komoditi,
+      hasil:"Dilakukan pendampingan kepada petani terkait pemupukan tanaman "+komoditi+" secara berimbang sesuai rekomendasi, serta pemantauan ketersediaan pupuk di wilayah binaan."};
+  }else if(komoditi && (kunci.includes("monitoring")||kunci.includes("pemantauan"))){
+    const mUmur=kunci.match(/(\d+)\s*(hst|hari setelah tanam)/);
+    const umur=mUmur?(" berumur "+mUmur[1]+" HST"):"";
+    cocok={uraian:"Monitoring pertumbuhan tanaman "+komoditi+(mUmur?(" umur "+mUmur[1]+" HST"):""),
+      hasil:"Dilakukan monitoring dan pemantauan terhadap pertumbuhan tanaman "+komoditi+umur+" di wilayah binaan, meliputi kondisi pertumbuhan, serangan organisme pengganggu tumbuhan (OPT), serta pendampingan pemeliharaan tanaman kepada petani."};
+  }else if(komoditi){
+    cocok={uraian:"Pendampingan budidaya tanaman "+komoditi,
+      hasil:"Dilakukan pendampingan dan pemantauan terhadap kegiatan budidaya tanaman "+komoditi+" di wilayah binaan, meliputi kondisi pertumbuhan tanaman, pemeliharaan, serta koordinasi dengan petani terkait kendala dan tindak lanjut di lapangan."};
+  }else{
+    cocok=KAMUS_KEGIATAN.find(k=>k.kunci.some(x=>kunci.includes(x)));
+  }
+  const mPanjang=kunci.match(/(\d+(?:[.,]\d+)?)\s*(meter|m|km)\b/);
+  const mLuas=kunci.match(/(\d+(?:[.,]\d+)?)\s*(ha|hektar|hektare)/);
+  if(cocok && mLuas){
+    const luas=mLuas[1].replace(".",",")+" ha";
+    cocok={uraian:cocok.uraian,hasil:cocok.hasil.replace(/di wilayah binaan/, "pada lahan seluas "+luas+" di wilayah binaan").replace(/terlaksana pada lahan seluas [^,]+,/, "terlaksana pada lahan seluas "+luas+",")};
+    if(!cocok.hasil.includes(luas)) cocok.hasil=cocok.hasil.replace(/\.$/,"")+" pada lahan seluas "+luas+".";
+  }
+  if(cocok && mPanjang && !mLuas){
+    const pj=mPanjang[1].replace(".",",")+" "+(mPanjang[2]==="m"?"meter":mPanjang[2]);
+    cocok={uraian:cocok.uraian,hasil:cocok.hasil.replace(/\.$/,"")+" sepanjang "+pj+"."};
+  }
+  if(cocok){
+    box.querySelector(".k-uraian").value=cocok.uraian;
+    box.querySelector(".k-hasil").value=cocok.hasil; box.querySelector(".k-hasil").dataset.otomatis="1";
+  }else{
+    if(kunci.split(" ").length<=2){
+      box.querySelector(".k-uraian").value="Pendampingan budidaya tanaman "+kunci;
+      box.querySelector(".k-hasil").value="Dilakukan pendampingan dan pemantauan terhadap kegiatan budidaya tanaman "+kunci+" di wilayah binaan, meliputi kondisi pertumbuhan tanaman, pemeliharaan, serta koordinasi dengan petani terkait kendala dan tindak lanjut di lapangan.";
+    }else{
+      box.querySelector(".k-uraian").value="Pendampingan "+kunci;
+      box.querySelector(".k-hasil").value="Dilakukan pendampingan dan pemantauan terhadap kegiatan "+kunci+" di wilayah binaan, serta koordinasi dengan kelompok tani/brigade pangan terkait pelaksanaan dan tindak lanjut kegiatan tersebut.";
+    }
+    box.querySelector(".k-hasil").dataset.otomatis="1";
+  }
+  const frasa=kunciAsli.charAt(0).toUpperCase()+kunciAsli.slice(1);
+  box.querySelector(".k-uraian").value=frasa;
+  // Frasa keyword dipertahankan persis (termasuk huruf kapital seperti HST);
+  // kalimat pendukung tidak mengulang "Dilakukan" dan tidak menumpuk
+  // kalau kegiatan di-unlock lalu di-Enter lagi.
+  const frasaTengah=/^[A-Z][a-z]/.test(kunciAsli)?kunciAsli.charAt(0).toLowerCase()+kunciAsli.slice(1):kunciAsli;
+  let hasilAwal=box.querySelector(".k-hasil").value.trim();
+  let awalan;
+  if(/hama|penyakit|opt/.test(kunci)) awalan="Dilakukan pemantauan dan pendampingan penanganan "+frasaTengah+" di wilayah binaan. ";
+  else if(/banjir|kekeringan|longsor/.test(kunci)) awalan="Dilakukan pemantauan dan pendataan dampak "+frasaTengah+" di wilayah binaan. ";
+  else if(/monitoring|pemantauan|pertemuan|musyawarah|pelatihan|bimtek|pendataan|pemutakhiran/.test(kunci)) awalan="Dilakukan "+frasaTengah+" di wilayah binaan. ";
+  else awalan="Dilakukan pendampingan dan pengawalan kegiatan "+frasaTengah+" di wilayah binaan. ";
+  if(hasilAwal.startsWith(awalan)) hasilAwal=hasilAwal.slice(awalan.length);
+  if(/^Selanjutnya, /.test(hasilAwal)) hasilAwal=hasilAwal.replace(/^Selanjutnya, ([a-z])/,(_,c)=>c.toUpperCase());
+  const pendukung=hasilAwal?"Selanjutnya, "+hasilAwal.charAt(0).toLowerCase()+hasilAwal.slice(1):"";
+  box.querySelector(".k-hasil").value=awalan+pendukung;
+  generate();
+}
+
+
+async function tesGemini(){
+  const key=($("geminiKey")?.value||"").trim();
+  const st=$("statusGemini");
+  if(!key){st.textContent="❌ API key masih kosong";return;}
+  st.textContent="⏳ Menghubungi Gemini...";
+  try{
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:"Balas hanya: OK"}]}]})});
+    const data=await res.json().catch(()=>({}));
+    if(res.ok) st.textContent="✅ Gemini terhubung, AI siap dipakai";
+    else st.textContent="❌ Gagal HTTP "+res.status+": "+(data.error?.message||"periksa API key");
+  }catch(e){ st.textContent="❌ Tidak bisa menghubungi Gemini dari halaman ini ("+e.message+"). Coba buka file ini di Chrome."; }
+}
+async function susunKalimat(btn){
+  const box=btn.closest(".kegiatan");
+  const keyword=box.querySelector(".k-uraian").value.trim();
+  const key=($("geminiKey")?.value||"").trim();
+  if(!keyword){alert("Ketik kata kuncinya dulu di kolom Uraian Kegiatan");return;}
+  if(!key){ susunKamus(btn); return; }
+  const tombol=box.querySelector("button");
+  const labelAsli=tombol.textContent; tombol.disabled=true; tombol.textContent="⏳ AI sedang menyusun...";
+  // Kata keyword yang wajib muncul utuh di hasil AI. Token berhuruf kapital/
+  // berangka (HST, 40, 60) dicek persis; kata biasa boleh kapital di awal kalimat.
+  const kataWajib=keyword.split(/\s+/).map(k=>k.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"")).filter(Boolean);
+  const kataHilang=(uraian,hasil)=>{
+    const gabungan=uraian+" "+hasil;
+    return kataWajib.filter(k=>{
+      if(/[A-Z0-9]/.test(k)) return !gabungan.includes(k);
+      return !gabungan.toLowerCase().includes(k.toLowerCase());
+    });
+  };
+  try{
+    let hasil=null, hilang=[];
+    for(let percobaan=0;percobaan<2;percobaan++){
+      const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan bulanan resmi.
+Kata kunci kegiatan dari penyuluh: "${keyword}"
+Komoditas/usaha brigade pangan: "${$("bpKomoditi")?.value||""}". Uraian dan hasil HARUS spesifik sesuai komoditas tersebut; bila kata kunci belum menyebut komoditas, tambahkan nama komoditasnya.
+Buat JSON persis format {"uraian":"...","hasil":"..."} tanpa teks lain.
+Aturan wajib:
+1. TIDAK ADA kata dari kata kunci yang dihapus atau diubah, termasuk angka, satuan, dan huruf kapital seperti HST. Semua kata kata kunci harus muncul utuh, boleh ditambah kata penghubung/penjelas di sekitarnya.
+2. "uraian" adalah frasa kegiatan yang rapi dan resmi, maksimal 12 kata.
+3. "hasil" adalah 2-3 kalimat laporan resmi yang manusiawi dan masuk akal tentang kegiatan tersebut di wilayah binaan, menyebut hasil/output kegiatannya.
+4. Bahasa Indonesia baku, gaya laporan kinerja penyuluh pertanian.`+
+        (hilang.length?`\nPERBAIKAN: jawaban sebelumnya menghilangkan/mengubah kata ini: ${hilang.join(", ")}. Tulis ulang dan pastikan kata tersebut muncul persis seperti itu.`:"");
+      const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","x-goog-api-key":key},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+          generationConfig:{responseMimeType:"application/json",temperature:0.4}})
+      });
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok) throw new Error("HTTP "+res.status+(data.error?.message?": "+data.error.message:""));
+      const teks=data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"";
+      hasil=JSON.parse(teks);
+      if(!hasil.uraian||!hasil.hasil) throw new Error("format AI tidak lengkap");
+      hilang=kataHilang(hasil.uraian,hasil.hasil);
+      if(!hilang.length) break;
+    }
+    if(hilang.length) throw new Error("AI menghilangkan/mengubah kata: "+hilang.join(", "));
+    box.querySelector(".k-uraian").value=hasil.uraian;
+    box.querySelector(".k-hasil").value=hasil.hasil;
+    box.querySelector(".k-hasil").dataset.otomatis="1";
+    const st=$("statusGemini"); if(st) st.textContent="✅ Kalimat terakhir disusun AI Gemini";
+    generate();
+  }catch(e){
+    const st=$("statusGemini"); if(st) st.textContent="❌ AI gagal: "+e.message+" — memakai kamus bawaan";
+    susunKamus(btn);
+    alert("AI Gemini gagal: "+e.message+"\n\nHasil yang tampil memakai kamus bawaan. Kalau ini di panel chat, buka file webapp di Chrome lalu coba lagi.");
+  }finally{
+    tombol.textContent=labelAsli;
+    tombol.disabled=false;
+    tombol.blur(); // Enter berikutnya tidak boleh ikut mengklik tombol ini
+  }
+}
+function kunciKegiatan(box,kunci=true){
+  box.querySelectorAll("input,textarea").forEach(el=>{el.readOnly=kunci;});
+  box.querySelectorAll("button").forEach(b=>{
+    if(b.classList.contains("k-kunci-btn")){ b.textContent=kunci?"🔒 Terkunci — Klik untuk Unlock":"🔓 Kunci Kegiatan"; }
+    else b.disabled=kunci;
+  });
+  box.style.opacity=kunci?"0.85":"1";
+  box.dataset.terkunci=kunci?"1":"";
+}
+function toggleKunci(btn){ const box=btn.closest(".kegiatan"); kunciKegiatan(box,box.dataset.terkunci!=="1"); }
+
+function kosongkanKegiatan(){
+  if(!confirm("Hapus semua kegiatan yang tersimpan di browser ini?")) return;
+  document.querySelectorAll("#daftarKegiatan .kegiatan").forEach(el=>el.remove());
+  generate();
+}
+function tambahKegiatan(data={}){
+  const div=document.createElement("div"); div.className="kegiatan";
+  div.innerHTML=`
+    <label>Uraian Kegiatan (ketik kata kunci, lalu tekan Enter)</label><input class="k-uraian" value="${esc(data.uraian||"")}" placeholder="cth: monitoring hama padi 40 HST">
+    <button type="button" style="margin:8px 0 0" onclick="susunKalimat(this)">✨ Generate Uraian &amp; Hasil</button> <button type="button" class="secondary" style="margin:8px 0 0" onclick="susunKalimat(this)">🔄 Generate Ulang</button>
+    <label>Lokasi</label><input class="k-lokasi" value="${esc(data.lokasi||"")}" placeholder="cth: Wilayah Binaan / Desa Bonda Kase">
+    <label>Hasil/Output</label><textarea class="k-hasil" placeholder="Hasil generate akan tampil di sini, bisa diedit manual">${esc(data.hasil||"")}</textarea>
+    <button type="button" class="secondary" onclick="this.parentElement.remove();generate()">Hapus</button>`;
+  $("daftarKegiatan").appendChild(div);
+  div.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",generate));
+  const kunciEl={value:""}, uraianEl=div.querySelector(".k-uraian"), hasilEl=div.querySelector(".k-hasil");
+  const otomatis=()=>{
+    const teks=(kunciEl.value||uraianEl.value).trim().toLowerCase();
+    if(teks.length<3) return;
+    const cocok=KAMUS_KEGIATAN.find(k=>k.kunci.some(x=>teks===x||teks.includes(x)));
+    if(cocok && (!hasilEl.value.trim() || hasilEl.dataset.otomatis==="1")){
+      uraianEl.value=cocok.uraian; hasilEl.value=cocok.hasil; hasilEl.dataset.otomatis="1"; generate();
+    }
+  };
+  
+  // generate hanya via Enter / tombol, bukan saat klik di tempat lain
+  uraianEl.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); susunKalimat(uraianEl); }
+  });
+  hasilEl.addEventListener("input",()=>{hasilEl.dataset.otomatis="";});
+
+}
+function ambilKegiatan(){
+  return [...document.querySelectorAll("#daftarKegiatan .kegiatan")].map(d=>({
+    uraian:d.querySelector(".k-uraian").value,
+    lokasi:d.querySelector(".k-lokasi").value,
+    hasil:d.querySelector(".k-hasil").value
+  })).filter(k=>k.uraian.trim());
+}
+
+function rapiNama(s){
+  const singkatan=new Set(["WKPP","NIP","BPP","CPCL","LTT","CSR","SKP","OPT","HST","III/A"]);
+  return String(s??"").split(/(\s+)/).map(w=>{
+    const up=w.toUpperCase();
+    if(singkatan.has(up)) return up;
+    if(w.includes(".")) return w; // gelar/singkatan bertitik tampil sesuai input, mis. S.Agr
+    if(!/[A-Z]/.test(w)) return w.charAt(0).toUpperCase()+w.slice(1);
+    if(w===w.toUpperCase()) return w.charAt(0)+w.slice(1).toLowerCase();
+    return w;
+  }).join("");
+}
+function kapitalAwal(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function poin(teks){
+  return teks.split("\n").map(s=>s.trim()).filter(Boolean)
+    .map((s,i)=>`${i+1}. ${esc(kapitalAwal(s))}`).join("<br>");
+}
+
+
+const INDIKATOR_KATEGORI={
+ brigade:["Pendampingan Brigade Pangan","tidak terdapat brigade pangan di wilayah binaan saya"],
+ cpcl:["Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah","tidak terdapat program/kegiatan CPCL bantuan pemerintah di wilayah binaan saya"],
+ diseminasi:["Laporan Kegiatan Diseminasi Informasi Pertanian","tidak terdapat kegiatan diseminasi informasi pertanian di wilayah binaan saya"],
+ hortikultura:["Pendampingan Peningkatan Produksi Hortikultura","tidak terdapat kegiatan pendampingan hortikultura di wilayah binaan saya"],
+ ltt:["Luas Tambah Tanam (LTT) Padi dan Jagung","tidak terdapat kegiatan luas tambah tanam padi dan jagung di wilayah binaan saya"]
+};
+function versiSurat(){return $("versiLaporan").value==="surat";}
+function gantiKategori(){
+  const k=$("kategori").value;
+  if(k.startsWith("sp-")) $("versiLaporan").value="surat";
+  const surat=versiSurat();
+  $("formBrigade").style.display=!surat&&k==="brigade"?"":"none";
+  $("formCpcl").style.display=!surat&&k==="cpcl"?"":"none";
+  $("formDiseminasi").style.display=!surat&&k==="diseminasi"?"":"none";
+  $("formHortikultura").style.display=!surat&&k==="hortikultura"?"":"none";
+  $("formLtt").style.display=!surat&&k==="ltt"?"":"none";
+  $("formSuratPernyataan").style.display=surat?"":"none";
+  if(DATA_SP[k]){ $("spIndikator").value=DATA_SP[k][0]; $("spAlasan").value=DATA_SP[k][1]; }
+  else if(surat&&INDIKATOR_KATEGORI[k]){ $("spIndikator").value=INDIKATOR_KATEGORI[k][0]; $("spAlasan").value=INDIKATOR_KATEGORI[k][1]; }
+  generate();
+}
+function generateCpcl(bulan){
+  const ganti=s=>s.replaceAll("{bulan}",bulan);
+  $("laporan").innerHTML=`
+  <h3>Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td>: ${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</td></tr>
+    <tr><td>NIP</td><td>: ${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>: ${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>Wilayah Kerja</td><td>: ${esc(rapiNama($("wilayah").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>: Natal</td></tr>
+    <tr><td>Kabupaten</td><td>: Mandailing Natal</td></tr>
+    <tr><td>Periode</td><td>: ${esc(bulan)}</td></tr>
+  </table>
+  <p><b>A. Kegiatan Pengawalan dan Pendampingan</b></p>
+  <p>${poin([...document.querySelectorAll(".cpcl-kegiatan .c-uraian")].map(i=>i.value.trim()).filter(Boolean).join("\n"))}</p>
+  <p><b>B. Hasil Kegiatan</b></p><p style="text-align:justify">${esc(ganti($("cpclHasil").value))}</p>
+  <p><b>C. Permasalahan</b></p><p>${poin(ganti($("cpclMasalah").value))}</p>
+  <p><b>D. Tindak Lanjut</b></p><p>${poin(ganti($("cpclTindak").value))}</p>
+  <p><b>E. Penutup</b></p>
+  <p style="text-align:justify">Demikian laporan pengawalan dan pendampingan CPCL bantuan pemerintah ini dibuat sebagai bentuk pertanggungjawaban pelaksanaan tugas di lapangan serta sebagai dokumentasi kegiatan pemantauan dan pendampingan kelompok tani di wilayah binaan ${esc(rapiNama($("wilayah").value))}.</p>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>Koordinator BPP</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>`;
+}
+
+const PETA_MASALAH=[
+ {kunci:["banjir"],masalah:"Sebagian lahan pertanian di wilayah binaan terdampak banjir sehingga mengganggu kegiatan budidaya dan berpotensi menurunkan hasil panen.",tindak:"Melakukan pendataan luas lahan dan komoditi yang terdampak banjir serta pendampingan pemulihan lahan pascabanjir bersama kelompok tani."},
+ {kunci:["kekeringan"],masalah:"Ketersediaan air terbatas akibat kekeringan sehingga pertumbuhan tanaman di sebagian wilayah binaan terganggu.",tindak:"Melakukan koordinasi pengelolaan air dan pendampingan petani dalam upaya pemenuhan kebutuhan air tanaman."},
+ {kunci:["hama","penyakit","opt"],masalah:"Serangan organisme pengganggu tumbuhan (OPT) masih ditemukan pada tanaman petani dan berpotensi menurunkan produktivitas apabila tidak segera dikendalikan.",tindak:"Melakukan pemantauan OPT secara berkala dan pendampingan pengendalian hama dan penyakit secara terpadu kepada petani."},
+ {kunci:["panen"],masalah:"Ketersediaan tenaga kerja dan alat panen pada waktu tertentu masih terbatas sehingga pelaksanaan panen perlu penjadwalan yang tepat.",tindak:"Mendorong koordinasi kelompok tani/brigade pangan dalam penyediaan tenaga kerja dan alat panen serta penentuan waktu panen yang sesuai."},
+ {kunci:["tanam","penanaman","olah lahan","pengolahan lahan"],masalah:"Pengolahan lahan dan penanaman perlu disesuaikan dengan kondisi air dan kesiapan lahan di wilayah binaan.",tindak:"Melakukan koordinasi dengan petani dan kelompok tani terkait kesiapan lahan, ketersediaan air, serta penentuan waktu tanam yang sesuai."},
+ {kunci:["pupuk","pemupukan"],masalah:"Ketersediaan dan ketepatan waktu penyaluran pupuk bersubsidi masih menjadi kendala bagi sebagian petani.",tindak:"Melakukan pemantauan penyaluran pupuk bersubsidi dan pendampingan pemupukan berimbang sesuai rekomendasi."},
+ {kunci:["pestisida"],masalah:"Kebutuhan sarana pengendalian hama dan penyakit tanaman di tingkat petani masih terbatas.",tindak:"Mengawal pembagian bantuan pestisida agar tepat sasaran dan mendampingi petani dalam penggunaannya sesuai anjuran."},
+ {kunci:["benih"],masalah:"Ketersediaan benih unggul bersertifikat di tingkat petani masih terbatas.",tindak:"Mengawal pembagian bantuan benih dan mendorong penggunaan benih unggul bersertifikat oleh kelompok tani."},
+ {kunci:["alsintan","alat","traktor"],masalah:"Ketersediaan alat dan mesin pertanian masih terbatas dibandingkan luas lahan yang harus dikerjakan.",tindak:"Mendorong koordinasi pemanfaatan alsintan secara bergiliran melalui kelompok tani/brigade pangan."},
+ {kunci:["irigasi","air","pengairan"],masalah:"Kondisi jaringan irigasi dan ketersediaan air di sebagian wilayah binaan belum optimal.",tindak:"Melakukan pemantauan jaringan irigasi dan koordinasi pengaturan giliran air bersama kelompok tani."},
+ {kunci:["cabai","jagung","kedelai","bawang","tomat","terong","budidaya"],masalah:"Budidaya tanaman hortikultura/palawija di wilayah binaan masih menghadapi kendala sarana produksi dan serangan OPT.",tindak:"Melakukan pendampingan budidaya secara berkala, pemantauan OPT, dan koordinasi pemenuhan sarana produksi bersama kelompok tani."}
+];
+function sesuaikanMasalah(){
+  const teks=ambilKegiatan().map(k=>k.uraian.toLowerCase()).join(" ");
+  const masalah=[],tindak=[];
+  PETA_MASALAH.forEach(p=>{
+    if(p.kunci.some(k=>teks.includes(k)) && !masalah.includes(p.masalah)){
+      masalah.push(p.masalah); tindak.push(p.tindak);
+    }
+  });
+  if(!masalah.length){
+    masalah.push("Kondisi cuaca dan ketersediaan sarana pendukung masih menjadi kendala dalam pelaksanaan kegiatan di lapangan.");
+    tindak.push("Melakukan pendampingan dan pemantauan secara berkala terhadap kegiatan di wilayah binaan.");
+  }
+  $("permasalahan").value=masalah.slice(0,4).join("\n");
+  $("tindakLanjut").value=tindak.slice(0,4).join("\n");
+  generate();
+}
+
+let TTD={koordinator:"",penyuluh:""};
+try{TTD=JSON.parse(localStorage.getItem("skp-ttd"))||TTD;}catch(e){}
+function imgTtd(siapa){ return TTD[siapa]?`<img src="${TTD[siapa]}" width="170" height="80" style="width:170px;height:80px;object-fit:contain">`:""; }
+function pasangUploadTtd(){
+  [["ttdKoordinatorFile","koordinator"],["ttdPenyuluhFile","penyuluh"]].forEach(([id,siapa])=>{
+    const el=$(id); if(!el) return;
+    el.addEventListener("change",()=>{
+      const f=el.files[0]; if(!f) return;
+      const r=new FileReader();
+      r.onload=()=>{ TTD[siapa]=r.result; try{localStorage.setItem("skp-ttd",JSON.stringify(TTD));}catch(e){} generate(); };
+      r.readAsDataURL(f);
+    });
+  });
+}
+
+const PROFIL_DESMAN={nama:"DESMAN, S.Agr",nip:"199505312025051002",jabatan:"PENYULUH PERTANIAN AHLI PERTAMA",wilayah:"BONDA KASE",koordinator:"Gustan",nipKoordinator:"198707212017061001"};
+function terapkanProfil(){
+  const mode=$("profil").value;
+  const terkunci=mode==="desman";
+  ["nama","nip","jabatan","wilayah","koordinator","nipKoordinator"].forEach(id=>{$(id).readOnly=terkunci;});
+  $("btnSimpanProfil").style.display=terkunci?"none":"";
+  $("btnHapusProfil").style.display=terkunci?"none":"";
+  if(terkunci){
+    Object.entries(PROFIL_DESMAN).forEach(([id,v])=>{$(id).value=v;});
+  }else{
+    let simpan=null; try{simpan=JSON.parse(localStorage.getItem("skp-profil-baru"));}catch(e){}
+    ["nama","nip","jabatan","wilayah","koordinator","nipKoordinator"].forEach(id=>{
+      $(id).value=simpan?.[id]||"";
+      $(id).placeholder="Isi "+id;
+    });
+  }
+  generate();
+}
+function simpanProfil(){
+  const data={};
+  ["nama","nip","jabatan","wilayah","koordinator","nipKoordinator"].forEach(id=>data[id]=$(id).value);
+  try{localStorage.setItem("skp-profil-baru",JSON.stringify(data));}catch(e){}
+  alert("Profil tersimpan di browser ini. Bulan berikutnya tinggal pilih Profil Baru, identitas langsung terisi.");
+}
+function hapusProfil(){
+  try{localStorage.removeItem("skp-profil-baru");}catch(e){}
+  terapkanProfil();
+}
+
+function tambahKegiatanCpcl(teks=""){
+  const div=document.createElement("div"); div.className="kegiatan cpcl-kegiatan";
+  div.innerHTML=`
+    <label>Uraian Kegiatan (ketik kata kunci, lalu tekan Enter)</label>
+    <input class="c-uraian" value="${esc(teks)}">
+    <button type="button" style="margin:8px 0 0" onclick="susunCpcl(this)">✨ Generate Uraian</button>
+    <button type="button" class="secondary" onclick="this.parentElement.remove();sinkronCpcl()">Hapus</button>`;
+  $("daftarKegiatanCpcl").appendChild(div);
+  const inp=div.querySelector(".c-uraian");
+  inp.addEventListener("input",sinkronCpcl);
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();e.stopPropagation();susunCpcl(inp);}
+  });
+  if(teks) kunciCpcl(div,true);
+  sinkronCpcl();
+}
+function kunciCpcl(box,kunci=true){
+  box.querySelector(".c-uraian").readOnly=kunci;
+  box.querySelectorAll("button").forEach(b=>{
+    if(b.classList.contains("k-kunci-btn")) b.textContent=kunci?"🔒 Terkunci — Klik untuk Unlock":"🔓 Kunci Kegiatan";
+    else b.disabled=kunci;
+  });
+  box.dataset.terkunci=kunci?"1":"";
+}
+function toggleKunciCpcl(btn){const box=btn.closest(".cpcl-kegiatan");kunciCpcl(box,box.dataset.terkunci!=="1");}
+function sinkronCpcl(){
+  const daftar=[...document.querySelectorAll(".cpcl-kegiatan .c-uraian")].map(i=>i.value.trim()).filter(Boolean);
+  $("cpclKegiatan").value=daftar.join("\n");
+  generate();
+}
+async function susunCpcl(el){
+  const box=el.closest(".cpcl-kegiatan");
+  const keyword=box.querySelector(".c-uraian").value.trim();
+  if(!keyword){alert("Ketik kata kuncinya dulu");return;}
+  const key=($("geminiKey")?.value||"").trim();
+  if(key){
+    const tombol=box.querySelector("button"); const label=tombol.textContent;
+    tombol.disabled=true; tombol.textContent="⏳ AI sedang menyusun...";
+    try{
+      const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah.
+Kata kunci kegiatan: "${keyword}"
+Buat JSON persis {"uraian":"..."} tanpa teks lain.
+Aturan: TIDAK ADA kata kata kunci yang dihapus/diubah termasuk angka dan huruf kapital; hanya susun jadi satu kalimat kegiatan resmi yang manusiawi, diawali kata kerja seperti Melakukan/Mendampingi/Mengidentifikasi, diakhiri titik.`;
+      const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+        method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const data=await res.json();
+      const hasil=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
+      if(!hasil.uraian) throw new Error("format AI tidak lengkap");
+      box.querySelector(".c-uraian").value=hasil.uraian;
+      const st=$("statusGemini"); if(st) st.textContent="✅ Kalimat terakhir disusun AI Gemini";
+    }catch(e){
+      const st=$("statusGemini"); if(st) st.textContent="❌ AI gagal: "+e.message+" — memakai kamus bawaan";
+      box.querySelector(".c-uraian").value="Melakukan "+keyword.charAt(0).toLowerCase()+keyword.slice(1)+".";
+    }finally{ tombol.disabled=false; tombol.textContent=label; }
+  }else{
+    box.querySelector(".c-uraian").value="Melakukan "+keyword.charAt(0).toLowerCase()+keyword.slice(1)+".";
+  }
+  sinkronCpcl();
+}
+
+function tambahDiseminasi(data={}){
+  const div=document.createElement("div"); div.className="kegiatan dis-kegiatan";
+  div.innerHTML=`
+    <label>Lokasi</label><input class="d-lokasi" value="${esc(data.lokasi||"")}" placeholder="misal: Kampung Sawah">
+    <label>Kegiatan (ketik kata kunci, lalu tekan Enter)</label>
+    <input class="d-uraian" value="${esc(data.uraian||"")}">
+    <label>Upload Foto Dokumentasi</label>
+    <input type="file" class="d-foto" accept="image/*">
+    <button type="button" style="margin:8px 0 0" onclick="susunDiseminasi(this)">✨ Generate Kegiatan</button>
+    <button type="button" class="secondary" onclick="this.parentElement.remove();generate()">Hapus</button>`;
+  $("daftarDiseminasi").appendChild(div);
+  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  div.querySelector(".d-foto").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{div.dataset.foto=r.result;generate();};
+    r.readAsDataURL(f);
+  });
+  div.querySelector(".d-uraian").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();e.stopPropagation();susunDiseminasi(e.target);}
+  });
+  generate();
+}
+function kunciDis(box,kunci=true){
+  box.querySelectorAll("input").forEach(el=>{el.readOnly=kunci; if(el.type==="file") el.disabled=kunci;});
+  box.querySelectorAll("button").forEach(b=>{
+    if(b.classList.contains("k-kunci-btn")) b.textContent=kunci?"🔒 Terkunci — Klik untuk Unlock":"🔓 Kunci Kegiatan";
+    else b.disabled=kunci;
+  });
+  box.dataset.terkunci=kunci?"1":"";
+}
+function toggleKunciDis(btn){const box=btn.closest(".dis-kegiatan");kunciDis(box,box.dataset.terkunci!=="1");}
+async function susunDiseminasi(el){
+  const box=el.closest(".dis-kegiatan");
+  const keyword=box.querySelector(".d-uraian").value.trim();
+  if(!keyword){alert("Ketik kata kuncinya dulu");return;}
+  const key=($("geminiKey")?.value||"").trim();
+  if(key){
+    const tombol=box.querySelector("button"); const label=tombol.textContent;
+    tombol.disabled=true; tombol.textContent="⏳ AI sedang menyusun...";
+    try{
+      const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan kegiatan diseminasi informasi pertanian.
+Kata kunci kegiatan: "${keyword}"
+Buat JSON persis {"uraian":"..."} tanpa teks lain.
+Aturan: TIDAK ADA kata kata kunci yang dihapus/diubah termasuk angka dan huruf kapital; hanya susun jadi satu kalimat kegiatan resmi yang manusiawi, diakhiri titik.`;
+      const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+        method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const data=await res.json();
+      const hasil=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
+      if(!hasil.uraian) throw new Error("format AI tidak lengkap");
+      box.querySelector(".d-uraian").value=hasil.uraian;
+      const st=$("statusGemini"); if(st) st.textContent="✅ Kalimat terakhir disusun AI Gemini";
+    }catch(e){
+      const st=$("statusGemini"); if(st) st.textContent="❌ AI gagal: "+e.message+" — memakai kamus bawaan";
+      box.querySelector(".d-uraian").value=keyword.charAt(0).toUpperCase()+keyword.slice(1)+".";
+    }finally{ tombol.disabled=false; tombol.textContent=label; }
+  }else{
+    box.querySelector(".d-uraian").value=keyword.charAt(0).toUpperCase()+keyword.slice(1)+".";
+  }
+  generate();
+}
+function generateDiseminasi(bulan){
+  const ganti=s=>s.replaceAll("{bulan}",bulan);
+  const baris=[...document.querySelectorAll(".dis-kegiatan")].map((d,i)=>`<tr>
+    <td style="text-align:center">${i+1}</td><td>${esc(bulan)}</td>
+    <td>${esc(d.querySelector(".d-lokasi").value)}</td>
+    <td>${esc(d.querySelector(".d-uraian").value)}</td><td>${d.dataset.foto?`<img src="${d.dataset.foto}" style="max-width:160px;max-height:120px">`:""}</td></tr>`).join("");
+  $("laporan").innerHTML=`
+  <h3>Laporan Kegiatan Diseminasi Informasi Pertanian</h3>
+  <p><b>A. Penyuluh Pertanian</b></p>
+  <table class="ident">
+    <tr><td style="width:170px">a. Nama / NIP</td><td>: ${esc($("nama").value.replace(/^DESMAN/,"Desman"))} / ${esc($("nip").value)}</td></tr>
+    <tr><td>b. Pangkat / Golongan</td><td>: ${esc($("disPangkat").value)}</td></tr>
+    <tr><td>c. Jabatan</td><td>: ${esc(rapiNama($("jabatan").value))}</td></tr>
+  </table>
+  <p><b>B. Dasar Pelaksanaan</b></p><p>${poin($("disDasar").value)}</p>
+  <p><b>C. Materi Diseminasi</b></p><p>${poin($("disMateri").value)}</p>
+  <p><b>Pemantauan Pelaksanaan Kegiatan</b></p>
+  <table>
+    <tr><th>No.</th><th>Tanggal</th><th>Lokasi</th><th>Kegiatan</th><th>Dokumentasi</th></tr>
+    ${baris}
+  </table>
+  <p><b>D. Hasil Kegiatan</b></p>
+  <p style="text-align:justify">${esc(ganti($("disHasil").value))}</p>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>Koordinator BPP</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>`;
+}
+
+async function sesuaikanCpcl(){
+  const kegiatan=[...document.querySelectorAll(".cpcl-kegiatan .c-uraian")].map(i=>i.value.trim()).filter(Boolean);
+  if(!kegiatan.length){alert("Isi kegiatannya dulu");return;}
+  const bulan=bulanTeks($("bulan").value);
+  const key=($("geminiKey")?.value||"").trim();
+  if(!key){alert("Isi Gemini API Key dulu untuk menyesuaikan paragraf dengan AI");return;}
+  const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyesuaikan paragraf CPCL...";
+  try{
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulan} di BPP Patiluban, Kecamatan Natal.
+Daftar kegiatan bulan ini:
+${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
+Buat JSON persis {"pembuka":"...","hasil":"...","masalah":"...","tindak":"..."} tanpa teks lain.
+- "pembuka": satu paragraf pembuka bagian Kegiatan, TANPA awalan "Pada bulan ${bulan}" (sudah ada di template), nyambung dengan daftar kegiatan di atas, diakhiri kalimat "Adapun kegiatan yang dilakukan meliputi:".
+- "hasil": Hasil Kegiatan dalam SATU paragraf utuh 4-7 kalimat, bahasa laporan resmi yang profesional, tanpa nomor dan tanpa poin.
+- "masalah": poin-poin Permasalahan, satu baris per poin, tanpa nomor.
+- "tindak": poin-poin Tindak Lanjut, satu baris per poin, tanpa nomor.
+Semua harus konsisten dengan kegiatan di atas. Bahasa Indonesia baku gaya laporan resmi. Gunakan {bulan} bila menyebut bulan.`;
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const h=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
+    if(h.pembuka) $("cpclPembuka").value=h.pembuka;
+    if(h.hasil) $("cpclHasil").value=h.hasil;
+    if(h.masalah) $("cpclMasalah").value=h.masalah;
+    if(h.tindak) $("cpclTindak").value=h.tindak;
+    if(st) st.textContent="✅ Paragraf CPCL disesuaikan AI Gemini";
+    generate();
+  }catch(e){
+    if(st) st.textContent="❌ AI gagal: "+e.message;
+    alert("AI Gemini gagal menyesuaikan paragraf: "+e.message);
+  }
+}
+
+async function generateHasilDiseminasi(){
+  const kegiatan=[...document.querySelectorAll(".dis-kegiatan")].map(d=>
+    (d.querySelector(".d-lokasi").value?d.querySelector(".d-lokasi").value+": ":"")+d.querySelector(".d-uraian").value.trim()
+  ).filter(s=>s.length>3);
+  if(!kegiatan.length){alert("Isi kegiatannya dulu");return;}
+  const bulan=bulanTeks($("bulan").value);
+  const key=($("geminiKey")?.value||"").trim();
+  if(!key){alert("Isi Gemini API Key dulu untuk generate Hasil Kegiatan dengan AI");return;}
+  const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun Hasil Kegiatan...";
+  try{
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan kegiatan diseminasi informasi pertanian bulan ${bulan}.
+Kegiatan yang dilakukan:
+${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
+Buat JSON persis {"materi":"...","hasil":"..."} tanpa teks lain.
+- "materi": Materi Diseminasi, satu baris per poin, TANPA nomor, setiap poin sinkron langsung dengan satu kegiatan di atas (materi yang disampaikan pada kegiatan tersebut).
+- "hasil": Hasil Kegiatan, 1 paragraf resmi 5-8 kalimat yang merangkum kegiatan di atas, hasil/manfaatnya bagi petani, dan harapan tindak lanjutnya.
+Gunakan {bulan} bila menyebut bulan. Bahasa Indonesia baku gaya laporan resmi.`;
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const h=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
+    if(h.materi) $("disMateri").value=h.materi;
+    const teks=(h.hasil||"").trim();
+    if(!teks) throw new Error("AI tidak mengembalikan teks");
+    $("disHasil").value=teks;
+    if(st) st.textContent="✅ Hasil Kegiatan disusun AI Gemini";
+    generate();
+  }catch(e){
+    if(st) st.textContent="❌ AI gagal: "+e.message;
+    alert("AI Gemini gagal menyusun Hasil Kegiatan: "+e.message);
+  }
+}
+
+function generateHortikulturaLaporan(bulan){
+  const kom=$("hortiKomoditas").value.trim()||"Cabai Keriting";
+  const daftarKom=kom.split(",").map(x=>x.trim()).filter(Boolean);
+  const teksKom=(daftarKom.length>1?daftarKom.slice(0,-1).join(", ")+" dan "+daftarKom[daftarKom.length-1]:kom).toLowerCase();
+  const ganti=s=>s.replaceAll("{bulan}",bulan).replaceAll("{komoditas}",teksKom);
+  const wkpp=$("hortiWkpp").value.split("\n").map(s=>s.trim()).filter(Boolean).join(", ");
+  $("laporan").innerHTML=`
+  <h3>Laporan Kegiatan</h3>
+  <h3>Pendampingan Peningkatan Produksi Hortikultura</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td style="width:14px">:</td><td>${esc(rapiNama(wkpp))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("hortiKecamatan").value))}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan.replace(" ","/"))}</td></tr>
+  </table>
+  <p><b>I. PENDAHULUAN</b></p>
+  <p><b>1.1. Latar Belakang</b></p><p style="text-align:justify">${esc(ganti($("hortiLatar").value))}</p>
+  <p><b>1.2. Tujuan</b></p><p>${poin(ganti($("hortiTujuan").value))}</p>
+  <p><b>1.3. Sasaran</b></p><p style="text-align:justify">${esc(ganti($("hortiSasaran").value))}</p>
+  <p><b>II. PELAKSANAAN KEGIATAN</b></p>
+  <p><b>2.1. Waktu dan Tempat</b></p>
+  <table class="ident"><tr><td style="width:170px">1. Waktu</td><td>: ${esc(bulan)}</td></tr>
+  <tr><td>2. Tempat</td><td>: ${esc($("hortiTempat").value)}</td></tr>
+  <tr><td>3. Kegiatan</td><td>: ${esc(($("hortiKeyword").value||"-")+" "+teksKom)}</td></tr></table>
+  <p><b>2.2. Materi</b></p><p>${poin(ganti($("hortiMateri").value))}</p>
+  <p><b>2.3. Metode Pendampingan</b></p><p>${poin(ganti($("hortiMetode").value))}</p>
+  <p><b>III. HASIL DAN PEMBAHASAN</b></p>
+  <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">${esc(ganti($("hortiHasil").value))}</p>
+  <p><b>3.2. Permasalahan yang Dihadapi</b></p><p style="text-align:justify">${esc(ganti($("hortiMasalah").value))}</p>
+  <p><b>3.3. Upaya Pemecahan Masalah</b></p><p style="text-align:justify">${esc(ganti($("hortiUpaya").value))}</p>
+  <p><b>IV. PENUTUP</b></p>
+  <p><b>4.1. Kesimpulan</b></p><p style="text-align:justify">${esc(ganti($("hortiKesimpulan").value))}</p>
+  <p><b>4.2. Saran</b></p><p style="text-align:justify">${esc(ganti($("hortiSaran").value))}</p>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>`;
+}
+async function generateHortikultura(ulang=false){
+  const keyword=$("hortiKeyword").value.trim();
+  if(!keyword){alert("Isi keyword kegiatannya dulu");return;}
+  const key=($("geminiKey")?.value||"").trim();
+  if(!key){alert("Isi Gemini API Key dulu untuk generate dengan AI");return;}
+  const bulan=bulanTeks($("bulan").value), kom=$("hortiKomoditas").value.trim();
+  const jumlah=$("hortiJumlahMateri")?.value||"6";
+  const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun laporan hortikultura...";
+  try{
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan hortikultura komoditas ${kom} bulan ${bulan}.
+Keyword kegiatan bulan ini (umum): "${keyword}"
+Keyword ini HARUS langsung dikaitkan dengan komoditas ${kom}: setiap materi, hasil, permasalahan, upaya, kesimpulan, dan saran harus spesifik menyebut dan membahas komoditas tersebut, bukan generik. Misalnya keyword "budidaya dan perawatan fase vegetatif" dengan komoditas Cabai Keriting berarti seluruh isi tentang budidaya dan perawatan fase vegetatif cabai keriting.
+Jangan menghapus atau mengubah kata apa pun dari keyword; susun ulang kalimatnya saja agar baku, dan tambahkan nama komoditasnya.
+Balas HANYA JSON valid tanpa markdown dengan kunci:
+{"materi":["tepat ${jumlah} poin materi sesuai keyword"],"metode":["3 poin metode pendampingan"],"hasil":"1 paragraf hasil kegiatan","masalah":"1 paragraf permasalahan","upaya":"1 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan","saran":"1 paragraf saran"}
+${ulang?"Ini generate ulang: hasilkan materi dan paragraf yang BERBEDA dari sebelumnya, sudut pandang dan redaksi baru, jangan mengulang poin yang sama.":""} Bahasa Indonesia baku sesuai EYD: setiap poin dan kalimat diawali huruf kapital dan diakhiri tanda titik. `;
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:ulang?0.9:0.4,responseMimeType:"application/json"}})});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const teks=(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"").trim();
+    const h=JSON.parse(teks);
+    if(h.materi) $("hortiMateri").value=h.materi.join("\n");
+    if(h.metode) $("hortiMetode").value=h.metode.join("\n");
+    if(h.hasil) $("hortiHasil").value=h.hasil;
+    if(h.masalah) $("hortiMasalah").value=h.masalah;
+    if(h.upaya) $("hortiUpaya").value=h.upaya;
+    if(h.kesimpulan) $("hortiKesimpulan").value=h.kesimpulan;
+    if(h.saran) $("hortiSaran").value=h.saran;
+    if(st) st.textContent="✅ Laporan hortikultura disusun AI Gemini";
+    generate();
+  }catch(e){
+    if(st) st.textContent="❌ AI gagal: "+e.message;
+    alert("AI Gemini gagal: "+e.message);
+  }
+}
+
+const DATA_SP={"sp-hilirisasi": ["Pendampingan Hilirisasi Perkebunan (Tebu, Kelapa, Kopi, Kakao, Lada, Pala, Sagu)", "tidak terdapat komoditas dan kegiatan hilirisasi perkebunan tersebut"], "sp-alsintan": ["Pendampingan Pemanfaatan Alat dan Mesin Pertanian", "tidak terdapat bantuan maupun kegiatan pemanfaatan alat dan mesin pertanian pada periode tersebut"], "sp-irigasi": ["Pendampingan Pemanfaatan Irigasi Perpompaan dan Perpipaan", "belum tersedia sarana irigasi perpompaan maupun perpipaan"], "sp-ternak": ["Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak (Sapi/Kerbau, Kambing/Domba, Babi, Unggas)", "tidak terdapat program/kegiatan terkait"], "sp-rdkk": ["Pendampingan RDKK Pupuk Subsidi", "tidak terdapat kios/penyalur pupuk bersubsidi di desa maupun kecamatan, sehingga mekanisme penyusunan RDKK tidak berjalan"], "sp-csr": ["Pendampingan Survey Lokasi Cetak Sawah Rakyat (CSR)", "tidak terdapat kegiatan atau program cetak sawah rakyat pada periode tersebut"], "sp-statistik": ["Jumlah Laporan Data Statistik Perkebunan", "indikator tersebut merupakan indikator kinerja yang bersifat pilihan dan tidak menjadi fokus pelaksanaan tugas pada wilayah binaan saya, sehingga pada periode penilaian ini tidak terdapat pelaksanaan kegiatan maupun penyusunan laporan terkait indikator dimaksud"], "sp-verval": ["Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Subsidi", "tidak terdapat distribusi pupuk bersubsidi akibat tidak adanya kios/penyalur resmi"]};
+function generateSuratPernyataan(bulan){
+  $("laporan").innerHTML=`
+  <h3>Surat Pernyataan</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>Unit Kerja</td><td>:</td><td>${esc(rapiNama($("spUnit").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("spKecamatan").value))}</td></tr>
+    <tr><td>Kabupaten</td><td>:</td><td>${esc(rapiNama($("spKabupaten").value))}</td></tr>
+  </table>
+  <p style="text-align:justify">Dengan ini menyatakan bahwa indikator kinerja dalam Sasaran Kinerja Pegawai (SKP) berupa: <b>${esc($("spIndikator").value)}</b> <b>tidak terdapat / tidak dilaksanakan</b> di wilayah binaan saya karena ${esc($("spAlasan").value)}, sehingga indikator tersebut tidak dapat dilaksanakan maupun diukur pencapaiannya pada periode penilaian yang bersangkutan.</p>
+  <p style="text-align:justify">Demikian surat pernyataan ini saya buat dengan sebenar-benarnya untuk dapat digunakan sebagaimana mestinya.</p>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>`;
+}
+
+function tabelLampiranLtt(teks,bulan){
+  const baris=teks.split("\n").map(s=>s.trim()).filter(Boolean).map((s,i)=>{
+    const [desa,target,real]=s.split(";").map(x=>(x||"").trim());
+    const tNum=parseFloat(String(target).replace(",",".")), rNum=parseFloat(String(real).replace(",","."));
+    const persen=(isNaN(tNum)||isNaN(rNum))?"-":(tNum===0?(rNum===0?"100%":"0%"):Math.round(rNum/tNum*100)+"%");
+    return `<tr><td style="text-align:center">${i+1}</td><td>${esc(bulan.split(" ")[0])}</td><td>${esc(desa)}</td><td style="text-align:center">${esc(target)}</td><td style="text-align:center">${esc(real)}</td><td style="text-align:center">${persen}</td></tr>`;
+  }).join("");
+  return `<table><tr><th>No</th><th>Bulan</th><th>Desa</th><th>Target (Ha)</th><th>Realisasi (Ha)</th><th>%</th></tr>${baris}</table>`;
+}
+
+
+const DESA_LTT=["Balimbing","Bonda Kase","Kampung Sawah","Patiluban Hilir","Patiluban Mudik","Perkebunan Patiluban","Sinunukan V","Tegal Sari"];
+function bangunGridLtt(){
+  const awal={}; ($("lttTabelDesa").value||"").split("\n").forEach(s=>{const c=s.split(";"); if(c[0]) awal[c[0].trim()]=c.slice(1);});
+  const daftar=Object.keys(awal).length?Object.keys(awal):DESA_LTT;
+  $("lttGrid").innerHTML=`<table class="ltt-grid"><tr><th>Desa</th><th>Sawah Reguler</th><th>Sawah Oplah</th><th>Padi Gogo</th><th>Jagung</th><th></th></tr>${
+    daftar.map(d=>`<tr><td><input class="ltt-desa" value="${d}" style="text-align:left"></td>${[0,1,2,3].map(j=>`<td><input data-kol="${j}" inputmode="decimal" value="${(awal[d]?.[j]||"0").trim()}"></td>`).join("")}<td><button type="button" class="secondary" onclick="this.closest('tr').remove();sinkronGridLtt();generate()">✕</button></td></tr>`).join("")
+  }</table><button type="button" class="secondary" onclick="tambahDesaLtt()">+ Tambah Desa</button>`;
+  $("lttGrid").querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{sinkronGridLtt();generate();}));
+  sinkronGridLtt();
+}
+function sinkronGridLtt(){
+  $("lttTabelDesa").value=[...document.querySelectorAll("#lttGrid table tr")].slice(1).map(tr=>{
+    const desa=tr.querySelector(".ltt-desa")?.value.trim()||"";
+    const vals=[0,1,2,3].map(j=>tr.querySelector(`input[data-kol="${j}"]`)?.value.trim()||"0");
+    return [desa,...vals].join(";");
+  }).filter(s=>s.split(";")[0]).join("\n");
+}
+function tambahDesaLtt(){
+  const tabel=document.querySelector("#lttGrid table");
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input class="ltt-desa" placeholder="Nama desa" style="text-align:left"></td>${[0,1,2,3].map(j=>`<td><input data-kol="${j}" inputmode="decimal" value="0"></td>`).join("")}<td><button type="button" class="secondary" onclick="this.closest('tr').remove();sinkronGridLtt();generate()">✕</button></td>`;
+  tabel.appendChild(tr);
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{sinkronGridLtt();generate();}));
+}
+function tabelLttDesa(teks){
+  const num=s=>parseFloat(String(s).replace(",","."))||0;
+  const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
+  let tot=[0,0,0,0];
+  const baris=teks.split("\n").map(s=>s.trim()).filter(Boolean).map((s,i)=>{
+    const c=s.split(";").map(x=>(x||"").trim());
+    const vals=[c[1]||"0",c[2]||"0",c[3]||"0",c[4]||"0"];
+    vals.forEach((v,j)=>tot[j]+=num(v));
+    const jumlah=vals.reduce((a,v)=>a+num(v),0);
+    return `<tr><td style="text-align:center">${i+1}</td><td>${esc(c[0])}</td>${vals.map(v=>`<td style="text-align:center">${esc(v)}</td>`).join("")}<td style="text-align:center"><b>${fmt(jumlah)}</b></td></tr>`;
+  }).join("");
+  const totalSemua=tot.reduce((a,v)=>a+v,0);
+  return `<table><tr><th>No</th><th>Desa</th><th>Padi Sawah Reguler (Ha)</th><th>Padi Sawah Oplah (Ha)</th><th>Padi Gogo (Ha)</th><th>Jagung (Ha)</th><th>Total (Ha)</th></tr>${baris}<tr><td colspan="2"><b>Total</b></td>${tot.map(v=>`<td style="text-align:center"><b>${fmt(v)}</b></td>`).join("")}<td style="text-align:center"><b>${fmt(totalSemua)}</b></td></tr></table>`;
+}
+
+function ringkasanTabelLtt(){
+  const num=s=>parseFloat(String(s).replace(",","."))||0;
+  const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
+  let tot=[0,0,0,0]; const rincian=[];
+  ($("lttTabelDesa").value||"").split("\n").map(s=>s.trim()).filter(Boolean).forEach(s=>{
+    const c=s.split(";"); const vals=[1,2,3,4].map(j=>num(c[j]||"0"));
+    vals.forEach((v,j)=>tot[j]+=v);
+    const jml=vals.reduce((a,v)=>a+v,0);
+    if(jml>0) rincian.push(`${c[0].trim()} sebesar ${fmt(jml)} ha`);
+  });
+  const total=tot.reduce((a,v)=>a+v,0);
+  const namaKom=["padi sawah reguler","padi sawah oplah","padi gogo","jagung"];
+  const perKom=tot.map((v,j)=>v>0?`${fmt(v)} ha ${namaKom[j]}`:null).filter(Boolean).join(", ");
+  return {total:fmt(total),perKom,rincian:rincian.join(", ")};
+}
+function generateLttLaporan(bulan){
+  const ganti=s=>s.replaceAll("{bulan}",bulan);
+  const wkpp=$("lttWkpp").value.split("\n").map(s=>s.trim()).filter(Boolean).join(", ");
+  $("laporan").innerHTML=`
+  <h3>Laporan Kegiatan</h3>
+  <h3>Luas Tambah Tanam (LTT) Padi dan Jagung Bulan ${esc(bulan)}</h3>
+  <h3>Kabupaten ${esc(rapiNama($("lttKabupaten").value))}</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td style="width:14px">:</td><td>${esc(rapiNama(wkpp))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("lttKecamatan").value))}</td></tr>
+  </table>
+  <p><b>I. PENDAHULUAN</b></p>
+  <p><b>1.1. Latar Belakang</b></p><p style="text-align:justify">${esc(ganti($("lttLatar").value))}</p>
+  <p><b>1.2. Tujuan</b></p><p>${poin(ganti($("lttTujuan").value))}</p>
+  <p><b>1.3. Sasaran</b></p><p style="text-align:justify">${esc(ganti($("lttSasaran").value))}</p>
+  <p><b>II. PELAKSANAAN KEGIATAN</b></p>
+  <p><b>2.1. Waktu dan Tempat</b></p><p style="text-align:justify">Kegiatan monitoring Luas Tambah Tanam (LTT) dilaksanakan selama bulan ${esc(bulan)} di wilayah kerja penyuluh pertanian yang meliputi ${esc(rapiNama(wkpp))}, Kecamatan ${esc(rapiNama($("lttKecamatan").value))}.</p>
+  <p><b>2.2. Komoditas yang Didampingi</b></p><p style="text-align:justify">Pendampingan dan monitoring LTT dilakukan pada komoditas ${esc(ringkasanTabelLtt().perKom?ringkasanTabelLtt().perKom.replace(/[0-9,.]+ ha /g,""):"padi sawah reguler, padi sawah oplah, padi gogo, dan jagung")}. Kegiatan yang dilakukan meliputi pengamatan fase pertumbuhan tanaman, identifikasi potensi tanam baru, serta evaluasi kesiapan lahan untuk musim tanam berikutnya. Selain itu, penyuluh juga melakukan komunikasi aktif dengan petani terkait rencana tanam, pola tanam, kondisi lahan, serta kendala yang dihadapi dalam pelaksanaan budidaya.</p>
+  <p><b>III. HASIL DAN PEMBAHASAN</b></p>
+  <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">Berdasarkan hasil pendampingan dan monitoring LTT yang dilakukan di wilayah binaan pada bulan ${esc(bulan)}, terdapat tambahan luas tanam sebesar ${ringkasanTabelLtt().total} ha${ringkasanTabelLtt().perKom?`, yang terdiri dari ${ringkasanTabelLtt().perKom}`:""}${ringkasanTabelLtt().rincian?`, dengan rincian per desa: ${ringkasanTabelLtt().rincian}`:""}, sebagaimana tercantum pada tabel luas tambah tanam per desa dan per komoditas di lampiran. Tambahan LTT tersebut diperoleh melalui pemantauan kondisi lahan, koordinasi dengan petani, serta identifikasi potensi lahan yang siap ditanami. Kegiatan pendampingan juga dilakukan untuk memastikan pelaksanaan tanam berjalan sesuai dengan rencana dan mendukung peningkatan luas tanam di wilayah binaan.</p>
+  <p><b>3.2. Permasalahan yang Dihadapi</b></p><p style="text-align:justify">${esc(ganti($("lttMasalah").value))}</p>
+  <p><b>3.3. Upaya Pemecahan Masalah</b></p><p style="text-align:justify">${esc(ganti($("lttUpaya").value))}</p>
+  <p><b>IV. PENUTUP</b></p>
+  <p><b>4.1. Kesimpulan</b></p><p style="text-align:justify">${esc(ganti($("lttKesimpulan").value))}</p>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>
+  <p style="page-break-before:always"><b>LAMPIRAN</b></p>
+  <p><b>Tabel Luas Tambah Tanam per Desa dan per Komoditas</b></p>${tabelLttDesa($("lttTabelDesa").value)}`;
+}
+async function generateLtt(ulang=false){
+  const keyword=`total ${ringkasanTabelLtt().total} ha (${ringkasanTabelLtt().perKom}; rincian per desa: ${ringkasanTabelLtt().rincian})`;
+  const key=($("geminiKey")?.value||"").trim();
+  if(!key){alert("Isi Gemini API Key dulu untuk generate dengan AI");return;}
+  const bulan=bulanTeks($("bulan").value);
+  const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun laporan LTT...";
+  try{
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan Luas Tambah Tanam (LTT) padi dan jagung bulan ${bulan}.
+Data tambahan luas tanam bulan ini: "${keyword}". Tabel per desa: total ${ringkasanTabelLtt().total} ha (${ringkasanTabelLtt().perKom}; rincian: ${ringkasanTabelLtt().rincian}). Paragraf hasil WAJIB sinkron dengan angka tabel tersebut.
+Jangan menghapus atau mengubah angka dan kata dari data tersebut.
+Balas HANYA JSON valid tanpa markdown dengan kunci:
+{"hasil":"1 paragraf hasil kegiatan menyebut angka tambahan luas tanam","masalah":"1 paragraf permasalahan","upaya":"1-2 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan"}
+Bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri tanda titik. ${ulang?"Ini generate ulang: hasilkan redaksi yang BERBEDA dari sebelumnya.":""}`;
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:ulang?0.9:0.4,responseMimeType:"application/json"}})});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const teks=(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"").trim();
+    const h=JSON.parse(teks);
+    if(h.hasil) $("lttHasil").value=h.hasil;
+    if(h.masalah) $("lttMasalah").value=h.masalah;
+    if(h.upaya) $("lttUpaya").value=h.upaya;
+    if(h.kesimpulan) $("lttKesimpulan").value=h.kesimpulan;
+    if(st) st.textContent="✅ Laporan LTT disusun AI Gemini";
+    generate();
+  }catch(e){
+    if(st) st.textContent="❌ AI gagal: "+e.message;
+    alert("AI Gemini gagal: "+e.message);
+  }
+}
+function generate(){
+  const bulan=bulanTeks($("bulan").value);
+  if(versiSurat()){ generateSuratPernyataan(bulan); simpan(); return; }
+  if($("kategori").value==="cpcl"){ generateCpcl(bulan); simpan(); return; }
+  if($("kategori").value==="diseminasi"){ generateDiseminasi(bulan); simpan(); return; }
+  if($("kategori").value==="hortikultura"){ generateHortikulturaLaporan(bulan); simpan(); return; }
+  if($("kategori").value==="ltt"){ generateLttLaporan(bulan); simpan(); return; }
+  if($("kategori").value.startsWith("sp-")){ generateSuratPernyataan(bulan); simpan(); return; }
+  const tahun=($("bulan").value||"").slice(0,4);
+  const kegiatan=ambilKegiatan().map((k,i)=>`<tr>
+    <td style="text-align:center">${i+1}</td><td>${esc(k.uraian)}</td>
+    <td>${esc(bulan)}</td><td>${esc(k.lokasi)}</td><td>${esc(k.hasil)}</td></tr>`).join("");
+  $("laporan").innerHTML=`
+  <h3>Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama)</h3>
+  <h3>Brigade Pangan</h3>
+  <h3>Tahun ${esc(tahun)}</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama Penyuluh</td><td>: ${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>: ${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>: ${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>Wilayah Kerja</td><td>: ${esc(rapiNama($("wilayah").value))}</td></tr>
+    <tr><td>Bulan</td><td>: ${esc(bulan)}</td></tr>
+  </table>
+  <p><b>A. PENDAHULUAN</b></p>
+  <p style="text-align:justify">Sektor pertanian memiliki peran strategis dalam mendukung ketahanan pangan, peningkatan kesejahteraan petani, serta pembangunan ekonomi nasional. Dalam upaya mencapai tujuan tersebut, peran penyuluh pertanian menjadi sangat penting sebagai ujung tombak dalam penyampaian informasi, inovasi teknologi, dan pendampingan kepada petani di lapangan. Penyuluh pertanian dituntut untuk mampu meningkatkan kapasitas petani melalui kegiatan penyuluhan yang efektif, efisien, dan berkelanjutan. Kinerja penyuluh tidak hanya diukur dari jumlah kegiatan yang dilaksanakan, tetapi juga dari dampak yang dihasilkan, seperti peningkatan produktivitas, adopsi teknologi, serta perubahan perilaku petani menuju praktik pertanian yang lebih baik. Seiring dengan tuntutan akuntabilitas kinerja instansi pemerintah, diperlukan adanya laporan kinerja penyuluh pertanian sebagai bentuk pertanggungjawaban atas pelaksanaan tugas dan fungsi yang telah dilakukan. Laporan ini juga menjadi bahan evaluasi dalam rangka perbaikan dan peningkatan kualitas penyuluhan pertanian di masa yang akan datang.</p>
+  <p><b>B. TUJUAN</b></p>
+  <p>1. Menyajikan informasi capaian kinerja penyuluh pertanian secara terukur dan akuntabel.<br>
+     2. Menjadi bahan evaluasi terhadap pelaksanaan kegiatan penyuluhan pertanian.<br>
+     3. Mengidentifikasi kendala dan permasalahan yang dihadapi di lapangan.<br>
+     4. Menjadi dasar dalam perencanaan dan perbaikan kegiatan penyuluhan di masa mendatang.</p>
+  <p><b>C. HASIL KEGIATAN</b></p>
+  <table>
+    <tr><th>No</th><th>Nama Brigade Pangan</th><th>Desa/Kelurahan</th><th>Komoditi/Usaha</th><th>Luas Garapan (Ha)</th><th>Jumlah Anggota</th><th>Status Kegiatan</th></tr>
+    <tr><td style="text-align:center">1</td><td>${esc($("bpNama").value)}</td><td>${esc($("bpDesa").value)}</td>
+    <td>${esc($("bpKomoditi").value)}</td><td style="text-align:center">${esc($("bpLuas").value)}</td>
+    <td style="text-align:center">${esc($("bpAnggota").value)}</td><td>${esc($("bpStatus").value)}</td></tr>
+  </table>
+  <p><b>Kinerja Pendampingan</b></p>
+  <table>
+    <tr><th>No</th><th>Uraian Kegiatan</th><th>Tanggal</th><th>Lokasi</th><th>Hasil/Output</th></tr>
+    ${kegiatan}
+  </table>
+  <p><b>Permasalahan:</b><br>${poin($("permasalahan").value)}</p>
+  <p><b>Tindak Lanjut:</b><br>${poin($("tindakLanjut").value)}</p>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui,<br>Koordinator BPP Patiluban</td><td>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP: ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP: ${esc($("nip").value)}</td></tr>
+  </table>`;
+  simpan();
+}
+
+function judulLaporan(){
+  const bulan=bulanTeks($("bulan").value);
+  if(versiSurat()){
+    const indikator=($("spIndikator")?.value||"").trim();
+    return ("Surat Pernyataan"+(indikator?" "+indikator:"")+" "+bulan).replace(/[\\/:*?"<>|]/g,"-");
+  }
+  const judul={"cpcl":"Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah",
+    "diseminasi":"Laporan Kegiatan Diseminasi Informasi Pertanian",
+    "brigade":"Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama) Brigade Pangan","hortikultura":"Laporan Kegiatan Pendampingan Peningkatan Produksi Hortikultura","ltt":"Laporan Kegiatan Luas Tambah Tanam (LTT) Padi dan Jagung"}[$("kategori").value]||"Laporan";
+  return judul+" "+bulan;
+}
+function simpanPdf(){
+  const judulAsli=document.title;
+  document.title=judulLaporan();
+  window.print();
+  setTimeout(()=>{document.title=judulAsli;},500);
+}
+function unduhDoc(){
+  const gaya="<style>body{font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000}h3{text-align:center;margin:2px 0;font-size:16px;text-transform:uppercase}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;font-size:13.5px}.ident td{border:0;padding:2px 6px}.ttd{page-break-inside:avoid;break-inside:avoid}.ttd td{border:0;text-align:center;width:50%}</style>";
+  const badan=$("laporan").innerHTML.replaceAll('class="ttd"','class="ttd" style="page-break-inside:avoid;break-inside:avoid"');
+  const isi="<!DOCTYPE html><html><head><meta charset='UTF-8'>"+gaya+"</head><body>"+badan+"</body></html>";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+isi],{type:"application/msword"}));
+  a.download=judulLaporan()+".doc";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+const FIELD=["nama","nip","jabatan","wilayah","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","ttdBulan","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan"];
+function simpan(){
+  const data={}; FIELD.forEach(id=>{if($(id))data[id]=$(id).value;}); data.kegiatan=ambilKegiatan();
+  try{localStorage.setItem("skp-brigade",JSON.stringify(data));}catch(e){}
+}
+function muat(){
+  let data=null; try{data=JSON.parse(localStorage.getItem("skp-brigade"));}catch(e){}
+  if(data){ FIELD.forEach(id=>{if(data[id]!=null&&$(id))$(id).value=data[id];});
+    /* kegiatan tidak dimuat ulang: form selalu mulai kosong */
+  } else {
+    const now=new Date(); const lalu=new Date(now.getFullYear(),now.getMonth()-1,1);
+    $("bulan").value=lalu.getFullYear()+"-"+String(lalu.getMonth()+1).padStart(2,"0");
+    $("ttdBulan").value=bulanBerikutnya($("bulan").value);
+  }
+  FIELD.forEach(id=>{if(!$(id))return;$(id).addEventListener("input",()=>{
+    if(id==="bulan") $("ttdBulan").value=bulanBerikutnya($("bulan").value);
+    generate();
+  });});
+  generate();
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && e.target.tagName==="INPUT"){ e.preventDefault(); }
+},true);
+document.addEventListener("click",e=>{
+  if(e.target.tagName==="BUTTON") e.target.blur();
+});
+muat();
+pasangUploadTtd();
+
+(function(){
+  const awal=($("cpclKegiatan").value||"").split("\n").map(s=>s.trim()).filter(Boolean);
+  /* CPCL mulai kosong */
+})();
+$("profil").addEventListener("change",terapkanProfil);
+try{$("geminiKey").value=localStorage.getItem("skp-gemini-key")||"";}catch(e){}
+$("geminiKey").addEventListener("input",()=>{try{localStorage.setItem("skp-gemini-key",$("geminiKey").value.trim());}catch(e){}});
+$("kategori").addEventListener("change",gantiKategori);
+$("versiLaporan").addEventListener("change",gantiKategori);
+bangunGridLtt();
+gantiKategori();
+
+document.addEventListener("focusin",e=>{
+  if(e.target.matches("#lttGrid input")) e.target.select();
+});
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("button"); if(!btn) return;
+  const sp=document.createElement("span"); sp.className="spinner"; btn.after(sp);
+  const dikunciHandler=btn.disabled; // tombol async (Generate AI) sudah dimatikan handler-nya
+  if(!dikunciHandler) btn.disabled=true;
+  const mulai=Date.now();
+  const cek=setInterval(()=>{
+    if(Date.now()-mulai>=1200 && !btn.disabled){ sp.remove(); clearInterval(cek); }
+    else if(Date.now()-mulai>=1200 && !dikunciHandler){ btn.disabled=false; sp.remove(); clearInterval(cek); }
+  },200);
+});
+</script>
+</body>
+</html>
