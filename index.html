@@ -55,7 +55,7 @@ button:disabled{opacity:.65;cursor:wait}
 <body>
 <header>
   <h1>Generator Laporan Bulanan SKP</h1>
-  <p>Versi 108 — isi yang berubah saja, laporan bulan baru langsung jadi. Data tersimpan di browser ini.</p>
+  <p>Versi 110 — isi yang berubah saja, laporan bulan baru langsung jadi. Data tersimpan di browser ini.</p>
 </header>
 <div class="wrap">
   <div class="panel form">
@@ -1059,7 +1059,7 @@ async function generateHortikultura(ulang=false){
     const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan hortikultura komoditas ${kom} bulan ${bulan}.
 Keyword kegiatan bulan ini (umum): "${keyword}"
 Keyword ini HARUS langsung dikaitkan dengan komoditas ${kom}: setiap materi, hasil, permasalahan, upaya, kesimpulan, dan saran harus spesifik menyebut dan membahas komoditas tersebut, bukan generik. Misalnya keyword "budidaya dan perawatan fase vegetatif" dengan komoditas Cabai Keriting berarti seluruh isi tentang budidaya dan perawatan fase vegetatif cabai keriting.
-Jangan menghapus atau mengubah kata apa pun dari keyword; susun ulang kalimatnya saja agar baku, dan tambahkan nama komoditasnya.
+Jangan menghapus atau mengubah kata apa pun dari keyword; susun ulang kalimatnya saja agar baku, dan tambahkan nama komoditasnya. PENTING: frasa keyword dan angka di dalamnya cukup disebut SATU kali secara wajar di bagian kegiatan; jangan mengulang frasa keyword atau angkanya di setiap poin materi, hasil, permasalahan, upaya, kesimpulan, dan saran — bagian-bagian itu membahas topiknya dengan kata-kata sendiri tanpa menyisipkan frasa keyword berulang-ulang.
 Balas HANYA JSON valid tanpa markdown dengan kunci:
 {"materi":["tepat ${jumlah} poin materi sesuai keyword"],"metode":["3 poin metode pendampingan"],"hasil":"1 paragraf hasil kegiatan","masalah":"1 paragraf permasalahan","upaya":"1 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan","saran":"1 paragraf saran"}
 ${ulang?"Ini generate ulang: hasilkan materi dan paragraf yang BERBEDA dari sebelumnya, sudut pandang dan redaksi baru, jangan mengulang poin yang sama.":""} Bahasa Indonesia baku sesuai EYD: setiap poin dan kalimat diawali huruf kapital dan diakhiri tanda titik. `;
@@ -1120,7 +1120,7 @@ async function generateHasilLcs(){
     const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan penderasan materi dan informasi pembangunan pertanian (LCS dan Klompencapir) bulan ${bulan}.
 Materi yang didistribusikan melalui media sosial:
 ${materi.map((k,i)=>(i+1)+". "+k).join("\n")}
-Tulis bagian Hasil Kegiatan: 1 paragraf resmi 4-7 kalimat yang merangkum penderasan materi di atas melalui aktivitas Like, Komentar, dan Share di media sosial, serta manfaatnya bagi penyebaran informasi pertanian. Gunakan {bulan} bila menyebut bulan. Bahasa Indonesia baku gaya laporan resmi yang profesional. Balas hanya paragrafnya, tanpa judul.`;
+Tulis bagian Hasil Kegiatan: 1 paragraf resmi 4-7 kalimat yang merangkum penderasan materi di atas melalui aktivitas Like, Komentar, dan Share di media sosial, serta manfaatnya bagi penyebaran informasi pertanian. Sebut bulan sebagai "${bulan}" apa adanya bila perlu; jangan menulis placeholder seperti {bulan} dan jangan menambahkan tahun lagi setelahnya. Jangan mengklaim hasil, efektivitas, atau peningkatan yang tidak ada datanya; tulis sebagai kegiatan yang dilaksanakan dan manfaat yang diharapkan. Bahasa Indonesia baku gaya laporan resmi yang profesional. Balas hanya paragrafnya, tanpa judul.`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.4}})});
@@ -1246,7 +1246,7 @@ function generateHilirisasi(bulan){
   const ganti=s=>s.replaceAll("{komoditas}",komTeks.toLowerCase()).replaceAll("{bulan}",bulan);
   $("laporan").innerHTML=`
   <h3>Laporan Kegiatan Pendampingan Hilirisasi Perkebunan</h3>
-  <h3>(${esc(komTeks)})</h3>
+  ${komTeks?`<h3>(${esc(komTeks)})</h3>`:""}
   ${identBlok(bulan)}
   <p><b>BAB I PENDAHULUAN</b></p>
   <p><b>1.1. Latar Belakang</b></p><p style="text-align:justify">${esc(ganti($("hilLatar").value))}</p>
