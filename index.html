@@ -7,9 +7,11 @@
 <style>
   *{box-sizing:border-box}
   body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f2f5f0;color:#222}
-  header{background:#2e7d32;color:#fff;padding:16px 20px}
-  header h1{margin:0;font-size:20px}
-  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  header{background:linear-gradient(120deg,#1b5e20 0%,#2e7d32 55%,#43a047 100%);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 8px rgba(27,94,32,.35)}
+  header .logo{flex:0 0 auto;width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  header h1{margin:0;font-size:21px;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  header p{margin:5px 0 0;font-size:13px;opacity:.92}
+  header .lencana{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:1px 10px;font-weight:bold;margin-right:8px}
   .wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
   .panel{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
   .form{flex:1 1 380px;max-width:560px}
@@ -21,6 +23,9 @@
   .row{display:flex;gap:10px}.row>div{flex:1}
   button{background:#2e7d32;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:14px;cursor:pointer;margin:14px 8px 0 0}
   button.secondary{background:#555}
+  button.btn-pdf{background:#c62828;display:inline-flex;align-items:center;gap:8px;font-weight:bold;padding:11px 20px}
+  button.btn-pdf:hover{background:#b71c1c;opacity:1}
+  button.btn-pdf svg{flex:0 0 auto}
   button:hover{opacity:.9}
   h2{font-size:16px;margin:18px 0 0;border-bottom:2px solid #2e7d32;padding-bottom:4px}
   .kegiatan{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
@@ -31,10 +36,29 @@
   #laporan th,#laporan td{border:1px solid #000;padding:5px 7px;vertical-align:top;font-size:13.5px}
   #laporan .ident{width:100%} #laporan .ident td{border:0;padding:2px 6px;vertical-align:top}
   #laporan .ttd{page-break-inside:avoid;break-inside:avoid} #laporan .ttd td{border:0;text-align:center;width:50%}
+  @media (max-width:640px){
+    header{padding:14px;gap:12px}
+    header .logo{width:48px;height:48px;border-radius:13px}
+    header h1{font-size:17px}
+    header p{font-size:12px}
+    .wrap{padding:10px;gap:10px}
+    .panel{padding:12px}
+    .form,.preview{flex:1 1 100%;max-width:none;min-width:0}
+    .row{flex-wrap:wrap}
+    .row>div{flex:1 1 140px}
+    input,select,textarea{font-size:16px}
+    button{padding:11px 14px}
+    .ltt-grid{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #laporan{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #laporan table{min-width:480px}
+    #laporan .ident,#laporan .ttd{min-width:0}
+  }
   @page{margin:18mm 15mm}
   @media print{
     body{background:#fff}header,.form,.no-print{display:none!important}
     .wrap{padding:0}.preview{box-shadow:none;padding:0}
+    #laporan .lampiran-dok{margin:0;border:0;padding:0;page-break-inside:avoid;break-inside:avoid}
+    #laporan .lampiran-dok img{width:100%;max-height:262mm;object-fit:contain}
   }
 .spinner{display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid #bbb;border-top-color:#2e7d32;border-radius:50%;animation:putar .7s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
@@ -44,18 +68,31 @@ button:disabled{opacity:.65;cursor:wait}
 .ltt-grid input{width:100%;box-sizing:border-box;padding:6px;text-align:center}
 #laporan .lampiran-dok{page-break-before:always;break-before:page;text-align:center;margin-top:48px;border-top:1px dashed #999;padding-top:24px}
 #laporan .lampiran-dok img{max-width:100%}
-#rdkkGrid td{padding:2px 3px;vertical-align:middle}
-#rdkkGrid th{font-size:12px;padding:2px 3px}
-#rdkkGrid input{margin:0;padding:5px 6px}
-#rdkkGrid button.secondary{margin:0;padding:4px 8px;font-size:12px}
-.r-tambah td{padding:0 3px 8px}
-.r-tambah button{width:100%;text-align:left}
+#laporan .dis2-hal{page-break-before:always;break-before:page}
+#laporan .dis2-hal:first-child{page-break-before:auto;break-before:auto}
+#rdkkGrid td,#rdkk2Grid td,#ltt2Grid td,#als2Grid td,#terGrid td,#verGrid td,#verHasilGrid td,#iriGrid td,#cp2Grid td{padding:2px 3px;vertical-align:middle}
+#rdkkGrid th,#rdkk2Grid th,#ltt2Grid th,#als2Grid th,#terGrid th,#verGrid th,#verHasilGrid th,#iriGrid th,#cp2Grid th{font-size:12px;padding:2px 3px}
+#rdkkGrid input,#rdkk2Grid input,#ltt2Grid input,#als2Grid input,#terGrid input,#verGrid input,#verHasilGrid input,#cp2Grid input,#iriGrid input,#cp2Grid input{margin:0;padding:5px 6px}
+#rdkkGrid button.secondary,#rdkk2Grid button.secondary,#ltt2Grid button.secondary,#als2Grid button.secondary,#terGrid button.secondary,#verGrid button.secondary,#verHasilGrid button.secondary,#iriGrid button.secondary,#cp2Grid button.secondary{margin:0;padding:4px 8px;font-size:12px}
+.r-tambah td,.ve-tambah td{padding:0 3px 8px}
+.r-tambah button,.ve-tambah button{width:100%;text-align:left}
+.kartu-id{background:#f1f8e9;border:1px solid #c5e1a5;border-radius:10px;padding:10px 12px;margin:12px 0}
+.kartu-id .ki-atas{display:flex;align-items:center;gap:10px}
+.kartu-id .ki-ava{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#2e7d32;color:#fff;font-weight:bold;font-size:18px;display:flex;align-items:center;justify-content:center}
+.kartu-id .ki-nama{font-weight:bold;font-size:15px}
+.kartu-id .ki-sub{font-size:12.5px;color:#555;margin-top:2px;line-height:1.5}
+.kartu-id .ki-ubah{margin-left:auto;flex:0 0 auto}
+.kartu-id .ki-detail{display:none;border-top:1px dashed #c5e1a5;margin-top:10px;padding-top:4px}
+.kartu-id.buka .ki-detail{display:block}
 </style>
 </head>
 <body>
 <header>
-  <h1>Generator Laporan Bulanan SKP</h1>
-  <p>Versi 110 — isi yang berubah saja, laporan bulan baru langsung jadi. Data tersimpan di browser ini.</p>
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div>
+    <h1>Generator Laporan Bulanan SKP</h1>
+    <p><span class="lencana">Versi 152</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+  </div>
 </header>
 <div class="wrap">
   <div class="panel form">
@@ -80,29 +117,42 @@ button:disabled{opacity:.65;cursor:wait}
     <label>Versi Laporan</label>
     <select id="versiLaporan">
       <option value="surat">Surat Pernyataan (tidak dilaksanakan)</option>
-      <option value="laporan" selected>Versi 1</option>
-      <option value="versi2">Versi 2</option>
+      <option value="laporan" selected>Versi 1 - Laporan Kegiatan</option>
+      <option value="versi2">Versi 2 - Laporan Kegiatan</option>
     </select>
 
     <label>Gemini API Key (untuk generate kalimat AI, tersimpan hanya di browser ini)</label>
     <input type="password" id="geminiKey" placeholder="Tempel API key Gemini Anda di sini" autocomplete="off">
     <button type="button" class="secondary" onclick="tesGemini()">Tes Koneksi Gemini</button> <span id="statusGemini" style="font-size:13px"></span>
-    <h2>Identitas</h2>
-    <label>Profil Pengguna</label>
-    <select id="profil">
-      <option value="desman">Desman, S.Agr (terkunci)</option>
-      <option value="baru">Profil Baru / Pengguna Lain</option>
-    </select>
-    <button type="button" class="secondary" id="btnSimpanProfil" style="display:none" onclick="simpanProfil()">Simpan Profil Ini</button>
-    <button type="button" class="secondary" id="btnHapusProfil" style="display:none" onclick="hapusProfil()">Hapus Profil Tersimpan</button>
-    <label>Nama Penyuluh</label><input id="nama" readonly value="DESMAN, S.Agr">
-    <div class="row">
-      <div><label>NIP</label><input id="nip" readonly value="199505312025051002"></div>
-      <div><label>Jabatan</label><input id="jabatan" readonly value="PENYULUH PERTANIAN AHLI PERTAMA"></div>
-    </div>
-    <div class="row">
-      <div><label>Wilayah Kerja</label><input id="wilayah" readonly value="BONDA KASE"></div>
-      <div><label>Bulan Laporan</label><input id="bulan" type="month"></div>
+    <label>Bulan Laporan</label><input id="bulan" type="month">
+    <div class="kartu-id" id="kartuId">
+      <div class="ki-atas">
+        <div class="ki-ava" id="kiAva"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg></div>
+        <div>
+          <div class="ki-nama" id="kiNama">DESMAN, S.Agr</div>
+          <div class="ki-sub" id="kiSub">NIP 199505312025051002<br>Penyuluh Pertanian Ahli Pertama<br>Wilayah Kerja: Bonda Kase</div>
+        </div>
+        <button type="button" class="secondary ki-ubah" id="btnUbahId">Ubah</button>
+      </div>
+      <div class="ki-detail">
+        <label>Profil Pengguna</label>
+        <select id="profil">
+          <option value="desman">Desman, S.Agr (terkunci)</option>
+          <option value="baru">Profil Baru / Pengguna Lain</option>
+        </select>
+        <button type="button" class="secondary" id="btnSimpanProfil" style="display:none" onclick="simpanProfil()">Simpan Profil Ini</button>
+        <button type="button" class="secondary" id="btnHapusProfil" style="display:none" onclick="hapusProfil()">Hapus Profil Tersimpan</button>
+        <label>Nama Penyuluh</label><input id="nama" readonly value="DESMAN, S.Agr">
+        <div class="row">
+          <div><label>NIP</label><input id="nip" readonly value="199505312025051002"></div>
+          <div><label>Jabatan</label><input id="jabatan" readonly value="PENYULUH PERTANIAN AHLI PERTAMA"></div>
+        </div>
+        <label>Wilayah Kerja</label><input id="wilayah" readonly value="BONDA KASE">
+        <div class="row">
+          <div><label>Kecamatan</label><input id="profilKecamatan" readonly value="Natal"></div>
+          <div><label>Kabupaten</label><input id="profilKabupaten" readonly value="Mandailing Natal"></div>
+        </div>
+      </div>
     </div>
 
     <div id="formBrigade">
@@ -124,11 +174,11 @@ button:disabled{opacity:.65;cursor:wait}
     <button type="button" class="secondary" onclick="kosongkanKegiatan()">Kosongkan Semua Kegiatan</button>
 
     <h2>Permasalahan &amp; Tindak Lanjut</h2>
-    <button type="button" onclick="sesuaikanMasalah()">✨ Sesuaikan Permasalahan &amp; Tindak Lanjut dengan Kegiatan</button>
+    <button type="button" onclick="sesuaikanMasalah()">✨ Generate Permasalahan &amp; Tindak Lanjut</button>
     <label>Permasalahan (satu baris per poin)</label>
-    <textarea id="permasalahan" placeholder="Kosong. Klik tombol Sesuaikan di atas setelah kegiatan digenerate, atau ketik manual satu baris per poin"></textarea>
+    <textarea id="permasalahan" placeholder="Kosong. Klik tombol Generate di atas setelah kegiatan diisi, atau ketik manual satu baris per poin"></textarea>
     <label>Tindak Lanjut (satu baris per poin)</label>
-    <textarea id="tindakLanjut" placeholder="Kosong. Klik tombol Sesuaikan di atas setelah kegiatan digenerate, atau ketik manual satu baris per poin"></textarea>
+    <textarea id="tindakLanjut" placeholder="Kosong. Klik tombol Generate di atas setelah kegiatan diisi, atau ketik manual satu baris per poin"></textarea>
 
     </div>
     <div id="formCpcl" style="display:none">
@@ -139,7 +189,7 @@ button:disabled{opacity:.65;cursor:wait}
     <label>Kegiatan Pengawalan dan Pendampingan</label>
     <div id="daftarKegiatanCpcl"></div>
     <button type="button" class="secondary" onclick="tambahKegiatanCpcl()">+ Tambah Kegiatan</button>
-    <button type="button" onclick="sesuaikanCpcl()">✨ Sesuaikan Paragraf dengan Kegiatan</button>
+    <button type="button" onclick="sesuaikanCpcl()">✨ Generate Hasil, Permasalahan &amp; Tindak Lanjut</button>
     <label>Hasil Kegiatan (paragraf, {bulan} = bulan laporan)</label>
     <textarea id="cpclHasil" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
     <label>Permasalahan CPCL (satu baris per poin, {bulan} = bulan laporan)</label>
@@ -151,17 +201,31 @@ button:disabled{opacity:.65;cursor:wait}
     <div id="formDiseminasi" style="display:none">
     <h2>Tugas dan Fungsi Penyuluh Pertanian</h2>
     <label>Pangkat / Golongan</label><input id="disPangkat" value="Penata Muda/ III/a">
-    <label>Dasar Pelaksanaan (satu baris per poin)</label>
-    <textarea id="disDasar" readonly>Permentan Nomor 9 Tahun 2023
-Surat BPPSDMP Nomor B-382/SM.120/I.6/02/2026 tentang Pemanggilan Peserta Pelatihan Dasar CPNS Golongan III Gelombang II Tahun 2026</textarea>
+    <label>Dasar Pelaksanaan (satu baris per poin, {tahun} = tahun laporan)</label>
+    <textarea id="disDasar" readonly>Peraturan Menteri Pertanian Nomor 09 Tahun 2023 tentang Petunjuk Teknis Jabatan Fungsional Penyuluh Pertanian.
+Peraturan Menteri Pertanian Nomor 52 Tahun 2009 tentang Metode Penyuluhan Pertanian.
+Rencana Kerja Penyuluh Pertanian Tahun {tahun}.</textarea>
     <label>Materi Diseminasi (satu baris per poin)</label>
     <textarea id="disMateri" placeholder="Kosong. Terisi otomatis dari kegiatan saat klik Generate, atau ketik manual satu baris per poin"></textarea>
     <label>Pemantauan Pelaksanaan Kegiatan</label>
     <div id="daftarDiseminasi"></div>
     <button type="button" class="secondary" onclick="tambahDiseminasi()">+ Tambah Kegiatan</button>
-    <button type="button" onclick="generateHasilDiseminasi()">✨ Generate Hasil Kegiatan dari Kegiatan</button>
+    <button type="button" onclick="generateHasilDiseminasi()">✨ Generate Materi &amp; Hasil Kegiatan</button>
     <label>Hasil Kegiatan ({bulan} = bulan laporan)</label>
     <textarea id="disHasil" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
+    </div>
+
+
+    <div id="formDiseminasi2" style="display:none">
+    <h2>Laporan Kegiatan Diseminasi Informasi Pertanian (Versi 2)</h2>
+    <label>Pangkat / Golongan</label><input id="dis2Pangkat" value="Penata Muda/ III/a">
+    <label>Dasar Pelaksanaan (satu baris per poin, {tahun} = tahun laporan)</label>
+    <textarea id="dis2Dasar" readonly>Peraturan Menteri Pertanian Nomor 09 Tahun 2023 tentang Petunjuk Teknis Jabatan Fungsional Penyuluh Pertanian.
+Peraturan Menteri Pertanian Nomor 52 Tahun 2009 tentang Metode Penyuluhan Pertanian.
+Rencana Kerja Penyuluh Pertanian Tahun {tahun}.</textarea>
+    <p style="font-size:13px;margin:10px 0 0">Satu kotak = satu laporan kegiatan (satu halaman). Tambah kotak untuk kegiatan berikutnya dalam bulan yang sama.</p>
+    <div id="daftarDiseminasi2"></div>
+    <button type="button" class="secondary" onclick="tambahDiseminasi2()">+ Tambah Kegiatan</button>
     </div>
 
     <div id="formHortikultura" style="display:none">
@@ -199,8 +263,8 @@ Meningkatkan pendapatan petani</textarea>
       <option value="8">8 materi</option>
       <option value="10">10 materi</option>
     </select>
-    <button type="button" onclick="generateHortikultura()">✨ Generate Materi, Hasil, Permasalahan, Upaya, Kesimpulan & Saran</button>
-    <button type="button" class="secondary" onclick="generateHortikultura(true)">🔄 Generate Ulang (Hasil Berbeda)</button>
+    <button type="button" onclick="generateHortikultura()">✨ Generate Materi, Hasil, Permasalahan, Upaya, Kesimpulan &amp; Saran</button>
+    <button type="button" class="secondary" onclick="generateHortikultura(true)">🔄 Generate Ulang</button>
     <label>Materi (satu baris per poin)</label>
     <textarea id="hortiMateri" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
     <label>Metode Pendampingan (satu baris per poin)</label>
@@ -246,8 +310,8 @@ Mendukung program swasembada pangan.</textarea>
     <textarea id="lttKomoditas" style="display:none">Pendampingan dan monitoring LTT dilakukan pada komoditas utama yaitu padi sawah dan padi gogo. Kegiatan yang dilakukan meliputi pengamatan fase pertumbuhan tanaman, identifikasi potensi tanam baru, serta evaluasi kesiapan lahan untuk musim tanam berikutnya. Selain itu, penyuluh juga melakukan komunikasi aktif dengan petani terkait rencana tanam, pola tanam, kondisi lahan, serta kendala yang dihadapi dalam pelaksanaan budidaya padi sawah dan padi gogo.</textarea>
     <label style="display:none">Data Tambahan Luas Tanam</label>
     <input type="hidden" id="lttKeyword" placeholder="cth: tambahan 32,5 ha, 8 ha oplah Bonda Kase, 24,5 ha reguler Balimbing">
-    <button type="button" onclick="generateLtt()">✨ Generate Hasil, Permasalahan, Upaya & Kesimpulan</button>
-    <button type="button" class="secondary" onclick="generateLtt(true)">🔄 Generate Ulang (Hasil Berbeda)</button>
+    <button type="button" onclick="generateLtt()">✨ Generate Hasil, Permasalahan, Upaya &amp; Kesimpulan</button>
+    <button type="button" class="secondary" onclick="generateLtt(true)">🔄 Generate Ulang</button>
     <label style="display:none">Hasil Kegiatan</label>
     <textarea id="lttHasil" style="display:none">Berdasarkan hasil pendampingan dan monitoring LTT yang dilakukan di wilayah binaan, terdapat tambahan luas tanam komoditas padi sebesar 32,5 ha, yang terdiri dari 8 ha padi sawah (oplah) dan 24,5 ha padi sawah (reguler). Tambahan LTT tersebut diperoleh melalui pemantauan kondisi lahan, koordinasi dengan petani, serta identifikasi potensi lahan yang siap ditanami. Kegiatan pendampingan juga dilakukan untuk memastikan pelaksanaan tanam berjalan sesuai dengan rencana dan mendukung peningkatan luas tanam padi di wilayah binaan.</textarea>
     <label>Tabel Luas Tambah Tanam per Desa (Ha)</label>
@@ -261,6 +325,32 @@ Mendukung program swasembada pangan.</textarea>
     <textarea id="lttKesimpulan" placeholder="Kosong. Isi lewat tombol Generate, atau ketik manual"></textarea>
     </div>
 
+    <div id="formLtt2" style="display:none">
+    <h2>Luas Tambah Tanam (LTT) Padi dan Jagung (Versi 2)</h2>
+    <div class="row">
+      <div><label>WKPP</label><input id="ltt2Wkpp" placeholder="Desa binaan, pisahkan koma"></div>
+      <div><label>Kecamatan</label><input id="ltt2Kecamatan" value="Natal"></div>
+    </div>
+    <h2>Tabel Luas Tambah Tanam per Desa</h2>
+    <div style="overflow-x:auto"><table id="ltt2Grid" style="width:100%">
+      <tr><th>Desa</th><th>Padi (Ha)</th><th>Jagung (Ha)</th><th>Total (Ha)</th><th>Ket</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisLtt2()">+ Tambah Desa</button>
+    <h2>Ringkasan Bulanan</h2>
+    <div class="row">
+      <div><label>Target LTT Padi Bulan Ini (Ha)</label><input id="ltt2TargetPadi" inputmode="decimal" value="0"></div>
+      <div><label>Target LTT Jagung Bulan Ini (Ha)</label><input id="ltt2TargetJagung" inputmode="decimal" value="0"></div>
+    </div>
+    <p style="font-size:13px;margin:6px 0 0">Realisasi LTT padi dan jagung terisi otomatis dari total tabel di atas.</p>
+    <h2>Kondisi Lapangan</h2>
+    <textarea id="ltt2Kondisi" placeholder="cth: pertanaman padi fase ripening, belum ada tanam baru"></textarea>
+    <h2>Upaya Tindak Lanjut (satu baris per poin)</h2>
+    <textarea id="ltt2Upaya" placeholder="cth: pengawalan pertanaman menjelang panen, pengamatan hama"></textarea>
+    <button type="button" onclick="generateLtt2AI()">✨ Generate Kondisi Lapangan &amp; Upaya Tindak Lanjut</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="ltt2Foto" accept="image/*" multiple>
+    </div>
+
     <div id="formLcs" style="display:none">
     <h2>Diseminasi Informasi dan Klompencapir</h2>
     <label>Dasar Pelaksanaan</label>
@@ -268,13 +358,25 @@ Mendukung program swasembada pangan.</textarea>
     <h2>Materi yang Didistribusikan</h2>
     <div id="daftarLcs"></div>
     <button type="button" class="secondary" onclick="tambahLcs()">+ Tambah Materi</button>
-    <label>Hasil Kegiatan</label>
-    <textarea id="lcsHasil" placeholder="Kosong. Ketik manual, atau isi lewat tombol generate di bawah"></textarea>
-    <button type="button" onclick="generateHasilLcs()">✨ Generate Hasil dari Materi</button>
     <h2>Dokumen Klompencapir (Lampiran)</h2>
     <label>Upload dokumen Klompencapir (PDF atau gambar, boleh lebih dari satu file) — halamannya menyatu setelah laporan ini saat Simpan PDF</label>
     <input type="file" id="lcsDokumen" accept="application/pdf,image/*" multiple>
     <div id="daftarDokumenLcs"></div>
+    </div>
+
+    <div id="formPenderasan" style="display:none">
+    <h2>Penderasan Informasi Melalui Media Sosial</h2>
+    <div class="row">
+      <div><label>WKPP</label><input id="penWkpp" placeholder="Desa binaan, pisahkan koma"></div>
+      <div><label>Kecamatan</label><input id="penKecamatan" value="Natal"></div>
+    </div>
+    <h2>Bukti Penderasan (satu kotak per tanggal/akun)</h2>
+    <div id="daftarPenderasan"></div>
+    <button type="button" class="secondary" onclick="tambahPenderasan()">+ Tambah Bukti</button>
+    <h2>Dokumen Klompencapir (Lampiran)</h2>
+    <label>Upload rekap Klompencapir (PDF atau gambar, boleh lebih dari satu file) — halamannya menyatu setelah laporan ini saat Simpan PDF</label>
+    <input type="file" id="penDokumen" accept="application/pdf,image/*" multiple>
+    <div id="daftarDokumenPen"></div>
     </div>
 
     <div id="formAlsintan" style="display:none">
@@ -289,7 +391,7 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <label>Desa</label><input id="alsDesa" placeholder="cth: Bonda Kase">
     <label>Kecamatan</label><input id="alsKecamatan" value="Natal">
     <label>Peserta Kegiatan</label>
-    <textarea id="alsPeserta">Anggota kelompok tani, operator alsintan, dan penyuluh pertanian.</textarea>
+    <textarea id="alsPeserta" placeholder="cth: 15 orang anggota Poktan Boka Jaya">Anggota kelompok tani, operator alsintan, dan penyuluh pertanian.</textarea>
     <label>Jenis Alsintan yang Didampingi</label>
     <textarea id="alsJenis" placeholder="cth: traktor roda dua, pompa air, mesin perontok"></textarea>
     <label>Pelaksanaan Kegiatan (satu baris per poin)</label>
@@ -300,7 +402,118 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <textarea id="alsKendala" placeholder="Kosong. Ketik manual"></textarea>
     <label>Kesimpulan</label>
     <textarea id="alsKesimpulan" placeholder="Kosong. Ketik manual, atau isi lewat tombol generate di bawah"></textarea>
-    <button type="button" onclick="generateAlsintanAI()">✨ Generate Hasil &amp; Kesimpulan dari Kegiatan</button>
+    <button type="button" onclick="generateAlsintanAI()">✨ Generate Hasil &amp; Kesimpulan</button>
+    </div>
+
+    <div id="formAlsintan2" style="display:none">
+    <h2>Pendampingan Pemanfaatan Alsintan (Versi 2)</h2>
+    <div class="row">
+      <div><label>WKPP</label><input id="als2Wkpp" placeholder="Desa binaan, pisahkan koma"></div>
+      <div><label>Kecamatan</label><input id="als2Kecamatan" value="Natal"></div>
+    </div>
+    <h2>Kegiatan Pendampingan (satu baris per poin)</h2>
+    <textarea id="als2Uraian" placeholder="cth: pengawalan hand sprayer Poktan Karya Bakti 5,5 ha, pengecekan perontok padi"></textarea>
+    <button type="button" onclick="generateAlsintan2Uraian()">✨ Generate Uraian Kegiatan</button>
+    <h2>Data Realisasi Pemanfaatan Alsintan</h2>
+    <div style="overflow-x:auto"><table id="als2Grid" style="width:100%">
+      <tr><th>Jenis Alsintan</th><th>Jumlah Unit</th><th>Pra-Panen (Ha)</th><th>Pasca-Panen (Ha)</th><th>Kelompok Sasaran</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisAls2()">+ Tambah Jenis Alsintan</button>
+    <h2>Kondisi Lapangan</h2>
+    <textarea id="als2Kondisi" placeholder="cth: perontok belum beroperasi, hand sprayer dipakai pengendalian OPT"></textarea>
+    <h2>Upaya Tindak Lanjut</h2>
+    <textarea id="als2Upaya" placeholder="cth: ingatkan Poktan mencuci tangki hand sprayer, cek kesiapan perontok"></textarea>
+    <button type="button" onclick="generateAlsintan2AI()">✨ Generate Kondisi Lapangan &amp; Upaya Tindak Lanjut</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="als2Foto" accept="image/*" multiple>
+    </div>
+
+    <div id="formTernak" style="display:none">
+    <h2>Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak</h2>
+    <div class="row">
+      <div><label>Komoditi</label><input id="terKomoditi" placeholder="cth: Sapi"></div>
+      <div><label>Kecamatan</label><input id="terKecamatan" value="Natal"></div>
+    </div>
+    <label>WKPP</label><input id="terWkpp" placeholder="Desa binaan, pisahkan koma">
+    <h2>A. Data Sasaran</h2>
+    <div style="overflow-x:auto"><table id="terGrid" style="width:100%">
+      <tr><th>Desa/Kelurahan</th><th>Kelompok Ternak</th><th>Komoditi</th><th>Populasi Awal (Ekor)</th><th>Populasi Akhir (Ekor)</th><th>Jumlah Peternak (Org)</th><th>Ket</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisTernak()">+ Tambah Desa</button>
+    <h2>B. Kegiatan Pendampingan Bulanan (satu baris per poin)</h2>
+    <textarea id="terKegiatan" placeholder="cth: monitoring kesehatan ternak, edukasi sanitasi kandang"></textarea>
+    <h2>C. Kendala Utama (satu baris per poin)</h2>
+    <textarea id="terKendala" placeholder="cth: pakan berkualitas bergantung rumput alam"></textarea>
+    <h2>D. Upaya Tindak Lanjut</h2>
+    <textarea id="terUpaya" placeholder="cth: koordinasi dinas soal jadwal vaksinasi dan vitamin"></textarea>
+    <button type="button" onclick="generateTernakAI()">✨ Generate Kegiatan, Kendala &amp; Upaya Tindak Lanjut</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="terFoto" accept="image/*" multiple>
+    </div>
+
+    <div id="formIrigasi" style="display:none">
+    <h2>Pendampingan Pemanfaatan Irigasi Perpompaan dan Perpipaan</h2>
+    <div class="row">
+      <div><label>WKPP</label><input id="iriWkpp" placeholder="Desa binaan, pisahkan koma"></div>
+      <div><label>Kecamatan</label><input id="iriKecamatan" value="Natal"></div>
+    </div>
+    <h2>Kegiatan Pendampingan (satu baris per poin)</h2>
+    <textarea id="iriKegiatan" placeholder="cth: identifikasi infrastruktur pengairan, koordinasi poktan soal irigasi permukaan"></textarea>
+    <h2>Data Realisasi Pemanfaatan</h2>
+    <div style="overflow-x:auto"><table id="iriGrid" style="width:100%">
+      <tr><th>Desa/Poktan</th><th>Jumlah Pompa</th><th>Luas Irigasi (Ha)</th><th>Komoditas Sasaran</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisIrigasi()">+ Tambah Desa</button>
+    <h2>Hasil dan Kendala</h2>
+    <textarea id="iriHasil" placeholder="cth: pengairan didominasi irigasi teknis gravitasi dari bendungan, perpompaan tidak tersedia"></textarea>
+    <button type="button" onclick="generateIrigasiAI()">✨ Generate Kegiatan &amp; Hasil dan Kendala</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="iriFoto" accept="image/*" multiple>
+    </div>
+
+    <div id="formVerval" style="display:none">
+    <h2>Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Subsidi</h2>
+    <div class="row">
+      <div><label>BPP</label><input id="verBpp" value="Patiluban"></div>
+      <div><label>Kecamatan</label><input id="verKecamatan" value="Natal"></div>
+    </div>
+    <h2>Data Wilayah</h2>
+    <div style="overflow-x:auto"><table id="verGrid" style="width:100%">
+      <tr><th>Desa/Kel.</th><th>Kelompok Tani</th><th>Kios</th><th>Alok. Urea</th><th>Alok. NPK</th><th>Alok. Organik</th><th>Real. Urea</th><th>Real. NPK</th><th>Real. Organik</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisVerval()">+ Tambah Desa</button>
+    <h2>Hasil Verifikasi dan Validasi</h2>
+    <div style="overflow-x:auto"><table id="verHasilGrid" style="width:100%">
+      <tr><th>Tanggal</th><th>Uraian Kegiatan</th><th>Lokasi</th><th>Hasil/Temuan</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisVervalHasil()">+ Tambah Kegiatan</button>
+    <h2>Permasalahan dan Tindak Lanjut (satu baris per poin)</h2>
+    <textarea id="verMasalah" placeholder="cth: pemutakhiran data kontrol e-RDKK, edukasi sisa alokasi kuota pupuk"></textarea>
+    <button type="button" onclick="generateVervalAI()">✨ Generate Permasalahan dan Tindak Lanjut</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="verFoto" accept="image/*" multiple>
+    </div>
+
+    <div id="formCpcl2" style="display:none">
+    <h2>Pengawalan dan Pendampingan CPCL Bantuan Pemerintah</h2>
+    <div class="row">
+      <div><label>WKPP</label><input id="cp2Wkpp" placeholder="Desa binaan, pisahkan koma"></div>
+      <div><label>Kecamatan</label><input id="cp2Kecamatan" value="Natal"></div>
+    </div>
+    <h2>Data CPCL</h2>
+    <div style="overflow-x:auto"><table id="cp2Grid" style="width:100%">
+      <tr><th>Nama Kelompok Tani/Ternak</th><th>Nama Ketua</th><th>Desa</th><th>Kecamatan</th><th>Jenis Bantuan</th><th>Luas/Volume</th><th>Status Verifikasi</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisCpcl2()">+ Tambah Kelompok</button>
+    <h2>Kegiatan Pendampingan (satu baris per poin)</h2>
+    <textarea id="cp2Kegiatan" placeholder="cth: monitoring pertanaman fase pematangan bulir, pendampingan persiapan panen dan tata air"></textarea>
+    <h2>Hasil / Kondisi Lapangan (satu baris per poin)</h2>
+    <textarea id="cp2Hasil" placeholder="cth: pertanaman padi benih bantuan tumbuh baik, serangan OPT terkendali"></textarea>
+    <h2>Upaya Tindak Lanjut</h2>
+    <textarea id="cp2Upaya" placeholder="cth: pendampingan rutin fase pematangan, persiapan teknis panen bersama poktan"></textarea>
+    <button type="button" onclick="generateCpcl2AI()">✨ Generate Kegiatan, Hasil &amp; Upaya Tindak Lanjut</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="cp2Foto" accept="image/*" multiple>
     </div>
 
     <div id="formHilirisasi" style="display:none">
@@ -321,20 +534,20 @@ Meningkatkan pendapatan petani</textarea>
     <label>Materi</label>
     <textarea id="hilMateri" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah"></textarea>
     <label>Metode</label>
-    <textarea id="hilMetode">Penyuluhan</textarea>
+    <textarea id="hilMetode" placeholder="cth: ceramah, diskusi, dan praktik langsung">Penyuluhan</textarea>
     <label>Hasil Kegiatan</label>
     <textarea id="hilHasil" placeholder="Kosong. Ketik manual, atau isi lewat tombol generate di bawah"></textarea>
     <label>Kendala</label>
     <textarea id="hilKendala" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah"></textarea>
     <label>Upaya Tindak Lanjut</label>
     <textarea id="hilUpaya" placeholder="Kosong. Ketik manual, atau isi lewat tombol generate di bawah"></textarea>
-    <button type="button" onclick="generateHilirisasiAI()">✨ Generate: rapikan Kegiatan, Materi, Hasil, Kendala &amp; Upaya</button>
+    <button type="button" onclick="generateHilirisasiAI()">✨ Generate Kegiatan, Materi, Hasil, Kendala &amp; Upaya</button>
     </div>
 
     <div id="formRdkk" style="display:none">
     <h2>Pendampingan Penyusunan RDK/RDKK (Versi 2)</h2>
     <label>Uraian Kegiatan (satu baris per poin)</label>
-    <textarea id="rdkkUraian">Sosialisasi Rencana Definitif Kelompok (RDK) meliputi pola usahatani, sasaran, dan produktivitas.
+    <textarea id="rdkkUraian" placeholder="Satu baris per poin, cth: Sosialisasi RDK pola usahatani">Sosialisasi Rencana Definitif Kelompok (RDK) meliputi pola usahatani, sasaran, dan produktivitas.
 Penyusunan Rencana Definitif Kebutuhan Kelompok (RDKK) meliputi kebutuhan benih, pupuk, pestisida, dan biaya garapan.
 Input e-RDKK usulan Gapoktan.</textarea>
     <h2>Tabel Data Realisasi per Desa</h2>
@@ -346,7 +559,37 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <textarea id="rdkkHasil" placeholder="Kosong. Ketik manual, atau isi lewat tombol generate di bawah"></textarea>
     <label>Kendala</label>
     <textarea id="rdkkKendala" placeholder="Kosong. Ketik manual"></textarea>
-    <button type="button" onclick="generateRdkkAI()">✨ Generate Hasil dari Kegiatan</button>
+    <button type="button" onclick="generateRdkkAI()">✨ Generate Hasil Kegiatan</button>
+    </div>
+    <div id="formRdkk2" style="display:none">
+    <h2>Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi (Versi 2)</h2>
+    <div class="row">
+      <div><label>WKPP</label><input id="rdkk2Wkpp" placeholder="Desa binaan, pisahkan koma"></div>
+      <div><label>Kecamatan</label><input id="rdkk2Kecamatan" value="Natal"></div>
+    </div>
+    <h2>Kegiatan Pendampingan</h2>
+    <label>Uraian Kegiatan (satu baris per poin)</label>
+    <textarea id="rdkk2Uraian" placeholder="cth: rapat Poktan 5 kali, pelatihan e-RDKK, verifikasi lapangan (satu baris per poin)"></textarea>
+    <button type="button" onclick="generateRdkk2Uraian()">✨ Generate Uraian Kegiatan</button>
+    <h2>Data Realisasi RDK/RDKK</h2>
+    <div style="overflow-x:auto"><table id="rdkk2Grid" style="width:100%">
+      <tr><th>Desa</th><th>Komoditas</th><th>Luas Tanam (Ha)</th><th>Urea (Ton)</th><th>NPK (Ton)</th><th>Benih (Kg)</th><th>Status</th><th></th></tr>
+    </table></div>
+    <button type="button" class="secondary" onclick="tambahBarisRdkk2()">+ Tambah Baris (Desa/Komoditas)</button>
+    <div class="row">
+      <div><label>Jumlah Poktan (baris Total)</label><input id="rdkk2Poktan" placeholder="mis. 24 Poktan"></div>
+      <div><label>Status Total</label><input id="rdkk2StatusTotal" placeholder="mis. 100%"></div>
+    </div>
+    <h2>Hasil dan Kendala</h2>
+    <label>Hasil</label>
+    <textarea id="rdkk2Hasil" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah"></textarea>
+    <label>Kendala</label>
+    <textarea id="rdkk2Kendala" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah"></textarea>
+    <label>Rencana Lanjut</label>
+    <textarea id="rdkk2Rencana" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah"></textarea>
+    <button type="button" onclick="generateRdkk2AI()">✨ Generate Hasil, Kendala &amp; Rencana Lanjut</button>
+    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
+    <input type="file" id="rdkk2Foto" accept="image/*" multiple>
     </div>
     <div id="formSuratPernyataan" style="display:none">
     <h2>Surat Pernyataan</h2>
@@ -354,9 +597,9 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <label>Kecamatan</label><input id="spKecamatan" value="Natal">
     <label>Kabupaten</label><input id="spKabupaten" value="Mandailing Natal">
     <label>Indikator Kinerja SKP</label>
-    <textarea id="spIndikator"></textarea>
+    <textarea id="spIndikator" placeholder="Terisi otomatis mengikuti kategori, bisa diedit"></textarea>
     <label>Alasan Tidak Dilaksanakan</label>
-    <textarea id="spAlasan"></textarea>
+    <textarea id="spAlasan" placeholder="Terisi otomatis mengikuti kategori, bisa diedit"></textarea>
     </div>
     <h2>Tanda Tangan</h2>
     <div class="row">
@@ -364,6 +607,7 @@ Input e-RDKK usulan Gapoktan.</textarea>
       <div><label>Bulan Tanda Tangan</label><input id="ttdBulan" type="month"></div>
     </div>
     <div class="row">
+      <div><label>Nama BPP</label><input id="namaBpp" readonly value="Patiluban"></div>
       <div><label>Koordinator BPP</label><input id="koordinator" readonly value="Gustan"></div>
       <div><label>NIP Koordinator</label><input id="nipKoordinator" readonly value="198707212017061001"></div>
     </div>
@@ -372,7 +616,7 @@ Input e-RDKK usulan Gapoktan.</textarea>
       <div><label>Upload Tanda Tangan Koordinator</label><input type="file" id="ttdKoordinatorFile" accept="image/*"></div>
       <div><label>Upload Tanda Tangan Penyuluh</label><input type="file" id="ttdPenyuluhFile" accept="image/*"></div>
     </div>
-    <button type="button" class="secondary" onclick="simpanPdf()">Simpan PDF</button>
+    <button type="button" class="btn-pdf" onclick="simpanPdf()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><polyline points="9 15 12 18 15 15"/></svg>Simpan PDF</button>
   </div>
 
   <div class="panel preview">
@@ -627,7 +871,8 @@ function rapiNama(s){
 }
 function kapitalAwal(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
 function poin(teks){
-  return teks.split("\n").map(s=>s.trim()).filter(Boolean)
+  const tahun=($("bulan").value||"").split("-")[0]||"";
+  return teks.replaceAll("{tahun}",tahun).split("\n").map(s=>s.trim()).filter(Boolean)
     .map((s,i)=>`${i+1}. ${esc(kapitalAwal(s))}`).join("<br>");
 }
 
@@ -646,20 +891,29 @@ function gantiKategori(){
   const adaVersi2=["sp-alsintan","sp-hilirisasi","sp-rdkk"].includes(k);
   const sel=$("versiLaporan"), sebelum=sel.value;
   sel.innerHTML = k.startsWith("sp-")
-    ? `<option value="surat">Versi 1 — Surat Pernyataan (tidak dilaksanakan)</option>`+(adaVersi2?`<option value="versi2">Versi 2 — Laporan Kegiatan</option>`:"")
-    : `<option value="surat">Surat Pernyataan (tidak dilaksanakan)</option><option value="laporan">Versi 1</option>`;
+    ? `<option value="surat">Surat Pernyataan (tidak dilaksanakan)</option>`+(adaVersi2?`<option value="versi2">Versi 1 - Laporan Kegiatan</option>`:"")+((k==="sp-rdkk"||k==="sp-alsintan")?`<option value="versi3">Versi 2 - Laporan Kegiatan</option>`:"")+((k==="sp-ternak"||k==="sp-irigasi"||k==="sp-verval")?`<option value="versi3">Versi 1 - Laporan Kegiatan</option>`:"")
+    : `<option value="surat">Surat Pernyataan (tidak dilaksanakan)</option><option value="laporan">Versi 1 - Laporan Kegiatan</option>`+((k==="diseminasi"||k==="ltt"||k==="cpcl"||k==="lcs")?`<option value="versi2">Versi 2 - Laporan Kegiatan</option>`:"");
   sel.value=[...sel.options].some(o=>o.value===sebelum)?sebelum:(k.startsWith("sp-")?"surat":"laporan");
   const surat=versiSurat();
   $("formBrigade").style.display=!surat&&k==="brigade"?"":"none";
-  $("formCpcl").style.display=!surat&&k==="cpcl"?"":"none";
-  $("formDiseminasi").style.display=!surat&&k==="diseminasi"?"":"none";
+  $("formCpcl").style.display=!surat&&k==="cpcl"&&$("versiLaporan").value!=="versi2"?"":"none";
+  $("formCpcl2").style.display=!surat&&k==="cpcl"&&$("versiLaporan").value==="versi2"?"":"none";
+  $("formDiseminasi").style.display=!surat&&k==="diseminasi"&&$("versiLaporan").value!=="versi2"?"":"none";
+  $("formDiseminasi2").style.display=!surat&&k==="diseminasi"&&$("versiLaporan").value==="versi2"?"":"none";
   $("formHortikultura").style.display=!surat&&k==="hortikultura"?"":"none";
-  $("formLtt").style.display=!surat&&k==="ltt"?"":"none";
-  $("formLcs").style.display=!surat&&k==="lcs"?"":"none";
+  $("formLtt").style.display=!surat&&k==="ltt"&&$("versiLaporan").value!=="versi2"?"":"none";
+  $("formLtt2").style.display=!surat&&k==="ltt"&&$("versiLaporan").value==="versi2"?"":"none";
+  $("formLcs").style.display=!surat&&k==="lcs"&&$("versiLaporan").value!=="versi2"?"":"none";
+  $("formPenderasan").style.display=!surat&&k==="lcs"&&$("versiLaporan").value==="versi2"?"":"none";
   const v2=$("versiLaporan").value==="versi2";
   $("formAlsintan").style.display=v2&&k==="sp-alsintan"?"":"none";
   $("formHilirisasi").style.display=v2&&k==="sp-hilirisasi"?"":"none";
   $("formRdkk").style.display=v2&&k==="sp-rdkk"?"":"none";
+  $("formRdkk2").style.display=$("versiLaporan").value==="versi3"&&k==="sp-rdkk"?"":"none";
+  $("formAlsintan2").style.display=$("versiLaporan").value==="versi3"&&k==="sp-alsintan"?"":"none";
+  $("formTernak").style.display=$("versiLaporan").value==="versi3"&&k==="sp-ternak"?"":"none";
+  $("formIrigasi").style.display=$("versiLaporan").value==="versi3"&&k==="sp-irigasi"?"":"none";
+  $("formVerval").style.display=$("versiLaporan").value==="versi3"&&k==="sp-verval"?"":"none";
   $("formSuratPernyataan").style.display=surat?"":"none";
   if(DATA_SP[k]){ $("spIndikator").value=DATA_SP[k][0]; $("spAlasan").value=DATA_SP[k][1]; }
   else if(surat&&INDIKATOR_KATEGORI[k]){ $("spIndikator").value=INDIKATOR_KATEGORI[k][0]; $("spAlasan").value=INDIKATOR_KATEGORI[k][1]; }
@@ -674,8 +928,8 @@ function generateCpcl(bulan){
     <tr><td>NIP</td><td>: ${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>: ${esc(rapiNama($("jabatan").value))}</td></tr>
     <tr><td>Wilayah Kerja</td><td>: ${esc(rapiNama($("wilayah").value))}</td></tr>
-    <tr><td>Kecamatan</td><td>: Natal</td></tr>
-    <tr><td>Kabupaten</td><td>: Mandailing Natal</td></tr>
+    <tr><td>Kecamatan</td><td>: ${esc(kecProfil())}</td></tr>
+    <tr><td>Kabupaten</td><td>: ${esc(kabProfil())}</td></tr>
     <tr><td>Periode</td><td>: ${esc(bulan)}</td></tr>
   </table>
   <p><b>A. Kegiatan Pengawalan dan Pendampingan</b></p>
@@ -686,8 +940,8 @@ function generateCpcl(bulan){
   <p><b>E. Penutup</b></p>
   <p style="text-align:justify">Demikian laporan pengawalan dan pendampingan CPCL bantuan pemerintah ini dibuat sebagai bentuk pertanggungjawaban pelaksanaan tugas di lapangan serta sebagai dokumentasi kegiatan pemantauan dan pendampingan kelompok tani di wilayah binaan ${esc(rapiNama($("wilayah").value))}.</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -710,7 +964,35 @@ const PETA_MASALAH=[
  {kunci:["irigasi","air","pengairan"],masalah:"Kondisi jaringan irigasi dan ketersediaan air di sebagian wilayah binaan belum optimal.",tindak:"Melakukan pemantauan jaringan irigasi dan koordinasi pengaturan giliran air bersama kelompok tani."},
  {kunci:["cabai","jagung","kedelai","bawang","tomat","terong","budidaya"],masalah:"Budidaya tanaman hortikultura/palawija di wilayah binaan masih menghadapi kendala sarana produksi dan serangan OPT.",tindak:"Melakukan pendampingan budidaya secara berkala, pemantauan OPT, dan koordinasi pemenuhan sarana produksi bersama kelompok tani."}
 ];
-function sesuaikanMasalah(){
+async function sesuaikanMasalah(){
+  const kegiatan=ambilKegiatan();
+  const key=($("geminiKey")?.value||"").trim();
+  if(key && kegiatan.length){
+    const bulan=bulanTeks($("bulan").value);
+    const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun Permasalahan & Tindak Lanjut...";
+    try{
+      const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan kinerja utama Brigade Pangan bulan ${bulan} di Kecamatan ${kecProfil()}.
+Data Brigade Pangan: nama ${$("bpNama").value}, desa ${$("bpDesa").value}, komoditi ${$("bpKomoditi").value}, luas garapan ${$("bpLuas").value} Ha, jumlah anggota ${$("bpAnggota").value} orang, status kegiatan ${$("bpStatus").value}.
+Kegiatan pendampingan bulan ini:
+${kegiatan.map((k,i)=>(i+1)+". "+(k.lokasi?k.lokasi+": ":"")+k.uraian+(k.hasil?" (hasil: "+k.hasil+")":"")).join("\n")}
+Buat JSON persis {"masalah":"...","tindak":"..."} tanpa teks lain.
+- "masalah": poin-poin Permasalahan yang relevan dengan kegiatan dan kondisi Brigade Pangan di atas, satu baris per poin, tanpa nomor, tiap poin satu kalimat resmi diakhiri titik.
+- "tindak": poin-poin Tindak Lanjut yang menjawab permasalahan tersebut satu per satu, satu baris per poin, tanpa nomor, tiap poin satu kalimat resmi diakhiri titik.
+Semua harus konsisten dengan kegiatan di atas, jangan mengarang angka atau kejadian yang tidak disebut. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi.`;
+      const h=await aiJson(prompt);
+      if(h && (h.masalah||h.tindak)){
+        if(h.masalah) $("permasalahan").value=h.masalah;
+        if(h.tindak) $("tindakLanjut").value=h.tindak;
+        if(st) st.textContent="✅ Permasalahan & Tindak Lanjut disusun AI Gemini";
+        generate();
+        return;
+      }
+      throw new Error("AI tidak mengembalikan teks");
+    }catch(e){
+      if(st) st.textContent="❌ AI gagal: "+e.message+" — memakai kamus bawaan";
+      alert("AI Gemini gagal menyusun Permasalahan & Tindak Lanjut: "+e.message+"\n\nHasil yang tampil memakai kamus bawaan.");
+    }
+  }
   const teks=ambilKegiatan().map(k=>k.uraian.toLowerCase()).join(" ");
   const masalah=[],tindak=[];
   PETA_MASALAH.forEach(p=>{
@@ -742,27 +1024,52 @@ function pasangUploadTtd(){
   });
 }
 
-const PROFIL_DESMAN={nama:"DESMAN, S.Agr",nip:"199505312025051002",jabatan:"PENYULUH PERTANIAN AHLI PERTAMA",wilayah:"BONDA KASE",koordinator:"Gustan",nipKoordinator:"198707212017061001"};
+const PROFIL_DESMAN={nama:"DESMAN, S.Agr",nip:"199505312025051002",jabatan:"PENYULUH PERTANIAN AHLI PERTAMA",wilayah:"BONDA KASE",profilKecamatan:"Natal",profilKabupaten:"Mandailing Natal",namaBpp:"Patiluban",koordinator:"Gustan",nipKoordinator:"198707212017061001"};
+
+function ringkasKartu(){
+  const nama=$("nama").value.trim();
+  $("kiNama").textContent=nama||"(nama belum diisi)";
+  $("kiSub").innerHTML="NIP "+esc($("nip").value||"-")+"<br>"+esc(rapiNama($("jabatan").value||"-"))+"<br>Wilayah Kerja: "+esc(rapiNama($("wilayah").value||"-"));
+}
+["nama","nip","jabatan","wilayah"].forEach(id=>$(id).addEventListener("input",ringkasKartu));
+$("btnUbahId").addEventListener("click",function(){
+  const buka=$("kartuId").classList.toggle("buka");
+  this.textContent=buka?"Tutup":"Ubah";
+});
+
+function kecProfil(){return $("profilKecamatan").value.trim()||"Natal";}
+function kabProfil(){return $("profilKabupaten").value.trim()||"Mandailing Natal";}
+function sinkronWilayahProfil(){
+  const kec=kecProfil(), kab=kabProfil(), bpp=$("namaBpp").value.trim();
+  ["hortiKecamatan","lttKecamatan","ltt2Kecamatan","alsKecamatan","als2Kecamatan","terKecamatan","iriKecamatan","verKecamatan","rdkk2Kecamatan","spKecamatan","cp2Kecamatan","penKecamatan"].forEach(id=>{if($(id)) $(id).value=kec;});
+  ["lttKabupaten","spKabupaten"].forEach(id=>{if($(id)) $(id).value=kab;});
+  if($("verBpp")) $("verBpp").value=bpp;
+  if($("spUnit")) $("spUnit").value=bpp?("BPP "+bpp):"BPP";
+  if($("ttdTempat")) $("ttdTempat").value=kec;
+}
+["profilKecamatan","profilKabupaten","namaBpp"].forEach(id=>$(id).addEventListener("input",()=>{sinkronWilayahProfil();generate();}));
 function terapkanProfil(){
   const mode=$("profil").value;
   const terkunci=mode==="desman";
-  ["nama","nip","jabatan","wilayah","koordinator","nipKoordinator"].forEach(id=>{$(id).readOnly=terkunci;});
+  ["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"].forEach(id=>{$(id).readOnly=terkunci;});
   $("btnSimpanProfil").style.display=terkunci?"none":"";
   $("btnHapusProfil").style.display=terkunci?"none":"";
   if(terkunci){
     Object.entries(PROFIL_DESMAN).forEach(([id,v])=>{$(id).value=v;});
   }else{
     let simpan=null; try{simpan=JSON.parse(localStorage.getItem("skp-profil-baru"));}catch(e){}
-    ["nama","nip","jabatan","wilayah","koordinator","nipKoordinator"].forEach(id=>{
+    ["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"].forEach(id=>{
       $(id).value=simpan?.[id]||"";
-      $(id).placeholder="Isi "+id;
+      $(id).placeholder={nama:"cth: Budi Santoso, S.P.",nip:"cth: 198001012010011001",jabatan:"cth: PENYULUH PERTANIAN AHLI PERTAMA",wilayah:"cth: BONDA KASE",profilKecamatan:"cth: Natal",profilKabupaten:"cth: Mandailing Natal",namaBpp:"cth: Patiluban",koordinator:"cth: nama koordinator BPP",nipKoordinator:"cth: NIP koordinator"}[id]||"Isi "+id;
     });
   }
+  sinkronWilayahProfil();
+  ringkasKartu();
   generate();
 }
 function simpanProfil(){
   const data={};
-  ["nama","nip","jabatan","wilayah","koordinator","nipKoordinator"].forEach(id=>data[id]=$(id).value);
+  ["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"].forEach(id=>data[id]=$(id).value);
   try{localStorage.setItem("skp-profil-baru",JSON.stringify(data));}catch(e){}
   alert("Profil tersimpan di browser ini. Bulan berikutnya tinggal pilih Profil Baru, identitas langsung terisi.");
 }
@@ -775,7 +1082,7 @@ function tambahKegiatanCpcl(teks=""){
   const div=document.createElement("div"); div.className="kegiatan cpcl-kegiatan";
   div.innerHTML=`
     <label>Uraian Kegiatan (ketik kata kunci, lalu tekan Enter)</label>
-    <input class="c-uraian" value="${esc(teks)}">
+    <input class="c-uraian" value="${esc(teks)}" placeholder="cth: verifikasi CPCL bantuan benih padi 25 ha di Desa Bonda Kase">
     <button type="button" style="margin:8px 0 0" onclick="susunCpcl(this)">✨ Generate Uraian</button>
     <button type="button" class="secondary" onclick="this.parentElement.remove();sinkronCpcl()">Hapus</button>`;
   $("daftarKegiatanCpcl").appendChild(div);
@@ -838,7 +1145,7 @@ function tambahDiseminasi(data={}){
   div.innerHTML=`
     <label>Lokasi</label><input class="d-lokasi" value="${esc(data.lokasi||"")}" placeholder="misal: Kampung Sawah">
     <label>Kegiatan (ketik kata kunci, lalu tekan Enter)</label>
-    <input class="d-uraian" value="${esc(data.uraian||"")}">
+    <input class="d-uraian" value="${esc(data.uraian||"")}" placeholder="cth: penyuluhan pengendalian hama wereng di Kampung Sawah">
     <label>Upload Foto Dokumentasi</label>
     <input type="file" class="d-foto" accept="image/*">
     <button type="button" style="margin:8px 0 0" onclick="susunDiseminasi(this)">✨ Generate Kegiatan</button>
@@ -896,6 +1203,145 @@ Aturan: TIDAK ADA kata kata kunci yang dihapus/diubah termasuk angka dan huruf k
   }
   generate();
 }
+function metodeDis2(box){
+  if(!box) return "";
+  const pilih=box.querySelector(".d2-metode-pilih");
+  return pilih.value==="lainnya"?box.querySelector(".d2-metode-lain").value.trim():pilih.value;
+}
+function tambahDiseminasi2(data={}){
+  const div=document.createElement("div"); div.className="kegiatan dis2-kegiatan";
+  div.innerHTML=`
+    <label>3. Materi Diseminasi (ketik judul/kata kunci, boleh pendek atau berantakan)</label>
+    <textarea class="d2-materi" placeholder="cth: pendampingan persemaian padi biofortifikasi">${esc(data.materi||"")}</textarea>
+    <button type="button" style="margin:8px 0 0" onclick="parafraseMateriDis2(this)">✨ Generate Parafrase Materi</button>
+    <label>4a. Waktu Pelaksanaan</label>
+    <input class="d2-waktu" value="${esc(data.waktu||"")}" placeholder="cth: September 2026">
+    <label>4b. Tempat Lokasi</label>
+    <input class="d2-tempat" value="${esc(data.tempat||"")}" placeholder="cth: Lahan Kelompok Tani Bahagia, Desa Bonda Kase">
+    <label>4c. Metode</label>
+    <select class="d2-metode-pilih">
+      <option value="Kunjungan Lapangan">Kunjungan Lapangan</option>
+      <option value="lainnya">Lainnya (isi sendiri)</option>
+    </select>
+    <input class="d2-metode-lain" value="" placeholder="cth: Anjangsana / Pertemuan Kelompok" style="display:none;margin-top:6px">
+    <label>4d. Peserta</label>
+    <input class="d2-peserta" value="${esc(data.peserta||"")}" placeholder="cth: 15 Orang / Kelompok Tani">
+    <label>5. Hasil Kegiatan (keyword boleh, atau kosongkan)</label>
+    <textarea class="d2-hasil" placeholder="Kosong. Isi lewat tombol Generate di bawah (sesuai konteks Materi no. 3), atau ketik manual">${esc(data.hasil||"")}</textarea>
+    <button type="button" style="margin:8px 0 0" onclick="generateHasilDis2(this)">✨ Generate Hasil Kegiatan</button>
+    <label>Upload Foto Dokumentasi</label>
+    <input type="file" class="d2-foto" accept="image/*" multiple>
+    <button type="button" class="secondary" onclick="this.parentElement.remove();generate()">Hapus Kegiatan Ini</button>`;
+  $("daftarDiseminasi2").appendChild(div);
+  const pilihMetode=div.querySelector(".d2-metode-pilih"), lainMetode=div.querySelector(".d2-metode-lain");
+  if(data.metode&&data.metode!=="Kunjungan Lapangan"){ pilihMetode.value="lainnya"; lainMetode.value=data.metode; lainMetode.style.display=""; }
+  pilihMetode.addEventListener("change",()=>{
+    lainMetode.style.display=pilihMetode.value==="lainnya"?"":"none";
+    if(pilihMetode.value==="lainnya") lainMetode.focus();
+    generate();
+  });
+  div.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",generate));
+  div.dataset.foto="[]";
+  div.querySelector(".d2-foto").addEventListener("change",async e=>{
+    const arr=[];
+    for(const f of e.target.files){
+      arr.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+    }
+    div.dataset.foto=JSON.stringify(arr); generate();
+  });
+  generate();
+}
+async function parafraseMateriDis2(btn){
+  const box=btn.closest(".dis2-kegiatan");
+  const teks=box.querySelector(".d2-materi").value.trim();
+  if(!teks){alert("Ketik materi/kata kuncinya dulu di no. 3");return;}
+  const label=btn.textContent; btn.disabled=true; btn.textContent="⏳ AI sedang memparafrase...";
+  try{
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menulis judul Materi Diseminasi pada laporan kegiatan.
+Teks materi dari penyuluh: "${teks}"
+Buat JSON persis {"materi":"..."} tanpa teks lain.
+Aturan:
+- Parafrase teks di atas menjadi SATU judul materi resmi yang lengkap dan rapi, gaya judul laporan (Title Case), TANPA titik di akhir.
+- Kalau teksnya terlalu pendek/kata kunci, lengkapi menjadi judul yang utuh dan jelas konteksnya (pendampingan/monitoring/sosialisasi/pelatihan, komoditas, dan tujuannya) tanpa mengarang komoditas atau kegiatan yang tidak disebut.
+- Kalau susunan kalimatnya berantakan, rapikan susunannya.
+- Pertahankan semua kata penting, angka, nama komoditas, dan singkatan kapital (mis. PM-AAS, OPT, FOLUR, RTL) persis seperti aslinya.
+- Jangan menambah tempat, tanggal, atau nama kelompok tani yang tidak disebut.`;
+    const h=await aiJson(prompt);
+    if(h&&h.materi){ box.querySelector(".d2-materi").value=h.materi.trim().replace(/\.$/,"");
+      const st=$("statusGemini"); if(st) st.textContent="✅ Materi diparafrase AI Gemini"; }
+  }catch(e){
+    const st=$("statusGemini"); if(st) st.textContent="❌ AI gagal: "+e.message;
+    alert("AI Gemini gagal memparafrase materi: "+e.message);
+  }finally{ btn.disabled=false; btn.textContent=label; generate(); }
+}
+async function generateHasilDis2(btn){
+  const box=btn.closest(".dis2-kegiatan");
+  const materi=box.querySelector(".d2-materi").value.trim();
+  if(!materi){alert("Isi Materi Diseminasi (no. 3) dulu, Hasil Kegiatan dibuat sesuai konteks materi itu");return;}
+  const waktu=box.querySelector(".d2-waktu").value.trim();
+  const tempat=box.querySelector(".d2-tempat").value.trim();
+  const metode=metodeDis2(box);
+  const peserta=box.querySelector(".d2-peserta").value.trim();
+  const keyword=box.querySelector(".d2-hasil").value.trim();
+  const bulan=bulanTeks($("bulan").value);
+  const label=btn.textContent; btn.disabled=true; btn.textContent="⏳ AI sedang menyusun Hasil Kegiatan...";
+  try{
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun Hasil Kegiatan pada Laporan Kegiatan Diseminasi Informasi Pertanian.
+Konteks kegiatan:
+- Materi Diseminasi (no. 3): "${materi}"
+- Waktu: ${waktu||bulan}
+- Tempat: ${tempat||"wilayah binaan"}
+- Metode: ${metode||"kunjungan lapangan"}
+- Peserta: ${peserta||"kelompok tani"}
+${keyword?`- Catatan/kata kunci tambahan dari penyuluh: "${keyword}"\n`:""}Buat JSON persis {"hasil":"..."} tanpa teks lain.
+Aturan:
+- "hasil": SATU paragraf Hasil Kegiatan 4-7 kalimat, bahasa laporan resmi yang profesional, diawali "Penyuluh ..." dan nyambung langsung dengan Materi Diseminasi di atas: apa yang dilakukan/didiseminasikan, materi teknis yang disampaikan, respon/keterlibatan peserta, dan hasil pengamatan atau tindak lanjutnya.
+- Sebutkan kata kunci materi secara alami SATU kali saja; selebihnya uraikan dengan kata-kata sendiri, jangan mengulang frasa materi di setiap kalimat. Kata dan angka penting dari materi serta catatan/kata kunci tambahan WAJIB dipertahankan utuh (termasuk singkatan kapital), hanya susunan kalimatnya yang dirapikan.
+- Jangan mengarang angka, dosis, nama produk/pestisida, atau hasil ukur yang tidak disebut penyuluh.
+- Jangan memakai placeholder seperti {bulan}; tulis bulan ${bulan} langsung bila perlu menyebutnya, tanpa mengulang tahun.
+- Setiap kalimat diawali huruf kapital dan diakhiri titik.`;
+    const h=await aiJson(prompt);
+    const teks=(h&&h.hasil||"").trim();
+    if(!teks) throw new Error("AI tidak mengembalikan teks");
+    box.querySelector(".d2-hasil").value=teks;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Hasil Kegiatan disusun AI Gemini sesuai materi";
+  }catch(e){
+    const st=$("statusGemini"); if(st) st.textContent="❌ AI gagal: "+e.message;
+    alert("AI Gemini gagal menyusun Hasil Kegiatan: "+e.message);
+  }finally{ btn.disabled=false; btn.textContent=label; generate(); }
+}
+function generateDiseminasi2(bulan){
+  const nama=esc($("nama").value.replace(/^DESMAN/,"Desman"));
+  const dasar=poin($("dis2Dasar").value);
+  const kotak=[...document.querySelectorAll(".dis2-kegiatan")];
+  const halaman=(kotak.length?kotak:[null]).map(box=>{
+    const v=sel=>box?esc(box.querySelector(sel).value.trim()):"";
+    let foto=[]; try{foto=JSON.parse(box?box.dataset.foto||"[]":"[]");}catch(e){}
+    return `<div class="dis2-hal">
+  <h3>Laporan Kegiatan Diseminasi Informasi Pertanian</h3>
+  <table>
+    <tr><td style="width:26px;text-align:center">1</td><td style="width:190px">Penyuluh Pertanian<br>a. Nama/NIP<br>b. Pangkat/Golongan<br>c. Jabatan</td><td style="width:14px"><br>:<br>:<br>:</td>
+    <td><br>${nama}/${esc($("nip").value)}<br>${esc($("dis2Pangkat").value)}<br>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td style="text-align:center">2</td><td>Dasar Pelaksanaan</td><td>:</td><td>${dasar}</td></tr>
+    <tr><td style="text-align:center">3</td><td>Materi Diseminasi</td><td>:</td><td>${v(".d2-materi")}</td></tr>
+    <tr><td style="text-align:center">4</td><td>Pelaksanaan Kegiatan<br>a. Waktu Pelaksanaan<br>b. Tempat Lokasi<br>c. Metode<br>d. Peserta</td><td><br>:<br>:<br>:<br>:</td>
+    <td><br>${v(".d2-waktu")||esc(bulan)}<br>${v(".d2-tempat")}<br>${esc(metodeDis2(box))}<br>${v(".d2-peserta")}</td></tr>
+    <tr><td style="text-align:center">5</td><td>Hasil Kegiatan</td><td></td><td style="text-align:justify">${v(".d2-hasil")}</td></tr>
+  </table>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${nama}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>
+  ${foto.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>`+foto.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")+`</div>`:""}
+  </div>`;
+  }).join("");
+  $("laporan").innerHTML=halaman+halamanDokumenLcs.map(h=>h.pdf
+    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
+    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("");
+}
 function generateDiseminasi(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
   const baris=[...document.querySelectorAll(".dis-kegiatan")].map((d,i)=>`<tr>
@@ -920,8 +1366,8 @@ function generateDiseminasi(bulan){
   <p><b>D. Hasil Kegiatan</b></p>
   <p style="text-align:justify">${esc(ganti($("disHasil").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -939,7 +1385,7 @@ async function sesuaikanCpcl(){
   if(!key){alert("Isi Gemini API Key dulu untuk menyesuaikan paragraf dengan AI");return;}
   const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyesuaikan paragraf CPCL...";
   try{
-    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulan} di BPP Patiluban, Kecamatan Natal.
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulan} di BPP ${$("namaBpp").value.trim()||"Patiluban"}, Kecamatan ${kecProfil()}.
 Daftar kegiatan bulan ini:
 ${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
 Buat JSON persis {"pembuka":"...","hasil":"...","masalah":"...","tindak":"..."} tanpa teks lain.
@@ -947,7 +1393,7 @@ Buat JSON persis {"pembuka":"...","hasil":"...","masalah":"...","tindak":"..."} 
 - "hasil": Hasil Kegiatan dalam SATU paragraf utuh 4-7 kalimat, bahasa laporan resmi yang profesional, tanpa nomor dan tanpa poin.
 - "masalah": poin-poin Permasalahan, satu baris per poin, tanpa nomor.
 - "tindak": poin-poin Tindak Lanjut, satu baris per poin, tanpa nomor.
-Semua harus konsisten dengan kegiatan di atas. Bahasa Indonesia baku gaya laporan resmi. Gunakan {bulan} bila menyebut bulan.`;
+Semua harus konsisten dengan kegiatan di atas. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi. Gunakan {bulan} bila menyebut bulan.`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
@@ -982,7 +1428,7 @@ ${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
 Buat JSON persis {"materi":"...","hasil":"..."} tanpa teks lain.
 - "materi": Materi Diseminasi, satu baris per poin, TANPA nomor, setiap poin sinkron langsung dengan satu kegiatan di atas (materi yang disampaikan pada kegiatan tersebut).
 - "hasil": Hasil Kegiatan, 1 paragraf resmi 5-8 kalimat yang merangkum kegiatan di atas, hasil/manfaatnya bagi petani, dan harapan tindak lanjutnya.
-Gunakan {bulan} bila menyebut bulan. Bahasa Indonesia baku gaya laporan resmi.`;
+Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Gunakan {bulan} bila menyebut bulan. Bahasa Indonesia baku gaya laporan resmi.`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
@@ -1037,8 +1483,8 @@ function generateHortikulturaLaporan(bulan){
   <p><b>4.1. Kesimpulan</b></p><p style="text-align:justify">${esc(ganti($("hortiKesimpulan").value))}</p>
   <p><b>4.2. Saran</b></p><p style="text-align:justify">${esc(ganti($("hortiSaran").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -1109,33 +1555,6 @@ function tambahLcs(data={}){
   });
   generate();
 }
-async function generateHasilLcs(){
-  const materi=[...document.querySelectorAll(".lcs-materi .l-judul")].map(i=>i.value.trim()).filter(Boolean);
-  if(!materi.length){alert("Isi materinya dulu");return;}
-  const bulan=bulanTeks($("bulan").value);
-  const key=($("geminiKey")?.value||"").trim();
-  if(!key){alert("Isi Gemini API Key dulu untuk generate Hasil Kegiatan dengan AI");return;}
-  const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun Hasil Kegiatan LCS...";
-  try{
-    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan penderasan materi dan informasi pembangunan pertanian (LCS dan Klompencapir) bulan ${bulan}.
-Materi yang didistribusikan melalui media sosial:
-${materi.map((k,i)=>(i+1)+". "+k).join("\n")}
-Tulis bagian Hasil Kegiatan: 1 paragraf resmi 4-7 kalimat yang merangkum penderasan materi di atas melalui aktivitas Like, Komentar, dan Share di media sosial, serta manfaatnya bagi penyebaran informasi pertanian. Sebut bulan sebagai "${bulan}" apa adanya bila perlu; jangan menulis placeholder seperti {bulan} dan jangan menambahkan tahun lagi setelahnya. Jangan mengklaim hasil, efektivitas, atau peningkatan yang tidak ada datanya; tulis sebagai kegiatan yang dilaksanakan dan manfaat yang diharapkan. Bahasa Indonesia baku gaya laporan resmi yang profesional. Balas hanya paragrafnya, tanpa judul.`;
-    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
-      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.4}})});
-    if(!res.ok) throw new Error("HTTP "+res.status);
-    const data=await res.json();
-    const teks=(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"").trim();
-    if(!teks) throw new Error("format AI tidak lengkap");
-    $("lcsHasil").value=teks;
-    if(st) st.textContent="✅ Hasil Kegiatan LCS disusun AI Gemini";
-    generate();
-  }catch(e){
-    if(st) st.textContent="❌ AI gagal: "+e.message;
-    alert("AI Gemini gagal menyusun Hasil Kegiatan: "+e.message);
-  }
-}
 let halamanDokumenLcs=[];
 function generateLcs(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
@@ -1158,10 +1577,9 @@ function generateLcs(bulan){
   <p><b>C. Rincian Aktivitas dan Hasil</b></p>
   <p style="text-align:justify">Penderasan materi dilakukan melalui aktivitas Like, Komentar, dan Share pada unggahan media sosial terkait, dengan bukti tangkapan layar sebagai berikut:</p>
   <table><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>
-  <p><b>D. Hasil Kegiatan</b></p><p style="text-align:justify">${esc(ganti($("lcsHasil").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -1171,10 +1589,69 @@ function generateLcs(bulan){
     : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
 }
 
+function tambahPenderasan(){
+  const div=document.createElement("div"); div.className="kegiatan pen-bukti";
+  div.innerHTML=`
+    <label>Tanggal</label><input class="p-tanggal" type="date">
+    <label>Akun</label><input class="p-akun" placeholder="cth: Facebook: Pusluhtanri">
+    <label>Upload Bukti Lapor</label>
+    <input type="file" class="p-foto-lapor" accept="image/*">
+    <label>Upload Eviden Like</label>
+    <input type="file" class="p-foto-like" accept="image/*">
+    <label>Upload Eviden Komen</label>
+    <input type="file" class="p-foto-komen" accept="image/*">
+    <label>Upload Eviden Share</label>
+    <input type="file" class="p-foto-share" accept="image/*">
+    <button type="button" class="secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
+  $("daftarPenderasan").appendChild(div);
+  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  [[".p-foto-lapor","fotoLapor"],[".p-foto-like","fotoLike"],[".p-foto-komen","fotoKomen"],[".p-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
+    div.querySelector(sel).addEventListener("change",e=>{
+      const f=e.target.files[0]; if(!f) return;
+      const r=new FileReader(); r.onload=()=>{div.dataset[kunci]=r.result;generate();}; r.readAsDataURL(f);
+    });
+  });
+  generate();
+}
+let halamanDokumenPen=[];
+function generatePenderasan(bulan){
+  const bukti=[...document.querySelectorAll(".pen-bukti")];
+  const selFoto=f=>`<td style="text-align:center">${f?`<img src="${f}" style="max-width:160px;max-height:140px">`:""}</td>`;
+  const isi=bukti.map((d,i)=>{
+    const tgl=d.querySelector(".p-tanggal").value;
+    const tglTeks=tgl?new Date(tgl+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"";
+    return `<tr><td style="text-align:center">${i+1}</td><td>${esc(tglTeks)}</td><td>${esc(d.querySelector(".p-akun").value)}</td>${selFoto(d.dataset.fotoLapor)}${selFoto(d.dataset.fotoLike)}${selFoto(d.dataset.fotoKomen)}${selFoto(d.dataset.fotoShare)}</tr>`;
+  }).join("");
+  $("laporan").innerHTML=`
+  <h3>Laporan Penderasan Informasi</h3>
+  <h3>Penderasan Informasi Melalui Media Sosial</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("penWkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("penKecamatan").value)}</td></tr>
+    <tr><td>Bulan</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <table><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
+  ${isi}</table>
+  <table class="ttd">
+    <tr><td colspan="2" style="text-align:right !important">${esc(kecProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
+    <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
+    <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
+        <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
+  </table>
+  ${halamanDokumenPen.map(h=>h.pdf
+    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
+    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+}
+
+function labelKoordinator(){const b=$("namaBpp").value.trim();return "Koordinator BPP"+(b?" "+esc(b):"");}
 function ttdBlok(){
   return `<table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -1232,7 +1709,7 @@ ${kegiatan}
 Buat JSON persis {"hasil":"...","kesimpulan":"..."} tanpa teks lain.
 - "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil pendampingan, bahasa laporan profesional.
 - "kesimpulan": 1 paragraf resmi 2-4 kalimat.
-Bahasa Indonesia baku.`);
+Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku.`);
     if(!h) return;
     if(h.hasil) $("alsHasil").value=h.hasil;
     if(h.kesimpulan) $("alsKesimpulan").value=h.kesimpulan;
@@ -1277,7 +1754,7 @@ Buat JSON persis {"kegiatan":"...","materi":"...","hasil":"...","kendala":"...",
 - "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil kegiatan.
 - "kendala": 1 paragraf resmi 2-4 kalimat tentang kendala yang dihadapi, sesuai kata kunci kendala bila ada.
 - "upaya": 1 paragraf resmi 3-5 kalimat upaya tindak lanjut untuk mengatasi kendala tersebut.
-Semua kalimat diawali huruf kapital dan diakhiri titik. Bahasa Indonesia baku gaya laporan resmi yang profesional.`);
+Semua kalimat diawali huruf kapital dan diakhiri titik. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi yang profesional.`);
     if(!h) return;
     if(h.kegiatan) $("hilKegiatan").value=h.kegiatan;
     if(h.materi) $("hilMateri").value=h.materi;
@@ -1296,7 +1773,7 @@ function barisKomoditasRdkk(komoditas=""){
   <td><input class="r-luas" inputmode="decimal" value="0" style="width:56px"></td>
   <td><input class="r-pupuk" inputmode="decimal" value="0" style="width:56px"></td>
   <td><input class="r-benih" inputmode="decimal" value="0" style="width:56px"></td>
-  <td><input class="r-status" placeholder="Status" style="text-align:left;width:84px"></td>
+  <td><input class="r-status" placeholder="cth: Diverifikasi" style="text-align:left;width:84px"></td>
   <td><button type="button" class="secondary" onclick="hapusBarisRdkk(this)">✕</button></td>`;
   tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
   return tr;
@@ -1374,10 +1851,646 @@ ${$("rdkkUraian").value}
 Desa: ${desa.join(", ")||"wilayah binaan"}.
 Buat JSON persis {"hasil":"..."} tanpa teks lain.
 - "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil pendampingan penyusunan RDK/RDKK, bahasa laporan profesional.
-Bahasa Indonesia baku.`);
+Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku.`);
     if(!h) return;
     if(h.hasil) $("rdkkHasil").value=h.hasil;
     const st=$("statusGemini"); if(st) st.textContent="✅ Hasil RDKK disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+
+let fotoRdkk2=[];
+function barisKomoditasRdkk2(komoditas=""){
+  const tr=document.createElement("tr");
+  tr.className="r2-baris";
+  tr.innerHTML=`<td class="r2-sel-desa"></td>
+  <td><input class="r2-komoditas" value="${esc(komoditas)}" placeholder="Padi" style="text-align:left;width:84px"></td>
+  <td><input class="r2-luas" inputmode="decimal" value="0" style="width:56px"></td>
+  <td><input class="r2-urea" inputmode="decimal" value="0" style="width:52px"></td>
+  <td><input class="r2-npk" inputmode="decimal" value="0" style="width:52px"></td>
+  <td><input class="r2-benih" inputmode="decimal" value="0" style="width:52px"></td>
+  <td><input class="r2-status" placeholder="cth: Diverifikasi" style="text-align:left;width:80px"></td>
+  <td><button type="button" class="secondary" onclick="hapusBarisRdkk2(this)">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  return tr;
+}
+function tambahBarisRdkk2(desa=""){
+  const tr=barisKomoditasRdkk2();
+  tr.dataset.desaBaru="1";
+  tr.querySelector(".r2-sel-desa").innerHTML=`<div style="display:flex;gap:4px;align-items:center"><input class="r2-desa" value="${esc(desa)}" placeholder="Nama desa" style="text-align:left;width:112px"><button type="button" class="secondary" title="Hapus desa ini beserta komoditasnya" onclick="hapusBarisRdkk2(this)">✕</button></div>`;
+  tr.querySelector(".r2-desa").addEventListener("input",generate);
+  const tambah=document.createElement("tr");
+  tambah.className="r-tambah";
+  tambah.innerHTML=`<td></td><td colspan="7"><button type="button" class="secondary" onclick="tambahKomoditasRdkk2(this)">+ Tambah Komoditas</button></td>`;
+  $("rdkk2Grid").append(tr,tambah);
+  generate();
+  return tr;
+}
+function tambahKomoditasRdkk2(btn){
+  btn.closest("tr").before(barisKomoditasRdkk2());
+  generate();
+}
+function hapusBarisRdkk2(btn){
+  const tr=btn.closest("tr");
+  const grup=[tr];
+  let n=tr.nextElementSibling;
+  while(n&&!n.classList.contains("r-tambah")){ if(tr.dataset.desaBaru) grup.push(n); n=n.nextElementSibling; }
+  if(tr.dataset.desaBaru&&n) grup.push(n);
+  grup.forEach(x=>x.remove());
+  generate();
+}
+function dataRdkk2(){
+  const hasil=[]; let desa="";
+  document.querySelectorAll("#rdkk2Grid .r2-baris").forEach(tr=>{
+    const inp=tr.querySelector(".r2-desa");
+    if(inp) desa=inp.value;
+    const v=c=>tr.querySelector(c).value;
+    hasil.push({desa,komoditas:v(".r2-komoditas"),luas:v(".r2-luas"),urea:v(".r2-urea"),npk:v(".r2-npk"),benih:v(".r2-benih"),status:v(".r2-status")});
+  });
+  return hasil;
+}
+function totalRdkk2(data){
+  const num=x=>parseFloat(String(x).replace(",","."))||0;
+  const t={luas:0,urea:0,npk:0,benih:0};
+  data.forEach(d=>{t.luas+=num(d.luas);t.urea+=num(d.urea);t.npk+=num(d.npk);t.benih+=num(d.benih);});
+  return t;
+}
+function fmtAngka(n){return String(Math.round(n*100)/100).replace(".",",");}
+function generateRdkk2(bulan){
+  const data=dataRdkk2();
+  const t=totalRdkk2(data);
+  let noDesa=0;
+  const isi=data.map((d,i)=>{
+    const pertama=i===0||d.desa!==data[i-1].desa;
+    let span=1; while(i+span<data.length&&data[i+span].desa===d.desa) span++;
+    if(pertama) noDesa++;
+    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(d.desa)}</td>`:"";
+    return `<tr>${selDesa}<td>${esc(d.komoditas)}</td><td style="text-align:center">${esc(d.luas)}</td><td style="text-align:center">Urea: ${esc(d.urea)} ; NPK: ${esc(d.npk)}</td><td style="text-align:center">${esc(d.benih)}</td><td>${esc(d.status)}</td></tr>`;
+  }).join("");
+  const poktan=$("rdkk2Poktan").value.trim(), statusTotal=$("rdkk2StatusTotal").value.trim();
+  const baris=(label,isi)=>isi?`<p style="text-align:justify"><b>${label}:</b> ${esc(kapitalAwal(isi.trim()))}</p>`:"";
+  $("laporan").innerHTML=`
+  <h3>Laporan Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("rdkk2Wkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("rdkk2Kecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <p><b>Kegiatan Pendampingan</b></p>
+  <p>${poin($("rdkk2Uraian").value)}</p>
+  <p><b>Data Realisasi RDK/RDKK</b></p>
+  <table><tr><th>No</th><th>Desa</th><th>Komoditas</th><th>Luas Tanam (Ha)</th><th>Kebutuhan Pupuk (Ton)</th><th>Kebutuhan Benih (Kg)</th><th>Status</th></tr>
+  ${isi}
+  <tr><td style="text-align:center"><b>Total</b></td><td><b>${esc(poktan)}</b></td><td></td><td style="text-align:center"><b>${fmtAngka(t.luas)}</b></td><td style="text-align:center"><b>Urea: ${fmtAngka(t.urea)} ; NPK: ${fmtAngka(t.npk)}</b></td><td style="text-align:center"><b>${fmtAngka(t.benih)}</b></td><td><b>${esc(statusTotal)}</b></td></tr></table>
+  <p><b>Hasil dan Kendala</b></p>
+  ${baris("Hasil",$("rdkk2Hasil").value)}${baris("Kendala",$("rdkk2Kendala").value)}${baris("Rencana lanjut",$("rdkk2Rencana").value)}
+  ${ttdBlok()}
+  ${fotoRdkk2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoRdkk2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateRdkk2Uraian(){
+  try{
+    const desa=[...new Set(dataRdkk2().map(d=>d.desa.trim()).filter(Boolean))];
+    const kunci=$("rdkk2Uraian").value.trim();
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
+Desa binaan: ${desa.join(", ")||$("rdkk2Wkpp").value||"wilayah binaan"}.
+${kunci?`Kata kunci kegiatan dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"uraian":"..."} tanpa teks lain.
+- "uraian": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 3-5 poin. Setiap poin satu kalimat resmi diawali huruf kapital dan diakhiri titik, tentang musyawarah Poktan, sosialisasi RDK, penyusunan RDKK, verifikasi data, dan input e-RDKK. Singkatan ditulis kapital sesuai kaidah: Poktan, RDK, RDKK, e-RDKK, KTP, Dukcapil. Jangan mengarang angka, nama, atau tanggal yang tidak diberikan.
+Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.uraian) $("rdkk2Uraian").value=h.uraian;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Uraian Kegiatan RDKK disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+async function generateRdkk2AI(){
+  try{
+    const data=dataRdkk2(); const t=totalRdkk2(data);
+    const desa=[...new Set(data.map(d=>d.desa.trim()).filter(Boolean))];
+    const kunci=[["hasil",$("rdkk2Hasil").value],["kendala",$("rdkk2Kendala").value],["rencana",$("rdkk2Rencana").value]]
+      .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
+Desa: ${desa.join(", ")||"wilayah binaan"}. Total luas tanam ${fmtAngka(t.luas)} Ha, kebutuhan pupuk Urea ${fmtAngka(t.urea)} ton dan NPK ${fmtAngka(t.npk)} ton, kebutuhan benih ${fmtAngka(t.benih)} kg${$("rdkk2Poktan").value.trim()?`, jumlah Poktan ${$("rdkk2Poktan").value.trim()}`:""}.
+Uraian kegiatan:
+${$("rdkk2Uraian").value}
+${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"hasil":"...","kendala":"...","rencana":"..."} tanpa teks lain.
+- "hasil": 1 paragraf resmi 3-5 kalimat tentang hasil pendampingan, memakai angka total di atas apa adanya, jangan mengarang angka lain.
+- "kendala": 1-2 kalimat kendala yang dihadapi.
+- "rencana": 1-2 kalimat rencana tindak lanjut.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Singkatan ditulis kapital sesuai kaidah: Poktan, RDK, RDKK, e-RDKK, KTP, Dukcapil. Apabila kebutuhan benih 0 kg, jangan menyebutkannya. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.hasil) $("rdkk2Hasil").value=h.hasil;
+    if(h.kendala) $("rdkk2Kendala").value=h.kendala;
+    if(h.rencana) $("rdkk2Rencana").value=h.rencana;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Hasil, Kendala & Rencana Lanjut RDKK disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+
+let fotoLtt2=[];
+function tambahBarisLtt2(desa=""){
+  const tr=document.createElement("tr");
+  tr.className="lt2-baris";
+  tr.innerHTML=`<td><input class="lt2-desa" value="${esc(desa)}" placeholder="Nama desa" style="text-align:left;width:118px"></td>
+  <td><input class="lt2-padi" inputmode="decimal" value="0" style="width:56px"></td>
+  <td><input class="lt2-jagung" inputmode="decimal" value="0" style="width:56px"></td>
+  <td><input class="lt2-total" inputmode="decimal" value="0" style="width:56px"></td>
+  <td><input class="lt2-ket" placeholder="cth: Fase Ripening" style="text-align:left;width:104px"></td>
+  <td><button type="button" class="secondary" onclick="this.closest('tr').remove();generate()">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  $("ltt2Grid").appendChild(tr);
+  generate();
+  return tr;
+}
+function dataLtt2(){
+  return [...document.querySelectorAll("#ltt2Grid .lt2-baris")].map(tr=>{
+    const v=c=>tr.querySelector(c).value;
+    return {desa:v(".lt2-desa"),padi:v(".lt2-padi"),jagung:v(".lt2-jagung"),total:v(".lt2-total"),ket:v(".lt2-ket")};
+  });
+}
+function totalLtt2(data){
+  const num=x=>parseFloat(String(x).replace(",","."))||0;
+  const t={padi:0,jagung:0,total:0};
+  data.forEach(d=>{t.padi+=num(d.padi);t.jagung+=num(d.jagung);t.total+=num(d.total);});
+  return t;
+}
+function generateLtt2(bulan){
+  const data=dataLtt2(); const t=totalLtt2(data);
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.desa)}</td><td style="text-align:center">${esc(d.padi)}</td><td style="text-align:center">${esc(d.jagung)}</td><td style="text-align:center">${esc(d.total)}</td><td>${esc(d.ket)}</td></tr>`).join("");
+  const upaya=$("ltt2Upaya").value.split("\n").map(x=>x.trim()).filter(Boolean)
+    .map((x,i)=>`${i+1}. ${esc(kapitalAwal(x))}`).join("<br>");
+  $("laporan").innerHTML=`
+  <h3>Laporan Luas Tambah Tanam (LTT)</h3>
+  <h3>Komoditi: Padi dan Jagung</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("ltt2Wkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("ltt2Kecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <table><tr><th>No</th><th>Desa</th><th>Padi (Ha)</th><th>Jagung (Ha)</th><th>Total (Ha)</th><th>Ket</th></tr>
+  ${isi}
+  <tr><td colspan="2" style="text-align:center"><b>Jumlah</b></td><td style="text-align:center"><b>${fmtAngka(t.padi)}</b></td><td style="text-align:center"><b>${fmtAngka(t.jagung)}</b></td><td style="text-align:center"><b>${fmtAngka(t.total)}</b></td><td><b>-</b></td></tr></table>
+  <p><b>Ringkasan Bulanan</b></p>
+  <table class="ident">
+    <tr><td style="width:240px">Target LTT Padi bulan ini</td><td style="width:14px">:</td><td>${esc($("ltt2TargetPadi").value)} Ha</td></tr>
+    <tr><td>Target LTT Jagung bulan ini</td><td>:</td><td>${esc($("ltt2TargetJagung").value)} Ha</td></tr>
+    <tr><td>Realisasi LTT padi</td><td>:</td><td>${fmtAngka(t.padi)} Ha</td></tr>
+    <tr><td>Realisasi LTT jagung</td><td>:</td><td>${fmtAngka(t.jagung)} Ha</td></tr>
+  </table>
+  <p><b>Kondisi Lapangan:</b></p>
+  <p style="text-align:justify">${esc($("ltt2Kondisi").value)}</p>
+  <p><b>Upaya Tindak Lanjut:</b></p>
+  <p style="text-align:justify">${upaya}</p>
+  ${ttdBlok()}
+  ${fotoLtt2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoLtt2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateLtt2AI(){
+  try{
+    const data=dataLtt2(); const t=totalLtt2(data);
+    const desa=data.map(d=>d.desa.trim()).filter(Boolean);
+    const ket=[...new Set(data.map(d=>d.ket.trim()).filter(Boolean))];
+    const kunci=[["kondisi",$("ltt2Kondisi").value],["upaya",$("ltt2Upaya").value]]
+      .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan Luas Tambah Tanam (LTT) padi dan jagung bulan ${bulanTeks($("bulan").value)}.
+Wilayah binaan ${desa.length} desa: ${desa.join(", ")||"wilayah binaan"}.
+Realisasi LTT padi ${fmtAngka(t.padi)} Ha, jagung ${fmtAngka(t.jagung)} Ha, total pertanaman ${fmtAngka(t.total)} Ha${ket.length?`, keterangan lapangan: ${ket.join(", ")}`:""}.
+${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"kondisi":"...","upaya":"..."} tanpa teks lain.
+- "kondisi": 1 paragraf resmi 3-5 kalimat tentang kondisi lapangan berdasarkan angka di atas apa adanya, jangan mengarang angka, umur tanaman, atau tanggal yang tidak diberikan.
+- "upaya": poin-poin upaya tindak lanjut, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Singkatan ditulis kapital sesuai kaidah: LTT, Ha, Poktan. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.kondisi) $("ltt2Kondisi").value=h.kondisi;
+    if(h.upaya) $("ltt2Upaya").value=h.upaya;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Kondisi Lapangan & Upaya Tindak Lanjut LTT disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+
+let fotoAls2=[];
+function tambahBarisAls2(jenis=""){
+  const tr=document.createElement("tr");
+  tr.className="al2-baris";
+  tr.innerHTML=`<td><input class="al2-jenis" value="${esc(jenis)}" placeholder="cth: Hand Sprayer" style="text-align:left;width:118px"></td>
+  <td><input class="al2-unit" inputmode="decimal" value="0" style="width:56px"></td>
+  <td><input class="al2-pra" inputmode="decimal" value="0" style="width:60px"></td>
+  <td><input class="al2-pasca" inputmode="decimal" value="0" style="width:60px"></td>
+  <td><input class="al2-kelompok" placeholder="cth: Karya Bakti" style="text-align:left;width:104px"></td>
+  <td><button type="button" class="secondary" onclick="this.closest('tr').remove();generate()">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  $("als2Grid").appendChild(tr);
+  generate();
+  return tr;
+}
+function dataAls2(){
+  return [...document.querySelectorAll("#als2Grid .al2-baris")].map(tr=>{
+    const v=c=>tr.querySelector(c).value;
+    return {jenis:v(".al2-jenis"),unit:v(".al2-unit"),pra:v(".al2-pra"),pasca:v(".al2-pasca"),kelompok:v(".al2-kelompok")};
+  });
+}
+function totalAls2(data){
+  const num=x=>parseFloat(String(x).replace(",","."))||0;
+  const t={unit:0,pra:0,pasca:0};
+  data.forEach(d=>{t.unit+=num(d.unit);t.pra+=num(d.pra);t.pasca+=num(d.pasca);});
+  return t;
+}
+function generateAlsintan2(bulan){
+  const data=dataAls2(); const t=totalAls2(data);
+  const isi=data.map(d=>`<tr><td>${esc(d.jenis)}</td><td style="text-align:center">${esc(d.unit)}</td><td style="text-align:center">${esc(d.pra)}</td><td style="text-align:center">${esc(d.pasca)}</td><td>${esc(d.kelompok)}</td></tr>`).join("");
+  $("laporan").innerHTML=`
+  <h3>Laporan Pendampingan Pemanfaatan Alat dan Mesin Pertanian</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("als2Wkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("als2Kecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <p><b>Kegiatan Pendampingan</b></p>
+  <p>${poin($("als2Uraian").value)}</p>
+  <p><b>Data Realisasi Pemanfaatan Alsintan</b></p>
+  <table><tr><th>Jenis Alsintan</th><th>Jumlah Unit</th><th>Pra-Panen (Ha)</th><th>Pasca-Panen (Ha)</th><th>Kelompok Sasaran</th></tr>
+  ${isi}
+  <tr><td><b>Total</b></td><td style="text-align:center"><b>${fmtAngka(t.unit)}</b></td><td style="text-align:center"><b>${fmtAngka(t.pra)}</b></td><td style="text-align:center"><b>${fmtAngka(t.pasca)}</b></td><td></td></tr></table>
+  <p><b>Kondisi Lapangan:</b></p>
+  <p style="text-align:justify">${esc($("als2Kondisi").value)}</p>
+  <p><b>Upaya Tindak Lanjut:</b></p>
+  <p style="text-align:justify">${esc($("als2Upaya").value)}</p>
+  ${ttdBlok()}
+  ${fotoAls2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoAls2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateAlsintan2Uraian(){
+  try{
+    const data=dataAls2();
+    const kunci=$("als2Uraian").value.trim();
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan pemanfaatan alat dan mesin pertanian (alsintan) bulan ${bulanTeks($("bulan").value)}.
+Data alsintan: ${data.map(d=>`${d.jenis} ${d.unit} unit, pra-panen ${d.pra} Ha, pasca-panen ${d.pasca} Ha, kelompok ${d.kelompok}`).join("; ")||"belum diisi"}.
+${kunci?`Kata kunci kegiatan dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"uraian":"..."} tanpa teks lain.
+- "uraian": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-4 poin. Setiap poin satu kalimat resmi diawali huruf kapital dan diakhiri titik, tentang pengawalan penggunaan, pengecekan kesiapan, dan perawatan alsintan. Singkatan ditulis kapital sesuai kaidah: OPT, Ha, Poktan. Jangan mengarang angka, nama, atau tanggal yang tidak diberikan.
+Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.uraian) $("als2Uraian").value=h.uraian;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Uraian Kegiatan Alsintan disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+async function generateAlsintan2AI(){
+  try{
+    const data=dataAls2(); const t=totalAls2(data);
+    const kunci=[["kondisi",$("als2Kondisi").value],["upaya",$("als2Upaya").value]]
+      .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan pemanfaatan alat dan mesin pertanian (alsintan) bulan ${bulanTeks($("bulan").value)}.
+Data alsintan: ${data.map(d=>`${d.jenis} ${d.unit} unit, pra-panen ${d.pra} Ha, pasca-panen ${d.pasca} Ha, kelompok ${d.kelompok}`).join("; ")||"belum diisi"}. Total ${fmtAngka(t.unit)} unit, pra-panen ${fmtAngka(t.pra)} Ha, pasca-panen ${fmtAngka(t.pasca)} Ha.
+Uraian kegiatan:
+${$("als2Uraian").value}
+${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"kondisi":"...","upaya":"..."} tanpa teks lain.
+- "kondisi": 1 paragraf resmi 3-5 kalimat tentang kondisi lapangan pemanfaatan alsintan berdasarkan data di atas apa adanya, jangan mengarang angka atau umur tanaman.
+- "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut perawatan dan kesiapan alsintan.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Singkatan ditulis kapital sesuai kaidah: OPT, Ha, Poktan. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.kondisi) $("als2Kondisi").value=h.kondisi;
+    if(h.upaya) $("als2Upaya").value=h.upaya;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Kondisi Lapangan & Upaya Tindak Lanjut Alsintan disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+
+let fotoTernak=[];
+function tambahBarisTernak(desa=""){
+  const tr=document.createElement("tr");
+  tr.className="te-baris";
+  tr.innerHTML=`<td><input class="te-desa" value="${esc(desa)}" placeholder="Nama desa" style="text-align:left;width:104px"></td>
+  <td><input class="te-kelompok" placeholder="cth: -" style="text-align:left;width:84px"></td>
+  <td><input class="te-komoditi" placeholder="cth: Sapi" style="text-align:left;width:64px"></td>
+  <td><input class="te-awal" inputmode="decimal" placeholder="0" style="width:52px"></td>
+  <td><input class="te-akhir" inputmode="decimal" placeholder="0" style="width:52px"></td>
+  <td><input class="te-peternak" inputmode="decimal" placeholder="0" style="width:52px"></td>
+  <td><input class="te-ket" placeholder="Keterangan" style="text-align:left;width:84px"></td>
+  <td><button type="button" class="secondary" onclick="this.closest('tr').remove();generate()">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  $("terGrid").appendChild(tr);
+  generate();
+  return tr;
+}
+function dataTernak(){
+  return [...document.querySelectorAll("#terGrid .te-baris")].map(tr=>{
+    const v=c=>tr.querySelector(c).value;
+    return {desa:v(".te-desa"),kelompok:v(".te-kelompok"),komoditi:v(".te-komoditi"),awal:v(".te-awal"),akhir:v(".te-akhir"),peternak:v(".te-peternak"),ket:v(".te-ket")};
+  });
+}
+function poinStrip(teks){
+  return teks.split("\n").map(x=>x.trim()).filter(Boolean)
+    .map(x=>`- ${esc(kapitalAwal(x))}`).join("<br>");
+}
+function generateTernak(bulan){
+  const data=dataTernak();
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.desa)}</td><td>${esc(d.kelompok)}</td><td>${esc(d.komoditi)}</td><td style="text-align:center">${esc(d.awal)}</td><td style="text-align:center">${esc(d.akhir)}</td><td style="text-align:center">${esc(d.peternak)}</td><td>${esc(d.ket)}</td></tr>`).join("");
+  const komoditi=$("terKomoditi").value.trim();
+  $("laporan").innerHTML=`
+  <h3>Laporan Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak</h3>
+  ${komoditi?`<h3>Komoditi: ${esc(komoditi)}</h3>`:""}
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("terWkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("terKecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <p><b>A. Data Sasaran</b></p>
+  <table><tr><th>No</th><th>Desa/Kelurahan</th><th>Kelompok Ternak</th><th>Komoditi</th><th>Populasi Awal (Ekor)</th><th>Populasi Akhir (Ekor)</th><th>Jumlah Peternak (Org)</th><th>Ket</th></tr>
+  ${isi}</table>
+  <p><b>B. Kegiatan Pendampingan Bulanan</b></p>
+  <p>${poinStrip($("terKegiatan").value)}</p>
+  <p><b>C. Kendala Utama</b></p>
+  <p>${poinStrip($("terKendala").value)}</p>
+  <p><b>D. Upaya Tindak Lanjut</b></p>
+  <p style="text-align:justify">${esc($("terUpaya").value)}</p>
+  ${ttdBlok()}
+  ${fotoTernak.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoTernak.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateTernakAI(){
+  try{
+    const data=dataTernak();
+    const kunci=[["kegiatan",$("terKegiatan").value],["kendala",$("terKendala").value],["upaya",$("terUpaya").value]]
+      .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyediaan benih dan bibit serta peningkatan produksi ternak${$("terKomoditi").value.trim()?` komoditi ${$("terKomoditi").value.trim()}`:""} bulan ${bulanTeks($("bulan").value)}.
+Data sasaran: ${data.map(d=>`${d.desa} komoditi ${d.komoditi||"-"} populasi awal ${d.awal||"-"} ekor, akhir ${d.akhir||"-"} ekor, peternak ${d.peternak||"-"} orang`).join("; ")||"belum diisi"}.
+${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"kegiatan":"...","kendala":"...","upaya":"..."} tanpa teks lain.
+- "kegiatan": poin-poin kegiatan pendampingan bulanan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
+- "kendala": poin-poin kendala utama, satu poin per baris, 1-2 poin, setiap poin satu kalimat resmi.
+- "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka populasi atau nama yang tidak diberikan. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.kegiatan) $("terKegiatan").value=h.kegiatan;
+    if(h.kendala) $("terKendala").value=h.kendala;
+    if(h.upaya) $("terUpaya").value=h.upaya;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Kegiatan, Kendala & Upaya Tindak Lanjut Ternak disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+let fotoIrigasi=[];
+function tambahBarisIrigasi(desa=""){
+  const tr=document.createElement("tr");
+  tr.className="ir-baris";
+  tr.innerHTML=`<td><input class="ir-desa" value="${esc(desa)}" placeholder="Nama desa/poktan" style="text-align:left;width:120px"></td>
+  <td><input class="ir-pompa" inputmode="decimal" value="0" style="width:64px"></td>
+  <td><input class="ir-luas" inputmode="decimal" value="0" style="width:72px"></td>
+  <td><input class="ir-komoditas" placeholder="cth: Padi" style="text-align:left;width:96px"></td>
+  <td><button type="button" class="secondary" onclick="this.closest('tr').remove();generate()">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  $("iriGrid").appendChild(tr);
+  generate();
+  return tr;
+}
+function dataIrigasi(){
+  return [...document.querySelectorAll("#iriGrid .ir-baris")].map(tr=>{
+    const v=c=>tr.querySelector(c).value;
+    return {desa:v(".ir-desa"),pompa:v(".ir-pompa"),luas:v(".ir-luas"),komoditas:v(".ir-komoditas")};
+  });
+}
+function generateIrigasi(bulan){
+  const data=dataIrigasi();
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.desa)}</td><td style="text-align:center">${esc(d.pompa)}</td><td style="text-align:center">${esc(d.luas)}</td><td>${esc(d.komoditas)}</td></tr>`).join("");
+  const totalPompa=data.reduce((a,d)=>a+(parseFloat(String(d.pompa).replace(",","."))||0),0);
+  const totalLuas=data.reduce((a,d)=>a+(parseFloat(String(d.luas).replace(",","."))||0),0);
+  const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
+  $("laporan").innerHTML=`
+  <h3>Laporan Pendampingan</h3>
+  <h3>Irigasi Perpompaan/Perpipaan</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("iriWkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("iriKecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <p><b>Kegiatan Pendampingan</b></p>
+  <p>${poin($("iriKegiatan").value)}</p>
+  <p><b>Data Realisasi Pemanfaatan</b></p>
+  <table><tr><th>No</th><th>Desa/Poktan</th><th>Jumlah Pompa</th><th>Luas Irigasi (Ha)</th><th>Komoditas Sasaran</th></tr>
+  ${isi}
+  <tr><td colspan="2"><b>Total</b></td><td style="text-align:center"><b>${fmt(totalPompa)}</b></td><td style="text-align:center"><b>${fmt(totalLuas)}</b></td><td></td></tr></table>
+  <p><b>Hasil dan Kendala</b></p>
+  <p style="text-align:justify">${esc($("iriHasil").value)}</p>
+  ${ttdBlok()}
+  ${fotoIrigasi.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoIrigasi.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateIrigasiAI(){
+  try{
+    const data=dataIrigasi();
+    const kunci=[["kegiatan",$("iriKegiatan").value],["hasil dan kendala",$("iriHasil").value]]
+      .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan pemanfaatan irigasi perpompaan dan perpipaan bulan ${bulanTeks($("bulan").value)} di Kecamatan ${$("iriKecamatan").value||kecProfil()}.
+Data realisasi: ${data.map(d=>`${d.desa} jumlah pompa ${d.pompa}, luas irigasi ${d.luas} ha, komoditas ${d.komoditas||"-"}`).join("; ")||"belum diisi"}.
+${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"kegiatan":"...","hasil":"..."} tanpa teks lain.
+- "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
+- "hasil": 1 paragraf resmi 3-5 kalimat hasil dan kendala pemanfaatan irigasi perpompaan/perpipaan, sinkron dengan data realisasi di atas.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.kegiatan) $("iriKegiatan").value=h.kegiatan;
+    if(h.hasil) $("iriHasil").value=h.hasil;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Kegiatan & Hasil dan Kendala Irigasi disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+let fotoVerval=[];
+function barisPoktanVerval(){
+  const tr=document.createElement("tr");
+  tr.className="ve-baris";
+  tr.innerHTML=`<td class="ve-sel-desa"></td>
+  <td><input class="ve-poktan" placeholder="cth: Karya Bakti" style="text-align:left;width:92px"></td>
+  <td><input class="ve-kios" placeholder="cth: UD. Tani" style="text-align:left;width:78px"></td>
+  <td><input class="ve-au" inputmode="decimal" value="0" style="width:50px"></td>
+  <td><input class="ve-an" inputmode="decimal" value="0" style="width:50px"></td>
+  <td><input class="ve-ao" inputmode="decimal" value="0" style="width:50px"></td>
+  <td><input class="ve-ru" inputmode="decimal" value="0" style="width:50px"></td>
+  <td><input class="ve-rn" inputmode="decimal" value="0" style="width:50px"></td>
+  <td><input class="ve-ro" inputmode="decimal" value="0" style="width:50px"></td>
+  <td><button type="button" class="secondary" onclick="hapusBarisVerval(this)">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  return tr;
+}
+function tambahBarisVerval(desa=""){
+  const tr=barisPoktanVerval();
+  tr.dataset.desaBaru="1";
+  tr.querySelector(".ve-sel-desa").innerHTML=`<div style="display:flex;gap:4px;align-items:center"><input class="ve-desa" value="${esc(desa)}" placeholder="Nama desa" style="text-align:left;width:104px"><button type="button" class="secondary" title="Hapus desa ini beserta poktannya" onclick="hapusBarisVerval(this)">✕</button></div>`;
+  tr.querySelector(".ve-desa").addEventListener("input",generate);
+  const tambah=document.createElement("tr");
+  tambah.className="ve-tambah";
+  tambah.innerHTML=`<td></td><td colspan="3"><button type="button" class="secondary" onclick="tambahPoktanVerval(this)">+ Tambah Kelompok Tani</button></td><td colspan="6"></td>`;
+  $("verGrid").append(tr,tambah);
+  generate();
+  return tr;
+}
+function tambahPoktanVerval(btn){
+  btn.closest("tr").before(barisPoktanVerval());
+  generate();
+}
+function hapusBarisVerval(btn){
+  const tr=btn.closest("tr");
+  const grup=[tr];
+  let n=tr.nextElementSibling;
+  while(n&&!n.classList.contains("ve-tambah")){ if(tr.dataset.desaBaru) grup.push(n); n=n.nextElementSibling; }
+  if(tr.dataset.desaBaru&&n) grup.push(n);
+  grup.forEach(x=>x.remove());
+  generate();
+}
+function tambahBarisVervalHasil(){
+  const tr=document.createElement("tr");
+  tr.className="vh-baris";
+  tr.innerHTML=`<td><input class="vh-tanggal" placeholder="cth: November 2026" style="text-align:left;width:96px"></td>
+  <td><input class="vh-uraian" placeholder="cth: Pemeriksaan Dokumen Penyaluran" style="text-align:left;width:180px"></td>
+  <td><input class="vh-lokasi" placeholder="cth: Natal" style="text-align:left;width:84px"></td>
+  <td><input class="vh-hasil" placeholder="cth: Sesuai" style="text-align:left;width:72px"></td>
+  <td><button type="button" class="secondary" onclick="this.closest('tr').remove();generate()">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  $("verHasilGrid").appendChild(tr);
+  generate();
+  return tr;
+}
+function dataVerval(){
+  const hasil=[]; let desa="";
+  document.querySelectorAll("#verGrid .ve-baris").forEach(tr=>{
+    const inp=tr.querySelector(".ve-desa");
+    if(inp) desa=inp.value;
+    const v=c=>tr.querySelector(c).value;
+    hasil.push({desa,poktan:v(".ve-poktan"),kios:v(".ve-kios"),au:v(".ve-au"),an:v(".ve-an"),ao:v(".ve-ao"),ru:v(".ve-ru"),rn:v(".ve-rn"),ro:v(".ve-ro")});
+  });
+  return hasil;
+}
+function generateVerval(bulan){
+  const data=dataVerval();
+  let noDesa=0;
+  const isi=data.map((d,i)=>{
+    const pertama=i===0||d.desa!==data[i-1].desa;
+    let span=1; while(i+span<data.length&&data[i+span].desa===d.desa) span++;
+    if(pertama) noDesa++;
+    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(d.desa)}</td>`:"";
+    return `<tr>${selDesa}<td>${esc(d.poktan)}</td><td>${esc(d.kios)}</td><td style="text-align:center">${esc(d.au)}</td><td style="text-align:center">${esc(d.an)}</td><td style="text-align:center">${esc(d.ao)}</td><td style="text-align:center">${esc(d.ru)}</td><td style="text-align:center">${esc(d.rn)}</td><td style="text-align:center">${esc(d.ro)}</td></tr>`;
+  }).join("");
+  const hasil=[...document.querySelectorAll("#verHasilGrid .vh-baris")].map((tr,i)=>{
+    const v=c=>tr.querySelector(c).value;
+    return `<tr><td style="text-align:center">${i+1}</td><td>${esc(v(".vh-tanggal"))}</td><td>${esc(v(".vh-uraian"))}</td><td>${esc(v(".vh-lokasi"))}</td><td>${esc(v(".vh-hasil"))}</td></tr>`;
+  }).join("");
+  $("laporan").innerHTML=`
+  <h3>Laporan Pelaksanaan</h3>
+  <h3>Verifikasi dan Validasi Distribusi Pupuk Bersubsidi</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>BPP</td><td>:</td><td>${esc($("verBpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("verKecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <p><b>Data Wilayah</b></p>
+  <table><tr><th rowspan="2">No</th><th rowspan="2">Desa/Kel.</th><th rowspan="2">Kelompok Tani</th><th rowspan="2">Kios</th><th colspan="3">Alokasi 3 MT (Kg)</th><th colspan="3">Realisasi Distribusi</th></tr>
+  <tr><th>Urea</th><th>NPK</th><th>Organik</th><th>Urea</th><th>NPK</th><th>Organik</th></tr>
+  ${isi}</table>
+  <p><b>Hasil Verifikasi dan Validasi</b></p>
+  <table><tr><th>No</th><th>Tanggal</th><th>Uraian Kegiatan</th><th>Lokasi</th><th>Hasil/Temuan</th></tr>
+  ${hasil}</table>
+  <p><b>Permasalahan dan Tindak Lanjut</b></p>
+  <p>${poinStrip($("verMasalah").value)}</p>
+  ${ttdBlok()}
+  ${fotoVerval.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoVerval.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateVervalAI(){
+  try{
+    const data=dataVerval();
+    const kunci=$("verMasalah").value.trim();
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pelaksanaan verifikasi dan validasi distribusi pupuk bersubsidi bulan ${bulanTeks($("bulan").value)} di Kecamatan ${$("verKecamatan").value||"Natal"}.
+Data wilayah: ${data.map(d=>`${d.desa} poktan ${d.poktan||"-"} kios ${d.kios||"-"} alokasi urea ${d.au} kg NPK ${d.an} kg organik ${d.ao} kg, realisasi urea ${d.ru} NPK ${d.rn} organik ${d.ro}`).join("; ")||"belum diisi"}.
+${kunci?`Kata kunci permasalahan dan tindak lanjut dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya): ${kunci}\n`:""}
+Buat JSON persis {"masalah":"..."} tanpa teks lain.
+- "masalah": poin-poin Permasalahan dan Tindak Lanjut, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi yang menyebut permasalahan sekaligus tindak lanjutnya.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Singkatan ditulis kapital: e-RDKK, RDKK, Poktan, NPK. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.masalah) $("verMasalah").value=h.masalah;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Permasalahan dan Tindak Lanjut Verval disusun AI Gemini";
+    generate();
+  }catch(e){ alert("AI Gemini gagal: "+e.message); }
+}
+let fotoCpcl2=[];
+function tambahBarisCpcl2(){
+  const tr=document.createElement("tr");
+  tr.className="cp2-baris";
+  tr.innerHTML=`<td><input class="cp2-poktan" placeholder="cth: Karya Bakti" style="text-align:left;width:96px"></td>
+  <td><input class="cp2-ketua" placeholder="cth: nama ketua" style="text-align:left;width:96px"></td>
+  <td><input class="cp2-desa" placeholder="Nama desa" style="text-align:left;width:84px"></td>
+  <td><input class="cp2-kec" value="${esc(kecProfil())}" style="text-align:left;width:72px"></td>
+  <td><input class="cp2-bantuan" placeholder="cth: Padi Kaya Gizi" style="text-align:left;width:92px"></td>
+  <td><input class="cp2-luas" inputmode="decimal" value="0" style="width:52px"></td>
+  <td><input class="cp2-status" placeholder="cth: Selesai Verifikasi" style="text-align:left;width:96px"></td>
+  <td><button type="button" class="secondary" onclick="this.closest('tr').remove();generate()">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  $("cp2Grid").appendChild(tr);
+  generate();
+  return tr;
+}
+function dataCpcl2(){
+  return [...document.querySelectorAll("#cp2Grid .cp2-baris")].map(tr=>{
+    const v=c=>tr.querySelector(c).value;
+    return {poktan:v(".cp2-poktan"),ketua:v(".cp2-ketua"),desa:v(".cp2-desa"),kec:v(".cp2-kec"),bantuan:v(".cp2-bantuan"),luas:v(".cp2-luas"),status:v(".cp2-status")};
+  });
+}
+function generateCpcl2(bulan){
+  const data=dataCpcl2();
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.poktan)}</td><td>${esc(d.ketua)}</td><td>${esc(d.desa)}</td><td>${esc(d.kec)}</td><td>${esc(d.bantuan)}</td><td style="text-align:center">${esc(d.luas)}</td><td>${esc(d.status)}</td></tr>`).join("");
+  $("laporan").innerHTML=`
+  <h3>Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah</h3>
+  <table class="ident">
+    <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
+    <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc($("cp2Wkpp").value)}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc($("cp2Kecamatan").value)}</td></tr>
+    <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
+  </table>
+  <p><b>Data CPCL</b></p>
+  <table><tr><th>No</th><th>Nama Kelompok Tani/Ternak</th><th>Nama Ketua</th><th>Desa</th><th>Kecamatan</th><th>Jenis Bantuan</th><th>Luas/Volume</th><th>Status Verifikasi</th></tr>
+  ${isi}</table>
+  <p><b>Kegiatan Pendampingan</b></p>
+  <p>${poinStrip($("cp2Kegiatan").value)}</p>
+  <p><b>Hasil / Kondisi Lapangan</b></p>
+  <p>${poinStrip($("cp2Hasil").value)}</p>
+  <p><b>Upaya Tindak Lanjut</b></p>
+  <p style="text-align:justify">${esc($("cp2Upaya").value)}</p>
+  ${ttdBlok()}
+  ${fotoCpcl2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoCpcl2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+}
+async function generateCpcl2AI(){
+  try{
+    const data=dataCpcl2();
+    const kunci=[["kegiatan pendampingan",$("cp2Kegiatan").value],["hasil/kondisi lapangan",$("cp2Hasil").value],["upaya tindak lanjut",$("cp2Upaya").value]]
+      .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulanTeks($("bulan").value)} di Kecamatan ${$("cp2Kecamatan").value||kecProfil()}.
+Data CPCL: ${data.map(d=>`${d.poktan||"-"} ketua ${d.ketua||"-"} desa ${d.desa||"-"} bantuan ${d.bantuan||"-"} luas/volume ${d.luas} status ${d.status||"-"}`).join("; ")||"belum diisi"}.
+${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
+Buat JSON persis {"kegiatan":"...","hasil":"...","upaya":"..."} tanpa teks lain.
+- "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
+- "hasil": poin-poin hasil/kondisi lapangan, satu poin per baris, 2 poin, setiap poin satu kalimat resmi.
+- "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut.
+Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Singkatan ditulis kapital: CPCL, OPT, Poktan. Bahasa Indonesia baku sesuai EYD.`);
+    if(!h) return;
+    if(h.kegiatan) $("cp2Kegiatan").value=h.kegiatan;
+    if(h.hasil) $("cp2Hasil").value=h.hasil;
+    if(h.upaya) $("cp2Upaya").value=h.upaya;
+    const st=$("statusGemini"); if(st) st.textContent="✅ Kegiatan, Hasil & Upaya Tindak Lanjut CPCL disusun AI Gemini";
     generate();
   }catch(e){ alert("AI Gemini gagal: "+e.message); }
 }
@@ -1395,8 +2508,8 @@ function generateSuratPernyataan(bulan){
   <p style="text-align:justify">Dengan ini menyatakan bahwa indikator kinerja dalam Sasaran Kinerja Pegawai (SKP) berupa: <b>${esc($("spIndikator").value)}</b> <b>tidak terdapat / tidak dilaksanakan</b> di wilayah binaan saya karena ${esc($("spAlasan").value)}, sehingga indikator tersebut tidak dapat dilaksanakan maupun diukur pencapaiannya pada periode penilaian yang bersangkutan.</p>
   <p style="text-align:justify">Demikian surat pernyataan ini saya buat dengan sebenar-benarnya untuk dapat digunakan sebagaimana mestinya.</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -1498,8 +2611,8 @@ function generateLttLaporan(bulan){
   <p><b>IV. PENUTUP</b></p>
   <p><b>4.1. Kesimpulan</b></p><p style="text-align:justify">${esc(ganti($("lttKesimpulan").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">Mandailing Natal, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui:<br>Koordinator BPP Patiluban</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
@@ -1540,10 +2653,19 @@ Bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakh
 }
 function generate(){
   const bulan=bulanTeks($("bulan").value);
+  if($("versiLaporan").value==="versi3"&&$("kategori").value==="sp-rdkk"){ generateRdkk2(bulan); simpan(); return; }
+  if($("versiLaporan").value==="versi3"&&$("kategori").value==="sp-alsintan"){ generateAlsintan2(bulan); simpan(); return; }
+  if($("versiLaporan").value==="versi3"&&$("kategori").value==="sp-ternak"){ generateTernak(bulan); simpan(); return; }
+  if($("versiLaporan").value==="versi3"&&$("kategori").value==="sp-irigasi"){ generateIrigasi(bulan); simpan(); return; }
+  if($("versiLaporan").value==="versi3"&&$("kategori").value==="sp-verval"){ generateVerval(bulan); simpan(); return; }
   if($("versiLaporan").value==="versi2"){
     if($("kategori").value==="sp-alsintan") generateAlsintan(bulan);
     else if($("kategori").value==="sp-hilirisasi") generateHilirisasi(bulan);
     else if($("kategori").value==="sp-rdkk") generateRdkk(bulan);
+    else if($("kategori").value==="diseminasi") generateDiseminasi2(bulan);
+    else if($("kategori").value==="ltt") generateLtt2(bulan);
+    else if($("kategori").value==="cpcl") generateCpcl2(bulan);
+    else if($("kategori").value==="lcs") generatePenderasan(bulan);
     simpan(); return;
   }
   if(versiSurat()){ generateSuratPernyataan(bulan); simpan(); return; }
@@ -1591,7 +2713,7 @@ function generate(){
   <p><b>Tindak Lanjut:</b><br>${poin($("tindakLanjut").value)}</p>
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
-    <tr><td>Mengetahui,<br>Koordinator BPP Patiluban</td><td>Penyuluh Pertanian</td></tr>
+    <tr><td>Mengetahui,<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP: ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP: ${esc($("nip").value)}</td></tr>
@@ -1605,6 +2727,8 @@ function judulLaporan(){
     const indikator=($("spIndikator")?.value||"").trim();
     return ("Surat Pernyataan"+(indikator?" "+indikator:"")+" "+bulan).replace(/[\\/:*?"<>|]/g,"-");
   }
+  if($("versiLaporan").value==="versi2"&&$("kategori").value==="diseminasi") return "Laporan Kegiatan Diseminasi Informasi Pertanian "+bulan;
+  if($("versiLaporan").value==="versi2"&&$("kategori").value==="lcs") return "Laporan Penderasan Informasi Melalui Media Sosial "+bulan;
   const judul={"cpcl":"Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah",
     "diseminasi":"Laporan Kegiatan Tugas dan Fungsi Penyuluh Pertanian",
     "brigade":"Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama) Brigade Pangan","hortikultura":"Laporan Kegiatan Pendampingan Peningkatan Produksi Hortikultura","ltt":"Laporan Kegiatan Luas Tambah Tanam (LTT) Padi dan Jagung","lcs":"Laporan Penderasan Materi dan Informasi Pembangunan Pertanian (Diseminasi Informasi dan Klompencapir)","sp-alsintan":"Laporan Pendampingan Pemanfaatan Alsintan (Alat dan Mesin Pertanian)","sp-hilirisasi":"Laporan Kegiatan Pendampingan Hilirisasi Perkebunan","sp-rdkk":"Laporan Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi"}[$("kategori").value]||"Laporan";
@@ -1616,17 +2740,63 @@ function renderDokumenLcs(){
     ? `<p style="margin:6px 0">${halamanDokumenLcs.length} halaman dokumen Klompencapir terlampir. <button type="button" class="secondary" onclick="halamanDokumenLcs=[];$('lcsDokumen').value='';renderDokumenLcs();generate()">Hapus lampiran</button></p>`
     : "";
 }
-async function muatDokumenLcs(files){
-  halamanDokumenLcs=[];
+function renderDokumenPen(){
+  const daftar=$("daftarDokumenPen"); if(!daftar) return;
+  daftar.innerHTML=halamanDokumenPen.length
+    ? `<p style="margin:6px 0">${halamanDokumenPen.length} halaman dokumen Klompencapir terlampir. <button type="button" class="secondary" onclick="halamanDokumenPen=[];$('penDokumen').value='';renderDokumenPen();generate()">Hapus lampiran</button></p>`
+    : "";
+}
+let pdfjsSiap=null;
+function muatPdfjs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsSiap) pdfjsSiap=new Promise((res,rej)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload=()=>{
+      try{
+        const workerUrl="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const blob=new Blob(['importScripts("'+workerUrl+'");'],{type:"text/javascript"});
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(blob);
+      }catch(e){}
+      res(window.pdfjsLib);
+    };
+    sc.onerror=()=>rej(new Error("gagal memuat pembaca PDF (periksa koneksi internet)"));
+    document.head.appendChild(sc);
+  });
+  return pdfjsSiap;
+}
+async function muatDokumenLcs(files,tujuan="lcs"){
+  const simpanKe=halaman=>{ if(tujuan==="pen") halamanDokumenPen=halaman; else halamanDokumenLcs=halaman; };
+  const daftarEl=$(tujuan==="pen"?"daftarDokumenPen":"daftarDokumenLcs");
+  const halamanBaru=[];
   for(const f of files){
     if(f.type==="application/pdf"){
-      const url=URL.createObjectURL(f);
-      halamanDokumenLcs.push({pdf:url,nama:f.name});
+      try{
+        const pdfjs=await muatPdfjs();
+        const data=new Uint8Array(await f.arrayBuffer());
+        const pdf=await pdfjs.getDocument({data}).promise;
+        for(let n=1;n<=pdf.numPages;n++){
+          daftarEl.innerHTML='<p style="margin:6px 0">⏳ Membaca dokumen '+f.name+' — halaman '+n+' dari '+pdf.numPages+'…</p>';
+          const page=await pdf.getPage(n);
+          const viewport=page.getViewport({scale:2});
+          const canvas=document.createElement("canvas");
+          canvas.width=viewport.width; canvas.height=viewport.height;
+          const ctx=canvas.getContext("2d");
+          ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+          await page.render({canvasContext:ctx,viewport}).promise;
+          halamanBaru.push({gambar:canvas.toDataURL("image/jpeg",0.92)});
+        }
+      }catch(err){
+        /* cadangan lama: sematkan PDF apa adanya */
+        halamanBaru.push({pdf:URL.createObjectURL(f),nama:f.name});
+      }
     }else if(f.type.startsWith("image/")){
-      halamanDokumenLcs.push({gambar:await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);})});
+      halamanBaru.push({gambar:await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);})});
     }
   }
-  renderDokumenLcs(); generate();
+  simpanKe(halamanBaru);
+  if(tujuan==="pen") renderDokumenPen(); else renderDokumenLcs();
+  generate();
 }
 function simpanPdf(){
   const judulAsli=document.title;
@@ -1643,7 +2813,7 @@ function unduhDoc(){
   a.download=judulLaporan()+".doc";
   a.click(); URL.revokeObjectURL(a.href);
 }
-const FIELD=["nama","nip","jabatan","wilayah","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","ttdBulan","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan"];
+const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","ttdBulan","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan"];
 function simpan(){
   const data={}; FIELD.forEach(id=>{if($(id))data[id]=$(id).value;}); data.kegiatan=ambilKegiatan();
   try{localStorage.setItem("skp-brigade",JSON.stringify(data));}catch(e){}
@@ -1684,6 +2854,12 @@ $("profil").addEventListener("change",terapkanProfil);
 try{$("geminiKey").value=localStorage.getItem("skp-gemini-key")||"";}catch(e){}
 $("geminiKey").addEventListener("input",()=>{try{localStorage.setItem("skp-gemini-key",$("geminiKey").value.trim());}catch(e){}});
 $("kategori").addEventListener("change",gantiKategori);
+$("penDokumen").addEventListener("change",async e=>{
+  const files=[...e.target.files]; if(!files.length) return;
+  $("daftarDokumenPen").innerHTML='<p style="margin:6px 0">⏳ Membaca dokumen…</p>';
+  try{ await muatDokumenLcs(files,"pen"); }
+  catch(err){ alert("Dokumen gagal dibaca: "+err.message); }
+});
 $("lcsDokumen").addEventListener("change",async e=>{
   const files=[...e.target.files]; if(!files.length) return;
   $("daftarDokumenLcs").innerHTML='<p style="margin:6px 0">⏳ Membaca dokumen…</p>';
@@ -1696,25 +2872,86 @@ document.querySelectorAll(".panel input, .panel textarea, .panel select").forEac
 });
 $("versiLaporan").addEventListener("change",gantiKategori);
 bangunGridLtt();
-["Balimbing","Bonda Kase","Patiluban Hilir","Patiluban Mudik","Kampung Sawah","Perkebunan Patiluban","Sinunukan V","Tegal Sari"].forEach(d=>tambahBarisRdkk(d));
+["Balimbing","Bonda Kase","Kampung Sawah"].forEach(d=>tambahBarisRdkk(d));
+["Balimbing","Bonda Kase","Kampung Sawah"].forEach(d=>tambahBarisRdkk2(d));
+["Balimbing","Bonda Kase","Kampung Sawah"].forEach(d=>tambahBarisLtt2(d));
+tambahBarisAls2(); tambahBarisAls2();
+["Balimbing","Bonda Kase","Kampung Sawah"].forEach(d=>tambahBarisTernak(d));
+["Balimbing","Bonda Kase","Kampung Sawah"].forEach(d=>tambahBarisIrigasi(d));
+["Balimbing","Bonda Kase","Kampung Sawah"].forEach(d=>tambahBarisVerval(d));
+tambahBarisVervalHasil(); tambahBarisVervalHasil(); tambahBarisVervalHasil();
+tambahBarisCpcl2(); tambahBarisCpcl2(); tambahBarisCpcl2();
+tambahPenderasan();
+$("cp2Foto").addEventListener("change",async e=>{
+  fotoCpcl2=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoCpcl2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+$("verFoto").addEventListener("change",async e=>{
+  fotoVerval=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoVerval.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+$("iriFoto").addEventListener("change",async e=>{
+  fotoIrigasi=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoIrigasi.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+$("terFoto").addEventListener("change",async e=>{
+  fotoTernak=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoTernak.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+$("als2Foto").addEventListener("change",async e=>{
+  fotoAls2=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoAls2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+$("ltt2Foto").addEventListener("change",async e=>{
+  fotoLtt2=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoLtt2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+$("rdkk2Foto").addEventListener("change",async e=>{
+  fotoRdkk2=[];
+  for(const f of e.target.files){
+    if(f.type.startsWith("image/")) fotoRdkk2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
+  }
+  generate();
+});
+tambahDiseminasi2();
 gantiKategori();
 
 document.addEventListener("focusin",e=>{
-  if(e.target.matches("#lttGrid input")) e.target.select();
+  if(e.target.matches("#lttGrid input,#rdkkGrid input,#rdkk2Grid input,#ltt2Grid input,#als2Grid input,#terGrid input,#iriGrid input,#verGrid input,#verHasilGrid input,#cp2Grid input")) e.target.select();
 });
 document.addEventListener("focusin",e=>{
   const el=e.target;
   if(el.matches&&el.matches('input[inputmode="decimal"], input[type="number"]')) el.select();
 });
 document.addEventListener("click",e=>{
-  const btn=e.target.closest("button"); if(!btn) return;
+  const btn=e.target.closest("button"); if(!btn||btn.id==="btnUbahId"||btn.classList.contains("secondary")) return;
   const sp=document.createElement("span"); sp.className="spinner"; btn.after(sp);
   const dikunciHandler=btn.disabled; // tombol async (Generate AI) sudah dimatikan handler-nya
   if(!dikunciHandler) btn.disabled=true;
   const mulai=Date.now();
   const cek=setInterval(()=>{
-    if(Date.now()-mulai>=1200 && !btn.disabled){ sp.remove(); clearInterval(cek); }
-    else if(Date.now()-mulai>=1200 && !dikunciHandler){ btn.disabled=false; sp.remove(); clearInterval(cek); }
+    if(Date.now()-mulai>=1200){
+      if(!dikunciHandler) btn.disabled=false;
+      sp.remove(); clearInterval(cek);
+    }
   },200);
 });
 </script>
