@@ -51,6 +51,32 @@
   .dd-opsi.terpilih{background:#e8f5e9;font-weight:bold;color:#1b5e20}
   .dd-opsi.terpilih .dd-lingkaran{border-color:#2e7d32}
   .dd-opsi.terpilih .dd-lingkaran::after{content:"";width:9px;height:9px;border-radius:50%;background:#2e7d32}
+  .kal{position:relative}
+  .kal-btn{width:100%;margin:0;background:#fff;color:#222;border:1px solid #bbb;border-radius:6px;padding:9px 12px;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .kal-btn:hover{opacity:1;border-color:#2e7d32}
+  .kal-btn .kal-teks{flex:1}
+  .kal-btn .kal-teks.kosong{color:#999}
+  .kal-btn svg{flex:0 0 auto;color:#2e7d32}
+  .kal.buka .kal-btn{border-color:#2e7d32;box-shadow:0 0 0 3px rgba(46,125,50,.18)}
+  .kal-panel{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:70;width:300px;max-width:92vw;background:#fff;border:1px solid #c5e1a5;border-radius:16px;box-shadow:0 16px 40px rgba(27,94,32,.28);padding:14px}
+  .kal.buka .kal-panel{display:block}
+  .kal-kepala{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .kal-judul{flex:1;text-align:center;font-weight:bold;color:#1b5e20;font-size:15px}
+  .kal-nav{margin:0;background:#e8f5e9;color:#1b5e20;border:0;border-radius:50%;width:34px;height:34px;padding:0;font-size:17px;line-height:1;cursor:pointer}
+  .kal-nav:hover{opacity:1;background:#c8e6c9}
+  .kal-hari,.kal-tanggal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .kal-hari span{font-size:11px;font-weight:bold;color:#81c784;padding:4px 0}
+  .kal-tgl{margin:0;background:none;color:#222;border:0;border-radius:50%;width:36px;height:36px;padding:0;font-size:14px;cursor:pointer;justify-self:center}
+  .kal-tgl:hover{opacity:1;background:#f1f8e9}
+  .kal-tgl.hari-ini{box-shadow:inset 0 0 0 2px #a5d6a7;font-weight:bold;color:#1b5e20}
+  .kal-tgl.terpilih{background:#2e7d32;color:#fff;font-weight:bold}
+  .kal-bulan{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .kal-bln{margin:0;background:#f1f8e9;color:#1b5e20;border:0;border-radius:10px;padding:12px 4px;font-size:14px;cursor:pointer}
+  .kal-bln:hover{opacity:1;background:#dcedc8}
+  .kal-bln.terpilih{background:#2e7d32;color:#fff;font-weight:bold}
+  .kal-kaki{display:flex;justify-content:space-between;margin-top:12px}
+  .kal-kaki button{margin:0;background:none;border:0;color:#2e7d32;font-size:14px;font-weight:bold;padding:6px 8px;cursor:pointer}
+  .kal-kaki button:hover{opacity:1;text-decoration:underline}
   @media (max-width:640px){
     header{padding:14px;gap:12px}
     header .logo{width:48px;height:48px;border-radius:13px}
@@ -65,6 +91,9 @@
     .dd-btn{font-size:16px;padding:11px 12px}
     .dd-opsi{font-size:15px;padding:12px 10px}
     .dd-daftar{max-height:55vh}
+    .kal-btn{font-size:16px;padding:11px 12px}
+    .kal-panel{width:320px}
+    .kal-tgl{width:40px;height:40px;font-size:15px}
     textarea{min-height:56px;height:76px}
     button{padding:11px 14px}
     .ltt-grid{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -112,7 +141,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 156</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 157</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -692,9 +721,108 @@ function buatDropdown(sel){
 }
 document.addEventListener("click",e=>{
   if(!e.target.closest(".dd")) document.querySelectorAll(".dd.buka").forEach(d=>d.classList.remove("buka"));
+  if(!e.target.closest(".kal")) document.querySelectorAll(".kal.buka").forEach(d=>d.classList.remove("buka"));
 });
+/* Kalender custom sesuai tema webapp: input date/month asli disembunyikan,
+   nilai tetap format ISO dan event change/input tetap lewat input itu. */
+const BULAN_KAL=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function buatKalender(inp){
+  if(!inp||inp.dataset.kal) return;
+  inp.dataset.kal="1";
+  const modeBulan=inp.type==="month";
+  const wrap=document.createElement("div"); wrap.className="kal";
+  inp.parentNode.insertBefore(wrap,inp);
+  wrap.appendChild(inp);
+  inp.style.display="none";
+  const btn=document.createElement("button"); btn.type="button"; btn.className="kal-btn";
+  btn.innerHTML='<span class="kal-teks"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>';
+  const panel=document.createElement("div"); panel.className="kal-panel";
+  wrap.appendChild(btn); wrap.appendChild(panel);
+  const hariIni=new Date();
+  let tampilTahun=hariIni.getFullYear(), tampilBulan=hariIni.getMonth();
+  function nilaiTerpilih(){
+    const m=(inp.value||"").match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+    return m?{tahun:+m[1],bulan:+m[2]-1,tanggal:m[3]?+m[3]:null}:null;
+  }
+  function segarkanLabel(){
+    const t=btn.querySelector(".kal-teks"), v=nilaiTerpilih();
+    if(v){
+      t.textContent=modeBulan?BULAN_KAL[v.bulan]+" "+v.tahun:v.tanggal+" "+BULAN_KAL[v.bulan]+" "+v.tahun;
+      t.classList.remove("kosong");
+    }else{
+      t.textContent=modeBulan?"Pilih bulan":"Pilih tanggal";
+      t.classList.add("kosong");
+    }
+  }
+  function tetapkan(nilai){
+    if(inp.value!==nilai){
+      inp.value=nilai;
+      inp.dispatchEvent(new Event("change",{bubbles:true}));
+      inp.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    segarkanLabel();
+  }
+  function gambar(){
+    const v=nilaiTerpilih();
+    let isi='<div class="kal-kepala"><button type="button" class="kal-nav" data-nav="-1">\u2039</button>'
+      +'<div class="kal-judul">'+(modeBulan?tampilTahun:BULAN_KAL[tampilBulan]+" "+tampilTahun)+'</div>'
+      +'<button type="button" class="kal-nav" data-nav="1">\u203a</button></div>';
+    if(modeBulan){
+      isi+='<div class="kal-bulan">'+BULAN_KAL.map((n,i)=>
+        '<button type="button" class="kal-bln'+(v&&v.tahun===tampilTahun&&v.bulan===i?" terpilih":"")+'" data-bln="'+i+'">'+n.slice(0,3)+'</button>').join("")+'</div>';
+    }else{
+      isi+='<div class="kal-hari">'+["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(h=>"<span>"+h+"</span>").join("")+'</div><div class="kal-tanggal">';
+      const awal=(new Date(tampilTahun,tampilBulan,1).getDay()+6)%7;
+      const jml=new Date(tampilTahun,tampilBulan+1,0).getDate();
+      for(let i=0;i<awal;i++) isi+="<span></span>";
+      for(let t=1;t<=jml;t++){
+        const ini=t===hariIni.getDate()&&tampilBulan===hariIni.getMonth()&&tampilTahun===hariIni.getFullYear();
+        const pil=v&&v.tahun===tampilTahun&&v.bulan===tampilBulan&&v.tanggal===t;
+        isi+='<button type="button" class="kal-tgl'+(ini?" hari-ini":"")+(pil?" terpilih":"")+'" data-tgl="'+t+'">'+t+'</button>';
+      }
+      isi+="</div>";
+    }
+    isi+='<div class="kal-kaki"><button type="button" data-aksi="kosong">Kosongkan</button>'
+      +'<button type="button" data-aksi="sekarang">'+(modeBulan?"Bulan ini":"Hari ini")+'</button></div>';
+    panel.innerHTML=isi;
+    panel.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{
+      const arah=+b.dataset.nav;
+      if(modeBulan) tampilTahun+=arah;
+      else{ tampilBulan+=arah; if(tampilBulan<0){tampilBulan=11;tampilTahun--;} if(tampilBulan>11){tampilBulan=0;tampilTahun++;} }
+      gambar();
+    }));
+    panel.querySelectorAll("[data-tgl]").forEach(b=>b.addEventListener("click",()=>{
+      const t=+b.dataset.tgl;
+      tetapkan(tampilTahun+"-"+String(tampilBulan+1).padStart(2,"0")+"-"+String(t).padStart(2,"0"));
+      wrap.classList.remove("buka");
+    }));
+    panel.querySelectorAll("[data-bln]").forEach(b=>b.addEventListener("click",()=>{
+      tetapkan(tampilTahun+"-"+String(+b.dataset.bln+1).padStart(2,"0"));
+      wrap.classList.remove("buka");
+    }));
+    panel.querySelectorAll("[data-aksi]").forEach(b=>b.addEventListener("click",()=>{
+      if(b.dataset.aksi==="kosong") tetapkan("");
+      else if(modeBulan) tetapkan(hariIni.getFullYear()+"-"+String(hariIni.getMonth()+1).padStart(2,"0"));
+      else tetapkan(hariIni.getFullYear()+"-"+String(hariIni.getMonth()+1).padStart(2,"0")+"-"+String(hariIni.getDate()).padStart(2,"0"));
+      wrap.classList.remove("buka");
+    }));
+  }
+  btn.addEventListener("click",e=>{
+    e.stopPropagation();
+    document.querySelectorAll(".kal.buka,.dd.buka").forEach(d=>{if(d!==wrap)d.classList.remove("buka");});
+    wrap.classList.toggle("buka");
+    if(wrap.classList.contains("buka")){
+      const v=nilaiTerpilih();
+      tampilTahun=v?v.tahun:hariIni.getFullYear();
+      tampilBulan=v?v.bulan:hariIni.getMonth();
+      gambar();
+    }
+  });
+  inp.addEventListener("change",segarkanLabel);
+  segarkanLabel();
+}
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape") document.querySelectorAll(".dd.buka").forEach(d=>d.classList.remove("buka"));
+  if(e.key==="Escape") document.querySelectorAll(".dd.buka,.kal.buka").forEach(d=>d.classList.remove("buka"));
 });
 const NAMA_BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const $=id=>document.getElementById(id);
@@ -1619,6 +1747,7 @@ function tambahLcs(data={}){
     <button type="button" class="secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
   $("daftarLcs").appendChild(div);
   div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  buatKalender(div.querySelector(".l-tanggal"));
   [[".l-foto-like","fotoLike"],[".l-foto-komentar","fotoKomentar"],[".l-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
     div.querySelector(sel).addEventListener("change",e=>{
       const f=e.target.files[0]; if(!f) return;
@@ -1677,6 +1806,7 @@ function tambahPenderasan(){
     <button type="button" class="secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
   $("daftarPenderasan").appendChild(div);
   div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  buatKalender(div.querySelector(".p-tanggal"));
   [[".p-foto-lapor","fotoLapor"],[".p-foto-like","fotoLike"],[".p-foto-komen","fotoKomen"],[".p-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
     div.querySelector(sel).addEventListener("change",e=>{
       const f=e.target.files[0]; if(!f) return;
@@ -1798,6 +1928,7 @@ function tambahHilKegiatan(){
     <button type="button" class="secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
   $("daftarHilKegiatan").appendChild(div);
   div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  buatKalender(div.querySelector(".h-tanggal"));
   generate();
 }
 function ambilHilKegiatan(){
@@ -3073,6 +3204,7 @@ document.addEventListener("click",e=>{
   },200);
 });
 ["kategori","versiLaporan","profil","hortiJumlahMateri"].forEach(id=>buatDropdown($(id)));
+["bulan","ttdBulan","alsTanggal"].forEach(id=>buatKalender($(id)));
 </script>
 </body>
 </html>
