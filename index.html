@@ -91,7 +91,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 152</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 153</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -2840,6 +2840,28 @@ document.addEventListener("focusin",e=>{
   const el=e.target;
   if(el.matches&&el.matches('input[inputmode="decimal"], input[type="number"]')) el.select();
 });
+/* HP: saat kolom diklik dan keyboard muncul, geser kolom ke tengah layar
+   supaya tidak tertutup keyboard. Hanya layar kecil; tunggu keyboard naik. */
+document.addEventListener("focusin",e=>{
+  const el=e.target;
+  if(!el.matches||!el.matches("input,textarea,select")) return;
+  if(el.type==="file"||el.type==="checkbox"||el.type==="radio") return;
+  if(window.innerWidth>640) return;
+  setTimeout(()=>{
+    if(document.activeElement===el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  },350);
+});
+if(window.visualViewport){
+  let tinggiAwal=window.visualViewport.height;
+  window.visualViewport.addEventListener("resize",()=>{
+    const el=document.activeElement;
+    if(window.innerWidth>640) return;
+    if(el&&el.matches&&el.matches("input,textarea,select")&&window.visualViewport.height<tinggiAwal-80){
+      setTimeout(()=>{ if(document.activeElement===el) el.scrollIntoView({behavior:"smooth",block:"center"}); },120);
+    }
+    tinggiAwal=window.visualViewport.height;
+  });
+}
 document.addEventListener("click",e=>{
   if(e.target.tagName==="BUTTON") e.target.blur();
 });
