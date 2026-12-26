@@ -91,7 +91,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 153</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 154</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -528,11 +528,11 @@ Mengembangkan agribisnis dan hilirisasi perkebunan
 Meningkatkan pendapatan petani</textarea>
     <label>Sasaran</label>
     <textarea id="hilSasaran">Sasaran kegiatan adalah kelompok tani perkebunan pada wilayah binaan Kecamatan Natal.</textarea>
-    <label>Kegiatan (ketik kata kunci, lalu klik Generate)</label><input id="hilKegiatan" placeholder="cth: sosialisasi hilirisasi kopi">
-    <label>Tanggal</label><input id="hilTanggal" type="date">
-    <label>Tempat</label><input id="hilTempat" placeholder="cth: Desa Bonda Kase">
-    <label>Materi</label>
-    <textarea id="hilMateri" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah"></textarea>
+    <h2>Waktu dan Tempat (satu kotak per kegiatan)</h2>
+    <div id="daftarHilKegiatan"></div>
+    <button type="button" class="secondary" onclick="tambahHilKegiatan()">+ Tambah Kegiatan</button>
+    <label>Materi (satu baris per poin)</label>
+    <textarea id="hilMateri" placeholder="Kosong. Ketik kata kunci, atau isi lewat tombol generate di bawah — hasil generate berupa poin, satu baris per poin"></textarea>
     <label>Metode</label>
     <textarea id="hilMetode" placeholder="cth: ceramah, diskusi, dan praktik langsung">Penyuluhan</textarea>
     <label>Hasil Kegiatan</label>
@@ -1717,6 +1717,24 @@ Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahank
     generate();
   }catch(e){ alert("AI Gemini gagal: "+e.message); }
 }
+function tambahHilKegiatan(){
+  const div=document.createElement("div"); div.className="kegiatan hil-kegiatan";
+  div.innerHTML=`
+    <label>Kegiatan (ketik kata kunci, lalu klik Generate)</label><input class="h-kegiatan" placeholder="cth: sosialisasi hilirisasi kopi">
+    <label>Tanggal</label><input class="h-tanggal" type="date">
+    <label>Tempat</label><input class="h-tempat" placeholder="cth: Desa Bonda Kase">
+    <button type="button" class="secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
+  $("daftarHilKegiatan").appendChild(div);
+  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  generate();
+}
+function ambilHilKegiatan(){
+  return [...document.querySelectorAll(".hil-kegiatan")].map(d=>({
+    kegiatan:d.querySelector(".h-kegiatan").value.trim(),
+    tanggal:d.querySelector(".h-tanggal").value,
+    tempat:d.querySelector(".h-tempat").value.trim()
+  }));
+}
 function generateHilirisasi(bulan){
   const kom=$("hilKomoditas").value.split(",").map(s=>s.trim()).filter(Boolean);
   const komTeks=kom.length>1?kom.slice(0,-1).join(", ")+" dan "+kom[kom.length-1]:(kom[0]||"");
@@ -1731,9 +1749,9 @@ function generateHilirisasi(bulan){
   <p><b>1.3. Sasaran</b></p><p style="text-align:justify">${esc($("hilSasaran").value)}</p>
   <p><b>BAB II PELAKSANAAN KEGIATAN</b></p>
   <p><b>2.1. Waktu dan Tempat</b></p>
-  <table><tr><th>Kegiatan</th><th>Tanggal</th><th>Tempat</th></tr>
-  <tr><td>${esc($("hilKegiatan").value)}</td><td>${esc(tglIndo($("hilTanggal").value))}</td><td>${esc($("hilTempat").value)}</td></tr></table>
-  <p><b>2.2. Materi</b></p><p style="text-align:justify">${esc($("hilMateri").value)}</p>
+  <table><tr><th>No</th><th>Kegiatan</th><th>Tanggal</th><th>Tempat</th></tr>
+  ${ambilHilKegiatan().map((k,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(k.kegiatan)}</td><td>${esc(tglIndo(k.tanggal))}</td><td>${esc(k.tempat)}</td></tr>`).join("")}</table>
+  <p><b>2.2. Materi</b></p><p>${poin($("hilMateri").value)}</p>
   <p><b>2.3. Metode</b></p><p style="text-align:justify">${esc($("hilMetode").value)}</p>
   <p><b>BAB III HASIL DAN PEMBAHASAN</b></p>
   <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">${esc($("hilHasil").value)}</p>
@@ -1742,21 +1760,26 @@ function generateHilirisasi(bulan){
   ${ttdBlok()}`;
 }
 async function generateHilirisasiAI(){
-  if(!$("hilKegiatan").value.trim()&&!$("hilMateri").value.trim()){alert("Isi kata kunci Kegiatan/Materinya dulu");return;}
+  const daftar=ambilHilKegiatan();
+  if(!daftar.some(k=>k.kegiatan)&&!$("hilMateri").value.trim()){alert("Isi kata kunci Kegiatan/Materinya dulu");return;}
   try{
-    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan hilirisasi perkebunan ${$("hilKomoditas").value} bulan ${bulanTeks($("bulan").value)} di ${$("hilTempat").value||"wilayah binaan"}, metode ${$("hilMetode").value}.
-Kata kunci kegiatan: ${$("hilKegiatan").value}
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan hilirisasi perkebunan ${$("hilKomoditas").value} bulan ${bulanTeks($("bulan").value)}, metode ${$("hilMetode").value}.
+Kata kunci kegiatan (satu baris per kegiatan, urutannya jangan diubah):
+${daftar.map((k,i)=>(i+1)+". "+(k.kegiatan||"-")+(k.tempat?" di "+k.tempat:"")).join("\n")}
 Kata kunci materi: ${$("hilMateri").value}
 Kata kunci kendala: ${$("hilKendala").value}
 Buat JSON persis {"kegiatan":"...","materi":"...","hasil":"...","kendala":"...","upaya":"..."} tanpa teks lain.
-- "kegiatan": nama kegiatan yang rapi dan resmi, singkat, huruf kapital di awal tiap kata penting, tanpa titik di akhir.
-- "materi": 1 paragraf resmi 3-5 kalimat tentang materi pendampingan, spesifik pada komoditas di atas.
+- "kegiatan": nama-nama kegiatan di atas dirapikan jadi resmi, satu baris per kegiatan dengan urutan yang sama persis, singkat, huruf kapital di awal tiap kata penting, tanpa titik di akhir, tanpa nomor.
+- "materi": poin-poin materi pendampingan, satu baris per poin, tanpa nomor, tiap poin satu kalimat resmi diakhiri titik, spesifik pada komoditas di atas. BUKAN paragraf.
 - "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil kegiatan.
 - "kendala": 1 paragraf resmi 2-4 kalimat tentang kendala yang dihadapi, sesuai kata kunci kendala bila ada.
 - "upaya": 1 paragraf resmi 3-5 kalimat upaya tindak lanjut untuk mengatasi kendala tersebut.
 Semua kalimat diawali huruf kapital dan diakhiri titik. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi yang profesional.`);
     if(!h) return;
-    if(h.kegiatan) $("hilKegiatan").value=h.kegiatan;
+    if(h.kegiatan){
+      const baris=String(h.kegiatan).split("\n").map(x=>x.trim()).filter(Boolean);
+      [...document.querySelectorAll(".hil-kegiatan .h-kegiatan")].forEach((el,i)=>{ if(baris[i]) el.value=baris[i]; });
+    }
     if(h.materi) $("hilMateri").value=h.materi;
     if(h.hasil) $("hilHasil").value=h.hasil;
     if(h.kendala) $("hilKendala").value=h.kendala;
@@ -2954,6 +2977,7 @@ $("rdkk2Foto").addEventListener("change",async e=>{
   generate();
 });
 tambahDiseminasi2();
+tambahHilKegiatan();
 gantiKategori();
 
 document.addEventListener("focusin",e=>{
