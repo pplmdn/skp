@@ -143,7 +143,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 158</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 159</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -656,8 +656,8 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <h2>Tanda Tangan</h2>
     <div class="row">
       <div><label>Tempat</label><input id="ttdTempat" value="Natal"></div>
-      <div><label>Bulan Tanda Tangan</label><input id="ttdBulan" type="month"></div>
     </div>
+    <p style="font-size:13px;color:#555;margin:4px 0 0">Bulan tanda tangan otomatis satu bulan setelah Bulan Laporan.</p>
     <div class="row">
       <div><label>Nama BPP</label><input id="namaBpp" readonly value="Patiluban"></div>
       <div><label>Koordinator BPP</label><input id="koordinator" readonly value="Gustan"></div>
@@ -839,6 +839,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function bulanTeks(v){ if(!v) return ""; const [y,m]=v.split("-"); return NAMA_BULAN[+m-1]+" "+y; }
 function bulanBerikutnya(v){ const [y,m]=v.split("-").map(Number); const d=new Date(y,m,1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+/* Bulan tanda tangan selalu satu bulan setelah Bulan Laporan, semua kategori & versi. */
+function bulanTtdTeks(){ const b=$("bulan").value; return b?bulanTeks(bulanBerikutnya(b)):""; }
 
 const KEGIATAN_AWAL=[
  {uraian:"Pendampingan dan pengawalan kegiatan tanam padi",lokasi:"Wilayah Binaan",hasil:"Kegiatan tanam padi terlaksana pada lahan seluas 59,5 ha, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan kegiatan tanam di lapangan."},
@@ -1149,7 +1151,7 @@ function generateCpcl(bulan){
   <p><b>E. Penutup</b></p>
   <p style="text-align:justify">Demikian laporan pengawalan dan pendampingan CPCL bantuan pemerintah ini dibuat sebagai bentuk pertanggungjawaban pelaksanaan tugas di lapangan serta sebagai dokumentasi kegiatan pemantauan dan pendampingan kelompok tani di wilayah binaan ${esc(rapiNama($("wilayah").value))}.</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -1539,7 +1541,7 @@ function generateDiseminasi2(bulan){
     <tr><td style="text-align:center">5</td><td>Hasil Kegiatan</td><td></td><td style="text-align:justify">${v(".d2-hasil")}</td></tr>
   </table>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -1576,7 +1578,7 @@ function generateDiseminasi(bulan){
   <p><b>D. Hasil Kegiatan</b></p>
   <p style="text-align:justify">${esc(ganti($("disHasil").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -1693,7 +1695,7 @@ function generateHortikulturaLaporan(bulan){
   <p><b>4.1. Kesimpulan</b></p><p style="text-align:justify">${esc(ganti($("hortiKesimpulan").value))}</p>
   <p><b>4.2. Saran</b></p><p style="text-align:justify">${esc(ganti($("hortiSaran").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -1789,7 +1791,7 @@ function generateLcs(bulan){
   <p style="text-align:justify">Penderasan materi dilakukan melalui aktivitas Like, Komentar, dan Share pada unggahan media sosial terkait, dengan bukti tangkapan layar sebagai berikut:</p>
   <table><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -1848,7 +1850,7 @@ function generatePenderasan(bulan){
   <table><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
   ${isi}</table>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kecProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kecProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -1862,7 +1864,7 @@ function generatePenderasan(bulan){
 function labelKoordinator(){const b=$("namaBpp").value.trim();return "Koordinator BPP"+(b?" "+esc(b):"");}
 function ttdBlok(){
   return `<table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -2744,7 +2746,7 @@ function generateSuratPernyataan(bulan){
   <p style="text-align:justify">Dengan ini menyatakan bahwa indikator kinerja dalam Sasaran Kinerja Pegawai (SKP) berupa: <b>${esc($("spIndikator").value)}</b> <b>tidak terdapat / tidak dilaksanakan</b> di wilayah binaan saya karena ${esc($("spAlasan").value)}, sehingga indikator tersebut tidak dapat dilaksanakan maupun diukur pencapaiannya pada periode penilaian yang bersangkutan.</p>
   <p style="text-align:justify">Demikian surat pernyataan ini saya buat dengan sebenar-benarnya untuk dapat digunakan sebagaimana mestinya.</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -2847,7 +2849,7 @@ function generateLttLaporan(bulan){
   <p><b>IV. PENUTUP</b></p>
   <p><b>4.1. Kesimpulan</b></p><p style="text-align:justify">${esc(ganti($("lttKesimpulan").value))}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc(kabProfil())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
@@ -2948,7 +2950,7 @@ function generate(){
   <p><b>Permasalahan:</b><br>${poin($("permasalahan").value)}</p>
   <p><b>Tindak Lanjut:</b><br>${poin($("tindakLanjut").value)}</p>
   <table class="ttd">
-    <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTeks($("ttdBulan").value))}</td></tr>
+    <tr><td colspan="2" style="text-align:right !important">${esc($("ttdTempat").value)}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui,<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP: ${esc($("nipKoordinator").value)}</td>
@@ -3049,7 +3051,7 @@ function unduhDoc(){
   a.download=judulLaporan()+".doc";
   a.click(); URL.revokeObjectURL(a.href);
 }
-const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","ttdBulan","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan"];
+const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan"];
 function simpan(){
   const data={}; FIELD.forEach(id=>{if($(id))data[id]=$(id).value;}); data.kegiatan=ambilKegiatan();
   try{localStorage.setItem("skp-brigade",JSON.stringify(data));}catch(e){}
@@ -3061,10 +3063,8 @@ function muat(){
   } else {
     const now=new Date(); const lalu=new Date(now.getFullYear(),now.getMonth()-1,1);
     $("bulan").value=lalu.getFullYear()+"-"+String(lalu.getMonth()+1).padStart(2,"0");
-    $("ttdBulan").value=bulanBerikutnya($("bulan").value);
   }
   FIELD.forEach(id=>{if(!$(id))return;$(id).addEventListener("input",()=>{
-    if(id==="bulan") $("ttdBulan").value=bulanBerikutnya($("bulan").value);
     generate();
   });});
   generate();
@@ -3214,7 +3214,7 @@ document.addEventListener("click",e=>{
   },200);
 });
 ["kategori","versiLaporan","profil","hortiJumlahMateri"].forEach(id=>buatDropdown($(id)));
-["bulan","ttdBulan","alsTanggal"].forEach(id=>buatKalender($(id)));
+["bulan","alsTanggal"].forEach(id=>buatKalender($(id)));
 </script>
 </body>
 </html>
