@@ -439,7 +439,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.0.7</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.0.8</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -1611,15 +1611,63 @@ function ambilKegiatan(){
 }
 
 function rapiNama(s){
-  const singkatan=new Set(["WKPP","NIP","BPP","CPCL","LTT","CSR","SKP","OPT","HST","III/A"]);
-  return String(s??"").split(/(\s+)/).map(w=>{
+  /* Nama orang/desa/wilayah/lembaga tampil Title Case walau tersimpan
+     kapital semua (mis. "BONDA KASE" -> "Bonda Kase"); singkatan resmi
+     dan gelar bertitik (S.Agr) tetap seperti semula. */
+  const singkatan=new Set(["WKPP","NIP","BPP","CPCL","LTT","CSR","SKP","OPT","HST","RDKK","GKP","NPK","III/A"]);
+  return String(s??"").replace(/[A-Za-z]+(?:[.'\/-][A-Za-z]+)*/g,w=>{
     const up=w.toUpperCase();
     if(singkatan.has(up)) return up;
     if(w.includes(".")) return w; // gelar/singkatan bertitik tampil sesuai input, mis. S.Agr
-    if(!/[A-Z]/.test(w)) return w.charAt(0).toUpperCase()+w.slice(1);
-    if(w===w.toUpperCase()) return w.charAt(0)+w.slice(1).toLowerCase();
-    return w;
-  }).join("");
+    if(/^[IVX]+$/.test(w)) return w; // angka Romawi nama desa, mis. Sinunukan V
+    return w.split(/([.'\/-])/).map(bagian=>{
+      if(!/[A-Za-z]/.test(bagian)) return bagian;
+      if(singkatan.has(bagian.toUpperCase())) return bagian.toUpperCase();
+      if(bagian===bagian.toUpperCase()) return bagian.charAt(0)+bagian.slice(1).toLowerCase();
+      if(!/[A-Z]/.test(bagian)) return bagian.charAt(0).toUpperCase()+bagian.slice(1);
+      return bagian;
+    }).join("");
+  });
+}
+function daftarNamaWilayahProfil(){
+  const mentah=[];
+  ["wilayah","profilKecamatan","profilKabupaten","namaBpp","thProvinsi",
+   "hortiWkpp","lttWkpp","penWkpp","rdkk2Wkpp","ltt2Wkpp","als2Wkpp",
+   "terWkpp","iriWkpp","cp2Wkpp","bpDesa","alsDesa"].forEach(id=>{
+    const v=$(id)?.value||"";
+    v.split(/[,;\n]/).forEach(x=>{ if(x.trim()) mentah.push(x.trim()); });
+  });
+  return [...new Set(mentah)].sort((a,b)=>b.length-a.length);
+}
+function rapikanKapitalWilayah(teks){
+  /* Teks tersimpan hasil Generate/ekstraksi lama bisa memuat nama wilayah
+     profil kapital semua; di paragraf ia tampil Title Case. Hanya
+     kemunculan kapital persis nama wilayah profil yang dirapikan,
+     singkatan resmi tidak disentuh. */
+  let hasil=String(teks??"");
+  daftarNamaWilayahProfil().forEach(nama=>{
+    const rapi=rapiNama(nama), kapital=nama.toUpperCase();
+    if(rapi===kapital) return;
+    const pola=kapital.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
+    hasil=hasil.replace(new RegExp("(^|[^A-Za-z])"+pola+"(?![A-Za-z])","g"),
+      (m,awal)=>awal+rapi);
+  });
+  return hasil;
+}
+function rapikanKapitalWilayahPratinjau(){
+  document.querySelectorAll("#laporan p, #laporan td").forEach(el=>{
+    if(el.closest(".ident,.ttd,.sampul-tahunan")) return;
+    if(el.classList.contains("th-judul")||el.className.startsWith("di-")) return;
+    /* Judul bagian bulanan (paragraf tebal tunggal) tetap kapital. */
+    if(el.tagName==="P"&&el.children.length===1
+      &&el.firstElementChild.tagName==="B"
+      &&el.textContent.trim()===el.firstElementChild.textContent.trim()) return;
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const simpul=[]; let n;
+    while((n=walker.nextNode())) simpul.push(n);
+    simpul.forEach(t=>{ const baru=rapikanKapitalWilayah(t.nodeValue);
+      if(baru!==t.nodeValue) t.nodeValue=baru; });
+  });
 }
 function kapitalAwal(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
 function poin(teks){
@@ -1729,7 +1777,7 @@ async function sesuaikanMasalah(){
     const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun Permasalahan & Tindak Lanjut...";
     try{
       const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan kinerja utama Brigade Pangan bulan ${bulan} di Kecamatan ${kecProfil()}.
-Data Brigade Pangan: nama ${$("bpNama").value}, desa ${$("bpDesa").value}, komoditi ${$("bpKomoditi").value}, luas garapan ${$("bpLuas").value} Ha, jumlah anggota ${$("bpAnggota").value} orang, status kegiatan ${$("bpStatus").value}.
+Data Brigade Pangan: nama ${$("bpNama").value}, desa ${rapiNama($("bpDesa").value)}, komoditi ${$("bpKomoditi").value}, luas garapan ${$("bpLuas").value} Ha, jumlah anggota ${$("bpAnggota").value} orang, status kegiatan ${$("bpStatus").value}.
 Kegiatan pendampingan bulan ini:
 ${kegiatan.map((k,i)=>(i+1)+". "+(k.lokasi?k.lokasi+": ":"")+k.uraian+(k.hasil?" (hasil: "+k.hasil+")":"")).join("\n")}
 Buat JSON persis {"masalah":"...","tindak":"..."} tanpa teks lain.
@@ -1794,12 +1842,12 @@ $("btnUbahId").addEventListener("click",function(){
   this.textContent=buka?"Tutup":"Ubah";
 });
 
-function kecProfil(){return $("profilKecamatan").value.trim()||($("profil").value==="desman"?"Natal":"");}
-function kabProfil(){return $("profilKabupaten").value.trim()||($("profil").value==="desman"?"Mandailing Natal":"");}
+function kecProfil(){return rapiNama($("profilKecamatan").value.trim())||($("profil").value==="desman"?"Natal":"");}
+function kabProfil(){return rapiNama($("profilKabupaten").value.trim())||($("profil").value==="desman"?"Mandailing Natal":"");}
 let ttdTempatManual=false;
 function tempatTtd(){return $("ttdTempat").value.trim()||kecProfil();}
 function sinkronWilayahProfil(paksaTempat=false){
-  const kec=kecProfil(), kab=kabProfil(), bpp=$("namaBpp").value.trim();
+  const kec=kecProfil(), kab=kabProfil(), bpp=rapiNama($("namaBpp").value.trim());
   ["hortiKecamatan","lttKecamatan","ltt2Kecamatan","alsKecamatan","als2Kecamatan","terKecamatan","iriKecamatan","verKecamatan","rdkk2Kecamatan","spKecamatan","cp2Kecamatan","penKecamatan"].forEach(id=>{if($(id)) $(id).value=kec;});
   ["lttKabupaten","spKabupaten"].forEach(id=>{if($(id)) $(id).value=kab;});
   if($("verBpp")) $("verBpp").value=bpp;
@@ -2149,7 +2197,7 @@ async function sesuaikanCpcl(){
   if(!key){notifWebapp("Isi Gemini API Key dulu untuk menyesuaikan paragraf dengan AI");return;}
   const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyesuaikan paragraf CPCL...";
   try{
-    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulan} di BPP ${$("namaBpp").value.trim()||"Patiluban"}, Kecamatan ${kecProfil()}.
+    const prompt=`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulan} di BPP ${rapiNama($("namaBpp").value.trim())||"Patiluban"}, Kecamatan ${kecProfil()}.
 Daftar kegiatan bulan ini:
 ${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
 Buat JSON persis {"pembuka":"...","hasil":"...","masalah":"...","tindak":"..."} tanpa teks lain.
@@ -2395,8 +2443,8 @@ function generatePenderasan(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("penWkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("penKecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("penWkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("penKecamatan").value))}</td></tr>
     <tr><td>Bulan</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <table><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
@@ -2413,7 +2461,7 @@ function generatePenderasan(bulan){
     : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
 }
 
-function labelKoordinator(){const b=$("namaBpp").value.trim();return "Koordinator BPP"+(b?" "+esc(b):"");}
+function labelKoordinator(){const b=rapiNama($("namaBpp").value.trim());return "Koordinator BPP"+(b?" "+esc(b):"");}
 function ttdBlok(bulanTtd){
   return `<table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtd||bulanTtdTeks())}</td></tr>
@@ -2457,7 +2505,7 @@ function generateAlsintan(bulan){
   <p><b>1. Latar Belakang</b></p><p style="text-align:justify">${esc($("alsLatar").value)}</p>
   <p><b>Tujuan:</b></p><p>${poin($("alsTujuan").value)}</p>
   <p><b>2. Waktu dan Tempat Kegiatan</b></p>
-  <p>Hari/Tanggal: ${esc(tglIndo($("alsTanggal").value))}<br>Desa: ${esc($("alsDesa").value)}<br>Kecamatan: ${esc($("alsKecamatan").value)}</p>
+  <p>Hari/Tanggal: ${esc(tglIndo($("alsTanggal").value))}<br>Desa: ${esc(rapiNama($("alsDesa").value))}<br>Kecamatan: ${esc(rapiNama($("alsKecamatan").value))}</p>
   <p><b>3. Peserta Kegiatan</b></p><p style="text-align:justify">${esc($("alsPeserta").value)}</p>
   <p><b>4. Jenis Alsintan yang Didampingi</b></p><p style="text-align:justify">${esc($("alsJenis").value)}</p>
   <p><b>5. Pelaksanaan Kegiatan</b></p><p>${poin($("alsPelaksanaan").value)}</p>
@@ -2618,7 +2666,7 @@ function generateRdkk(bulan){
     const pertama=i===0||d.desa!==data[i-1].desa;
     let span=1; while(i+span<data.length&&data[i+span].desa===d.desa) span++;
     if(pertama) noDesa++;
-    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(d.desa)}</td>`:"";
+    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(rapiNama(d.desa))}</td>`:"";
     return `<tr>${selDesa}<td>${esc(d.komoditas)}</td><td style="text-align:center">${esc(d.luas)}</td><td style="text-align:center">${esc(d.pupuk)}</td><td style="text-align:center">${esc(d.benih)}</td><td>${esc(d.status)}</td></tr>`;
   }).join("");
   const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
@@ -2640,7 +2688,7 @@ async function generateRdkkAI(){
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
 Uraian kegiatan:
 ${$("rdkkUraian").value}
-Desa: ${desa.join(", ")||"wilayah binaan"}.
+Desa: ${desa.map(rapiNama).join(", ")||"wilayah binaan"}.
 Buat JSON persis {"hasil":"..."} tanpa teks lain.
 - "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil pendampingan penyusunan RDK/RDKK, bahasa laporan profesional.
 Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku.`);
@@ -2716,7 +2764,7 @@ function generateRdkk2(bulan){
     const pertama=i===0||d.desa!==data[i-1].desa;
     let span=1; while(i+span<data.length&&data[i+span].desa===d.desa) span++;
     if(pertama) noDesa++;
-    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(d.desa)}</td>`:"";
+    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(rapiNama(d.desa))}</td>`:"";
     return `<tr>${selDesa}<td>${esc(d.komoditas)}</td><td style="text-align:center">${esc(d.luas)}</td><td style="text-align:center">Urea: ${esc(d.urea)} ; NPK: ${esc(d.npk)}</td><td style="text-align:center">${esc(d.benih)}</td><td>${esc(d.status)}</td></tr>`;
   }).join("");
   const poktan=$("rdkk2Poktan").value.trim(), statusTotal=$("rdkk2StatusTotal").value.trim();
@@ -2727,8 +2775,8 @@ function generateRdkk2(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("rdkk2Wkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("rdkk2Kecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("rdkk2Wkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("rdkk2Kecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <p><b>Kegiatan Pendampingan</b></p>
@@ -2747,7 +2795,7 @@ async function generateRdkk2Uraian(){
     const desa=[...new Set(dataRdkk2().map(d=>d.desa.trim()).filter(Boolean))];
     const kunci=$("rdkk2Uraian").value.trim();
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
-Desa binaan: ${desa.join(", ")||$("rdkk2Wkpp").value||"wilayah binaan"}.
+Desa binaan: ${desa.map(rapiNama).join(", ")||rapiNama($("rdkk2Wkpp").value)||"wilayah binaan"}.
 ${kunci?`Kata kunci kegiatan dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"uraian":"..."} tanpa teks lain.
 - "uraian": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 3-5 poin. Setiap poin satu kalimat resmi diawali huruf kapital dan diakhiri titik, tentang musyawarah Poktan, sosialisasi RDK, penyusunan RDKK, verifikasi data, dan input e-RDKK. Singkatan ditulis kapital sesuai kaidah: Poktan, RDK, RDKK, e-RDKK, KTP, Dukcapil. Jangan mengarang angka, nama, atau tanggal yang tidak diberikan.
@@ -2765,7 +2813,7 @@ async function generateRdkk2AI(){
     const kunci=[["hasil",$("rdkk2Hasil").value],["kendala",$("rdkk2Kendala").value],["rencana",$("rdkk2Rencana").value]]
       .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
-Desa: ${desa.join(", ")||"wilayah binaan"}. Total luas tanam ${fmtAngka(t.luas)} Ha, kebutuhan pupuk Urea ${fmtAngka(t.urea)} ton dan NPK ${fmtAngka(t.npk)} ton, kebutuhan benih ${fmtAngka(t.benih)} kg${$("rdkk2Poktan").value.trim()?`, jumlah Poktan ${$("rdkk2Poktan").value.trim()}`:""}.
+Desa: ${desa.map(rapiNama).join(", ")||"wilayah binaan"}. Total luas tanam ${fmtAngka(t.luas)} Ha, kebutuhan pupuk Urea ${fmtAngka(t.urea)} ton dan NPK ${fmtAngka(t.npk)} ton, kebutuhan benih ${fmtAngka(t.benih)} kg${$("rdkk2Poktan").value.trim()?`, jumlah Poktan ${$("rdkk2Poktan").value.trim()}`:""}.
 Uraian kegiatan:
 ${$("rdkk2Uraian").value}
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
@@ -2812,7 +2860,7 @@ function totalLtt2(data){
 }
 function generateLtt2(bulan){
   const data=dataLtt2(); const t=totalLtt2(data);
-  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.desa)}</td><td style="text-align:center">${esc(d.padi)}</td><td style="text-align:center">${esc(d.jagung)}</td><td style="text-align:center">${esc(d.total)}</td><td>${esc(d.ket)}</td></tr>`).join("");
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(rapiNama(d.desa))}</td><td style="text-align:center">${esc(d.padi)}</td><td style="text-align:center">${esc(d.jagung)}</td><td style="text-align:center">${esc(d.total)}</td><td>${esc(d.ket)}</td></tr>`).join("");
   const upaya=$("ltt2Upaya").value.split("\n").map(x=>x.trim()).filter(Boolean)
     .map((x,i)=>`${i+1}. ${esc(kapitalAwal(x))}`).join("<br>");
   $("laporan").innerHTML=`
@@ -2822,8 +2870,8 @@ function generateLtt2(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("ltt2Wkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("ltt2Kecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("ltt2Wkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("ltt2Kecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <table><tr><th>No</th><th>Desa</th><th>Padi (Ha)</th><th>Jagung (Ha)</th><th>Total (Ha)</th><th>Ket</th></tr>
@@ -2851,7 +2899,7 @@ async function generateLtt2AI(){
     const kunci=[["kondisi",$("ltt2Kondisi").value],["upaya",$("ltt2Upaya").value]]
       .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan Luas Tambah Tanam (LTT) padi dan jagung bulan ${bulanTeks($("bulan").value)}.
-Wilayah binaan ${desa.length} desa: ${desa.join(", ")||"wilayah binaan"}.
+Wilayah binaan ${desa.length} desa: ${desa.map(rapiNama).join(", ")||"wilayah binaan"}.
 Realisasi LTT padi ${fmtAngka(t.padi)} Ha, jagung ${fmtAngka(t.jagung)} Ha, total pertanaman ${fmtAngka(t.total)} Ha${ket.length?`, keterangan lapangan: ${ket.join(", ")}`:""}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kondisi":"...","upaya":"..."} tanpa teks lain.
@@ -2902,8 +2950,8 @@ function generateAlsintan2(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("als2Wkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("als2Kecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("als2Wkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("als2Kecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <p><b>Kegiatan Pendampingan</b></p>
@@ -2986,7 +3034,7 @@ function poinStrip(teks){
 }
 function generateTernak(bulan){
   const data=dataTernak();
-  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.desa)}</td><td>${esc(d.kelompok)}</td><td>${esc(d.komoditi)}</td><td style="text-align:center">${esc(d.awal)}</td><td style="text-align:center">${esc(d.akhir)}</td><td style="text-align:center">${esc(d.peternak)}</td><td>${esc(d.ket)}</td></tr>`).join("");
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(rapiNama(d.desa))}</td><td>${esc(d.kelompok)}</td><td>${esc(d.komoditi)}</td><td style="text-align:center">${esc(d.awal)}</td><td style="text-align:center">${esc(d.akhir)}</td><td style="text-align:center">${esc(d.peternak)}</td><td>${esc(d.ket)}</td></tr>`).join("");
   const komoditi=$("terKomoditi").value.trim();
   $("laporan").innerHTML=`
   <h3>Laporan Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak</h3>
@@ -2995,8 +3043,8 @@ function generateTernak(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("terWkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("terKecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("terWkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("terKecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <p><b>A. Data Sasaran</b></p>
@@ -3017,7 +3065,7 @@ async function generateTernakAI(){
     const kunci=[["kegiatan",$("terKegiatan").value],["kendala",$("terKendala").value],["upaya",$("terUpaya").value]]
       .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyediaan benih dan bibit serta peningkatan produksi ternak${$("terKomoditi").value.trim()?` komoditi ${$("terKomoditi").value.trim()}`:""} bulan ${bulanTeks($("bulan").value)}.
-Data sasaran: ${data.map(d=>`${d.desa} komoditi ${d.komoditi||"-"} populasi awal ${d.awal||"-"} ekor, akhir ${d.akhir||"-"} ekor, peternak ${d.peternak||"-"} orang`).join("; ")||"belum diisi"}.
+Data sasaran: ${data.map(d=>`${rapiNama(d.desa)} komoditi ${d.komoditi||"-"} populasi awal ${d.awal||"-"} ekor, akhir ${d.akhir||"-"} ekor, peternak ${d.peternak||"-"} orang`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","kendala":"...","upaya":"..."} tanpa teks lain.
 - "kegiatan": poin-poin kegiatan pendampingan bulanan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
@@ -3054,7 +3102,7 @@ function dataIrigasi(){
 }
 function generateIrigasi(bulan){
   const data=dataIrigasi();
-  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.desa)}</td><td style="text-align:center">${esc(d.pompa)}</td><td style="text-align:center">${esc(d.luas)}</td><td>${esc(d.komoditas)}</td></tr>`).join("");
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(rapiNama(d.desa))}</td><td style="text-align:center">${esc(d.pompa)}</td><td style="text-align:center">${esc(d.luas)}</td><td>${esc(d.komoditas)}</td></tr>`).join("");
   const totalPompa=data.reduce((a,d)=>a+(parseFloat(String(d.pompa).replace(",","."))||0),0);
   const totalLuas=data.reduce((a,d)=>a+(parseFloat(String(d.luas).replace(",","."))||0),0);
   const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
@@ -3065,8 +3113,8 @@ function generateIrigasi(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("iriWkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("iriKecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("iriWkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("iriKecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <p><b>Kegiatan Pendampingan</b></p>
@@ -3085,8 +3133,8 @@ async function generateIrigasiAI(){
     const data=dataIrigasi();
     const kunci=[["kegiatan",$("iriKegiatan").value],["hasil dan kendala",$("iriHasil").value]]
       .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
-    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan pemanfaatan irigasi perpompaan dan perpipaan bulan ${bulanTeks($("bulan").value)} di Kecamatan ${$("iriKecamatan").value||kecProfil()}.
-Data realisasi: ${data.map(d=>`${d.desa} jumlah pompa ${d.pompa}, luas irigasi ${d.luas} ha, komoditas ${d.komoditas||"-"}`).join("; ")||"belum diisi"}.
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan pemanfaatan irigasi perpompaan dan perpipaan bulan ${bulanTeks($("bulan").value)} di Kecamatan ${rapiNama($("iriKecamatan").value)||kecProfil()}.
+Data realisasi: ${data.map(d=>`${rapiNama(d.desa)} jumlah pompa ${d.pompa}, luas irigasi ${d.luas} ha, komoditas ${d.komoditas||"-"}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","hasil":"..."} tanpa teks lain.
 - "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
@@ -3171,7 +3219,7 @@ function generateVerval(bulan){
     const pertama=i===0||d.desa!==data[i-1].desa;
     let span=1; while(i+span<data.length&&data[i+span].desa===d.desa) span++;
     if(pertama) noDesa++;
-    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(d.desa)}</td>`:"";
+    const selDesa=pertama?`<td style="text-align:center" rowspan="${span}">${noDesa}</td><td rowspan="${span}">${esc(rapiNama(d.desa))}</td>`:"";
     return `<tr>${selDesa}<td>${esc(d.poktan)}</td><td>${esc(d.kios)}</td><td style="text-align:center">${esc(d.au)}</td><td style="text-align:center">${esc(d.an)}</td><td style="text-align:center">${esc(d.ao)}</td><td style="text-align:center">${esc(d.ru)}</td><td style="text-align:center">${esc(d.rn)}</td><td style="text-align:center">${esc(d.ro)}</td></tr>`;
   }).join("");
   const hasil=[...document.querySelectorAll("#verHasilGrid .vh-baris")].map((tr,i)=>{
@@ -3185,8 +3233,8 @@ function generateVerval(bulan){
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>BPP</td><td>:</td><td>${esc($("verBpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("verKecamatan").value)}</td></tr>
+    <tr><td>BPP</td><td>:</td><td>${esc(rapiNama($("verBpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("verKecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <p><b>Data Wilayah</b></p>
@@ -3205,8 +3253,8 @@ async function generateVervalAI(){
   try{
     const data=dataVerval();
     const kunci=$("verMasalah").value.trim();
-    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pelaksanaan verifikasi dan validasi distribusi pupuk bersubsidi bulan ${bulanTeks($("bulan").value)} di Kecamatan ${$("verKecamatan").value||"Natal"}.
-Data wilayah: ${data.map(d=>`${d.desa} poktan ${d.poktan||"-"} kios ${d.kios||"-"} alokasi urea ${d.au} kg NPK ${d.an} kg organik ${d.ao} kg, realisasi urea ${d.ru} NPK ${d.rn} organik ${d.ro}`).join("; ")||"belum diisi"}.
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pelaksanaan verifikasi dan validasi distribusi pupuk bersubsidi bulan ${bulanTeks($("bulan").value)} di Kecamatan ${rapiNama($("verKecamatan").value)||kecProfil()||"Natal"}.
+Data wilayah: ${data.map(d=>`${rapiNama(d.desa)} poktan ${d.poktan||"-"} kios ${d.kios||"-"} alokasi urea ${d.au} kg NPK ${d.an} kg organik ${d.ao} kg, realisasi urea ${d.ru} NPK ${d.rn} organik ${d.ro}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci permasalahan dan tindak lanjut dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya): ${kunci}\n`:""}
 Buat JSON persis {"masalah":"..."} tanpa teks lain.
 - "masalah": poin-poin Permasalahan dan Tindak Lanjut, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi yang menyebut permasalahan sekaligus tindak lanjutnya.
@@ -3242,15 +3290,15 @@ function dataCpcl2(){
 }
 function generateCpcl2(bulan){
   const data=dataCpcl2();
-  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.poktan)}</td><td>${esc(d.ketua)}</td><td>${esc(d.desa)}</td><td>${esc(d.kec)}</td><td>${esc(d.bantuan)}</td><td style="text-align:center">${esc(d.luas)}</td><td>${esc(d.status)}</td></tr>`).join("");
+  const isi=data.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.poktan)}</td><td>${esc(d.ketua)}</td><td>${esc(rapiNama(d.desa))}</td><td>${esc(rapiNama(d.kec))}</td><td>${esc(d.bantuan)}</td><td style="text-align:center">${esc(d.luas)}</td><td>${esc(d.status)}</td></tr>`).join("");
   $("laporan").innerHTML=`
   <h3>Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah</h3>
   <table class="ident">
     <tr><td style="width:170px">Nama</td><td style="width:14px">:</td><td>${esc(rapiNama($("nama").value))}</td></tr>
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
-    <tr><td>WKPP</td><td>:</td><td>${esc($("cp2Wkpp").value)}</td></tr>
-    <tr><td>Kecamatan</td><td>:</td><td>${esc($("cp2Kecamatan").value)}</td></tr>
+    <tr><td>WKPP</td><td>:</td><td>${esc(rapiNama($("cp2Wkpp").value))}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("cp2Kecamatan").value))}</td></tr>
     <tr><td>Bulan/Tahun</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   <p><b>Data CPCL</b></p>
@@ -3270,8 +3318,8 @@ async function generateCpcl2AI(){
     const data=dataCpcl2();
     const kunci=[["kegiatan pendampingan",$("cp2Kegiatan").value],["hasil/kondisi lapangan",$("cp2Hasil").value],["upaya tindak lanjut",$("cp2Upaya").value]]
       .filter(([,v])=>v.trim()).map(([k,v])=>`- ${k}: ${v.trim()}`).join("\n");
-    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulanTeks($("bulan").value)} di Kecamatan ${$("cp2Kecamatan").value||kecProfil()}.
-Data CPCL: ${data.map(d=>`${d.poktan||"-"} ketua ${d.ketua||"-"} desa ${d.desa||"-"} bantuan ${d.bantuan||"-"} luas/volume ${d.luas} status ${d.status||"-"}`).join("; ")||"belum diisi"}.
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pengawalan dan pendampingan CPCL bantuan pemerintah bulan ${bulanTeks($("bulan").value)} di Kecamatan ${rapiNama($("cp2Kecamatan").value)||kecProfil()}.
+Data CPCL: ${data.map(d=>`${d.poktan||"-"} ketua ${d.ketua||"-"} desa ${rapiNama(d.desa)||"-"} bantuan ${d.bantuan||"-"} luas/volume ${d.luas} status ${d.status||"-"}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","hasil":"...","upaya":"..."} tanpa teks lain.
 - "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
@@ -3355,7 +3403,7 @@ function tabelLttDesa(teks){
     const vals=[c[1]||"0",c[2]||"0",c[3]||"0",c[4]||"0"];
     vals.forEach((v,j)=>tot[j]+=num(v));
     const jumlah=vals.reduce((a,v)=>a+num(v),0);
-    return `<tr><td style="text-align:center">${i+1}</td><td>${esc(c[0])}</td>${vals.map(v=>`<td style="text-align:center">${esc(v)}</td>`).join("")}<td style="text-align:center"><b>${fmt(jumlah)}</b></td></tr>`;
+    return `<tr><td style="text-align:center">${i+1}</td><td>${esc(rapiNama(c[0]))}</td>${vals.map(v=>`<td style="text-align:center">${esc(v)}</td>`).join("")}<td style="text-align:center"><b>${fmt(jumlah)}</b></td></tr>`;
   }).join("");
   const totalSemua=tot.reduce((a,v)=>a+v,0);
   return `<table><tr><th>No</th><th>Desa</th><th>Padi Sawah Reguler (Ha)</th><th>Padi Sawah Oplah (Ha)</th><th>Padi Gogo (Ha)</th><th>Jagung (Ha)</th><th>Total (Ha)</th></tr>${baris}<tr><td colspan="2"><b>Total</b></td>${tot.map(v=>`<td style="text-align:center"><b>${fmt(v)}</b></td>`).join("")}<td style="text-align:center"><b>${fmt(totalSemua)}</b></td></tr></table>`;
@@ -3369,7 +3417,7 @@ function ringkasanTabelLtt(){
     const c=s.split(";"); const vals=[1,2,3,4].map(j=>num(c[j]||"0"));
     vals.forEach((v,j)=>tot[j]+=v);
     const jml=vals.reduce((a,v)=>a+v,0);
-    if(jml>0) rincian.push(`${c[0].trim()} sebesar ${fmt(jml)} ha`);
+    if(jml>0) rincian.push(`${rapiNama(c[0].trim())} sebesar ${fmt(jml)} ha`);
   });
   const total=tot.reduce((a,v)=>a+v,0);
   const namaKom=["padi sawah reguler","padi sawah oplah","padi gogo","jagung"];
@@ -3477,7 +3525,7 @@ function segarkanFormBab3(){
 }
 function tahunTahunan(){ const t=parseInt(($("thTahun")?.value||"").trim(),10); return isNaN(t)?new Date().getFullYear():t; }
 function paragrafTahunan(teks){
-  return String(teks||"").split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)
+  return rapikanKapitalWilayah(String(teks||"")).split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)
     .map(s=>`<p style="text-align:justify">${esc(s.replace(/\n/g," "))}</p>`).join("");
 }
 function isiSubTahunan(s){
@@ -3652,7 +3700,7 @@ async function generateTahunanAI(id,ulang=false){
   const kunci=($(id)?.value||"").trim();
   const babTeks=s.bab==="V. RENCANA TINDAK LANJUT"?"V. RENCANA TINDAK LANJUT TAHUN "+(tahun+1):s.bab;
   try{
-    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun Laporan Kinerja Akhir Tahun Penyuluh Pertanian Tahun Anggaran ${tahun} (SKP tahunan) di wilayah binaan ${$("wilayah").value}, Kecamatan ${kecProfil()}, Kabupaten ${kabProfil()}.
+    const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun Laporan Kinerja Akhir Tahun Penyuluh Pertanian Tahun Anggaran ${tahun} (SKP tahunan) di wilayah binaan ${rapiNama($("wilayah").value)}, Kecamatan ${kecProfil()}, Kabupaten ${kabProfil()}.
 ${id==="thKata"
       ? "Tulis kata pengantar laporan kinerja akhir tahun penyuluh pertanian tahun anggaran "+tahun+"."
       : `${id==="thKata"
@@ -3665,7 +3713,7 @@ Buat JSON persis {"uraian":"..."} tanpa teks lain.
       : "uraian laporan resmi 2-4 paragraf (pisahkan paragraf dengan baris kosong), bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri titik."}
 - Sesuai konteks subbab dan tahun anggaran ${tahun}${s.id==="th5"?`, rencana untuk tahun ${tahun+1}`:""}.
 - Aturan kata kunci: kata kunci TIDAK harus dipertahankan persis kata per kata. Parafrase dan susun ulang menjadi kalimat resmi yang mengalir, tetapi makna dan konteksnya wajib persis seperti maksud kata kunci penyuluh; jangan menghilangkan poin penting, dan jangan menambah topik, kegiatan, capaian, atau kesimpulan baru di luar kata kunci.
-- Angka, satuan, nama tempat/orang/lembaga, dan singkatan resmi (seperti SKP, BPP, LTT, HST) dari kata kunci wajib dipertahankan tepat seperti tertulis.
+- Angka, satuan, dan singkatan resmi (seperti SKP, BPP, LTT, HST) dari kata kunci wajib dipertahankan tepat seperti tertulis. Nama tempat/orang/lembaga ditulis Title Case (mis. Bonda Kase), tidak kapital semua, walau di kata kunci tertulis kapital.
 - Jangan mengarang angka, nama, atau capaian spesifik yang tidak diberikan penyuluh.`);
     if(!h) return;
     if(h.uraian) $(id).value=h.uraian;
@@ -3814,7 +3862,7 @@ function promptEkstrak(tahun,daftarBerkas){
   const daftarSub=ekstrakSubTahunan().map(x=>`- "${x.id}": subbab ${x.no} ${x.judul}`).join("\n");
   const kunci=ekstrakSubTahunan().map(x=>'"'+x.id+'":"..."').join(",");
   const label=daftarBerkas.map((x,i)=>(i+1)+". Bulan "+x.bulanNama+": "+(x.berkas.webkitRelativePath||x.berkas.name)).join("\n");
-  return `Anda membantu penyuluh pertanian Indonesia menyusun Laporan Kinerja Akhir Tahun Penyuluh Pertanian Tahun Anggaran ${tahun} (SKP tahunan) di wilayah binaan ${$("wilayah").value}, Kecamatan ${kecProfil()}, Kabupaten ${kabProfil()}.
+  return `Anda membantu penyuluh pertanian Indonesia menyusun Laporan Kinerja Akhir Tahun Penyuluh Pertanian Tahun Anggaran ${tahun} (SKP tahunan) di wilayah binaan ${rapiNama($("wilayah").value)}, Kecamatan ${kecProfil()}, Kabupaten ${kabProfil()}.
 Terlampir berkas PDF laporan SKP bulanan penyuluh pertanian, berurutan sesuai daftar berikut. Label bulan menunjukkan bulan laporan tiap berkas; jangan menukar atau mencampur bulan antarberkas:
 ${label}
 Berkas bisa berasal dari banyak bulan dan banyak kategori; berkas Surat Pernyataan berarti kegiatan itu tidak dilaksanakan pada bulan tersebut.
@@ -3823,7 +3871,7 @@ ${daftarSub}
 Buat JSON persis {${kunci}} tanpa teks lain.
 - Tiap nilai: uraian laporan resmi 2-4 paragraf (pisahkan paragraf dengan baris kosong), bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri titik. Gabungkan bahan antarbulan menjadi uraian tahunan yang mengalir, BUKAN daftar per bulan; sebutkan nama bulan hanya bila perlu untuk kejelasan, dan pastikan bulan yang disebut sesuai label berkasnya.
 - Konteks wajib utuh seperti isi berkas: jangan menghilangkan poin penting, jangan menambah topik, kegiatan, capaian, atau kesimpulan baru di luar berkas.
-- Angka, satuan, nama tempat/orang/lembaga, dan singkatan resmi (seperti SKP, BPP, LTT, HST) wajib dipertahankan tepat seperti tertulis di berkas. Bila angka antarbulan dijumlahkan, pastikan penjumlahannya benar; bila ragu, sebutkan angka per kegiatan apa adanya.
+- Angka, satuan, dan singkatan resmi (seperti SKP, BPP, LTT, HST) wajib dipertahankan tepat seperti tertulis di berkas. Nama tempat/orang/lembaga ditulis Title Case (mis. Bonda Kase), tidak kapital semua, walau di berkas tertulis kapital. Bila angka antarbulan dijumlahkan, pastikan penjumlahannya benar; bila ragu, sebutkan angka per kegiatan apa adanya.
 - Subbab yang tidak ada bahannya di berkas terlampir dikembalikan sebagai string kosong "". Jangan mengarang angka, nama, atau capaian spesifik yang tidak ada di berkas.
 - Kegiatan yang hanya berupa Surat Pernyataan (tidak dilaksanakan) jangan ditulis seolah dilaksanakan; cukup sebutkan tidak dilaksanakan bila relevan dengan subbabnya.`;
 }
@@ -3836,7 +3884,7 @@ Di bawah ini bahan uraian per subbab hasil rangkuman beberapa kelompok laporan S
 ${isi}
 Buat JSON persis {${kunci}} tanpa teks lain.
 - Tiap nilai: uraian laporan resmi 2-4 paragraf (pisahkan paragraf dengan baris kosong), bahasa Indonesia baku sesuai EYD.
-- Konteks, angka, satuan, nama, dan singkatan resmi dari bahan wajib dipertahankan tepat; jangan menambah topik, kegiatan, capaian, atau kesimpulan baru; jangan mengarang.
+- Konteks, angka, satuan, dan singkatan resmi dari bahan wajib dipertahankan tepat; nama tempat/orang/lembaga ditulis Title Case, tidak kapital semua; jangan menambah topik, kegiatan, capaian, atau kesimpulan baru; jangan mengarang.
 - Subbab tanpa bahan dikembalikan sebagai string kosong "".`;
 }
 async function ekstrakBulananAI(){
@@ -3931,7 +3979,8 @@ async function ekstrakBulananAI(){
 }
 renderBarisEkstrak();
 
-function generate(){
+function generate(){ generateIsi(); rapikanKapitalWilayahPratinjau(); }
+function generateIsi(){
   const bulan=bulanTeks($("bulan").value);
   if($("kategori").value==="tahunan"){ generateTahunan(); simpan(); return; }
   if($("versiLaporan").value==="versi3"&&$("kategori").value==="sp-rdkk"){ generateRdkk2(bulan); simpan(); return; }
@@ -3981,7 +4030,7 @@ function generate(){
   <p><b>C. HASIL KEGIATAN</b></p>
   <table>
     <tr><th>No</th><th>Nama Brigade Pangan</th><th>Desa/Kelurahan</th><th>Komoditi/Usaha</th><th>Luas Garapan (Ha)</th><th>Jumlah Anggota</th><th>Status Kegiatan</th></tr>
-    <tr><td style="text-align:center">1</td><td>${esc($("bpNama").value)}</td><td>${esc($("bpDesa").value)}</td>
+    <tr><td style="text-align:center">1</td><td>${esc($("bpNama").value)}</td><td>${esc(rapiNama($("bpDesa").value))}</td>
     <td>${esc($("bpKomoditi").value)}</td><td style="text-align:center">${esc($("bpLuas").value)}</td>
     <td style="text-align:center">${esc($("bpAnggota").value)}</td><td>${esc($("bpStatus").value)}</td></tr>
   </table>
