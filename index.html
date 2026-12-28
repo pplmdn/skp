@@ -347,20 +347,30 @@ button:disabled{opacity:.65;cursor:wait}
      setinggi 1020px, tabel identitas tidak terjepit label 190px, kolom
      Tahun/Jenjang/Provinsi menumpuk, tombol Generate selebar layar,
      daftar isi dan blok tanda tangan kata pengantar tidak sempit. */
-  /* Baris Tahun Anggaran/Jenjang/Provinsi: sebaris sama tinggi.
-     Label tombol Jenjang memakai bentuk pendek (data-pendek) agar tidak
-     membungkus 3 baris; nama lengkap tetap di sampul dan simpanan. */
+  /* Baris Tahun/Jenjang/Provinsi: grid sebaris, label satu baris dan
+     kotak sama tinggi sejajar. Kolom Tahun cukup lebar untuk 4 digit
+     utuh beserta tombol naik-turunnya, agar angka tahun tidak
+     terpotong; teks Jenjang/Provinsi yang terpotong di layar sangat
+     sempit diterima. Label tombol Jenjang
+     memakai bentuk pendek
+     (data-pendek); nama lengkap tetap di sampul dan simpanan. */
+  #formTahunan .th-baris-atas{display:grid;align-items:end;gap:7px;
+    grid-template-columns:84px minmax(0,1.2fr) minmax(0,1.1fr)}
   #formTahunan .th-baris-atas>div{min-width:0}
-  #formTahunan .th-baris-atas .th-kol-tahun{flex:.75}
-  #formTahunan .th-baris-atas .th-kol-jenjang{flex:1.25}
-  #formTahunan .th-baris-atas .th-kol-provinsi{flex:1.15}
+  #formTahunan .th-baris-atas label{white-space:nowrap;line-height:1.2}
   #formTahunan .th-baris-atas input,
-  #formTahunan .th-baris-atas .dd-btn{height:40px}
-  #formTahunan .th-baris-atas .dd-teks{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #formTahunan .th-baris-atas .dd-btn{height:40px;font-size:14px;padding:8px 7px}
+  #formTahunan .th-baris-atas .dd-btn{gap:5px}
+  #formTahunan .th-baris-atas .dd-teks{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:640px){
     #formTahunan .row>div{flex:1 1 100%}
+    #formTahunan .th-baris-atas{gap:5px;
+      grid-template-columns:78px minmax(0,1.22fr) minmax(0,1.12fr)}
+    #formTahunan .th-baris-atas label{font-size:12.5px}
     #formTahunan .th-baris-atas input,
-    #formTahunan .th-baris-atas .dd-btn{height:46px}
+    #formTahunan .th-baris-atas .dd-btn{height:44px;
+      font-size:clamp(12.5px,3.6vw,14px);padding:8px 6px}
+    #formTahunan .th-baris-atas .dd-btn{gap:4px}
     #formTahunan button{width:100%;margin-right:0}
     #formTahunan .baris-generate>button:first-child{width:auto}
     #formTahunan button.btn-generate-ulang{flex-basis:42px;width:42px;height:42px}
@@ -429,7 +439,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.0.4</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.0.6</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -938,7 +948,7 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <div id="formTahunan" style="display:none">
     <h2>Laporan Kinerja Akhir Tahun Penyuluh Pertanian</h2>
     <div class="row th-baris-atas">
-      <div class="th-kol-tahun"><label>Tahun Anggaran</label><input id="thTahun" type="number" inputmode="numeric" placeholder="cth: 2026"></div>
+      <div class="th-kol-tahun"><label title="Tahun Anggaran">Tahun</label><input id="thTahun" type="number" inputmode="numeric" placeholder="cth: 2026"></div>
       <div class="th-kol-jenjang"><label>Jenjang</label><select id="thJenjang">
         <optgroup label="Kategori Keterampilan">
           <option data-pendek="Terampil">Penyuluh Pertanian Terampil</option>
