@@ -79,6 +79,8 @@
   .dd{position:relative}
   .dd-btn{width:100%;margin:0;background:#fff;color:#222;border:1px solid #bbb;border-radius:6px;padding:9px 12px;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;cursor:pointer}
   .dd-btn:hover{opacity:1;border-color:#2e7d32}
+  .dd-btn:disabled{background:#eee;color:#555;cursor:default}
+  .dd-btn:disabled:hover{border-color:#bbb}
   .dd-btn .dd-teks{flex:1;line-height:1.35}
   .dd-btn .dd-panah{flex:0 0 auto;color:#2e7d32;transition:transform .2s}
   .dd.buka .dd-btn{border-color:#2e7d32;box-shadow:0 0 0 3px rgba(46,125,50,.18)}
@@ -215,10 +217,15 @@ button:disabled{opacity:.65;cursor:wait}
 .kartu-id .ki-nama{font-weight:bold;font-size:15px}
 .kartu-id .ki-sub{font-size:12.5px;color:#555;margin-top:2px;line-height:1.5}
 .kartu-id .ki-ubah{margin-left:auto;flex:0 0 auto}
+/* Keadaan Tutup (kartu terbuka): merah teks putih seperti tombol hapus. */
+.kartu-id.buka .ki-ubah{background:#c62828;color:#fff}
+.kartu-id.buka .ki-ubah:hover{background:#b71c1c;opacity:1}
 .kartu-id .ki-detail{display:none;border-top:1px dashed #c5e1a5;margin-top:10px;padding-top:4px}
 .kartu-id.buka .ki-detail{display:block}
 
   .unggah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .unggah-kolom{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .unggah-keterangan{font-size:12px;color:#666;line-height:1.35}
   .unggah-btn{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:bold;cursor:pointer}
   .unggah-btn svg{flex:0 0 auto;color:#2e7d32}
   .unggah-btn .unggah-teks{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -485,7 +492,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.1.1</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.1.4</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -541,7 +548,19 @@ button:disabled{opacity:.65;cursor:wait}
         <label>Nama Penyuluh</label><input id="nama" readonly value="DESMAN, S.Agr">
         <div class="row">
           <div><label>NIP</label><input id="nip" readonly value="199505312025051002"></div>
-          <div><label>Jabatan</label><input id="jabatan" readonly value="PENYULUH PERTANIAN AHLI PERTAMA"></div>
+          <div><label>Jabatan</label><select id="jabatan" disabled>
+            <optgroup label="Kategori Keterampilan">
+              <option data-pendek="Terampil">Penyuluh Pertanian Terampil</option>
+              <option data-pendek="Mahir">Penyuluh Pertanian Mahir</option>
+              <option data-pendek="Penyelia">Penyuluh Pertanian Penyelia</option>
+            </optgroup>
+            <optgroup label="Kategori Keahlian">
+              <option data-pendek="Ahli Pertama" selected>Penyuluh Pertanian Ahli Pertama</option>
+              <option data-pendek="Ahli Muda">Penyuluh Pertanian Ahli Muda</option>
+              <option data-pendek="Ahli Madya">Penyuluh Pertanian Ahli Madya</option>
+              <option data-pendek="Ahli Utama">Penyuluh Pertanian Ahli Utama</option>
+            </optgroup>
+          </select></div>
         </div>
         <label>Wilayah Kerja</label><input id="wilayah" readonly value="BONDA KASE">
         <div class="row">
@@ -759,7 +778,7 @@ Mendukung program swasembada pangan.</textarea>
     <div id="daftarLcs"></div>
     <button type="button" class="secondary" onclick="tambahLcs()">+ Tambah Materi</button>
     <h2>Dokumen Klompencapir (Lampiran)</h2>
-    <label>Upload dokumen Klompencapir (PDF atau gambar, boleh lebih dari satu file) — halamannya menyatu setelah laporan ini saat Simpan PDF</label>
+    <label>Upload dokumen Klompencapir (PDF atau gambar) — halamannya menyatu setelah laporan ini saat Simpan PDF</label>
     <input type="file" id="lcsDokumen" accept="application/pdf,image/*" multiple>
     <div id="daftarDokumenLcs"></div>
     </div>
@@ -774,7 +793,7 @@ Mendukung program swasembada pangan.</textarea>
     <div id="daftarPenderasan"></div>
     <button type="button" class="secondary" onclick="tambahPenderasan()">+ Tambah Bukti</button>
     <h2>Dokumen Klompencapir (Lampiran)</h2>
-    <label>Upload rekap Klompencapir (PDF atau gambar, boleh lebih dari satu file) — halamannya menyatu setelah laporan ini saat Simpan PDF</label>
+    <label>Upload rekap Klompencapir (PDF atau gambar) — halamannya menyatu setelah laporan ini saat Simpan PDF</label>
     <input type="file" id="penDokumen" accept="application/pdf,image/*" multiple>
     <div id="daftarDokumenPen"></div>
     </div>
@@ -1267,6 +1286,7 @@ function buatDropdown(sel){
   wrap.appendChild(btn); wrap.appendChild(daftar);
   function segarkan(){
     const terpilih=sel.options[sel.selectedIndex];
+    btn.disabled=!!sel.disabled;
     btn.querySelector(".dd-teks").textContent=terpilih?(terpilih.dataset.pendek||terpilih.textContent):"";
     btn.title=terpilih?terpilih.textContent:"";
     daftar.innerHTML="";
@@ -1937,7 +1957,30 @@ function pasangUploadTtd(){
   });
 }
 
-const PROFIL_DESMAN={nama:"DESMAN, S.Agr",nip:"199505312025051002",jabatan:"PENYULUH PERTANIAN AHLI PERTAMA",wilayah:"BONDA KASE",profilKecamatan:"Natal",profilKabupaten:"Mandailing Natal",namaBpp:"Patiluban",koordinator:"Gustan",nipKoordinator:"198707212017061001"};
+const PROFIL_DESMAN={nama:"DESMAN, S.Agr",nip:"199505312025051002",jabatan:"Penyuluh Pertanian Ahli Pertama",wilayah:"BONDA KASE",profilKecamatan:"Natal",profilKabupaten:"Mandailing Natal",namaBpp:"Patiluban",koordinator:"Gustan",nipKoordinator:"198707212017061001"};
+
+/* Jabatan profil dan Jenjang tahunan adalah satu nilai yang sama,
+   pilihannya sama persis. Nilai lama (teks bebas/kapital semua) yang
+   cocok dengan salah satu pilihan dinormalkan ke nama lengkapnya;
+   yang tidak cocok jatuh ke bawaan Ahli Pertama. */
+const JABATAN_BAWAAN="Penyuluh Pertanian Ahli Pertama";
+function cocokJabatan(v){
+  const kunci=String(v||"").trim().replace(/\s+/g," ").toLowerCase();
+  const cocok=[...$("jabatan").options].find(o=>o.value.toLowerCase()===kunci);
+  return cocok?cocok.value:null;
+}
+function normalisasiJabatan(v){return cocokJabatan(v)||JABATAN_BAWAAN;}
+function sinkronJabatanJenjang(dariJenjang=false){
+  const sumber=dariJenjang?$("thJenjang"):$("jabatan");
+  const tujuan=dariJenjang?$("jabatan"):$("thJenjang");
+  const nilai=normalisasiJabatan(sumber.value);
+  if(sumber.value!==nilai) sumber.value=nilai;
+  if(tujuan.value!==nilai){
+    tujuan.value=nilai;
+    tujuan.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  ringkasKartu();
+}
 
 function ringkasKartu(){
   const nama=$("nama").value.trim();
@@ -1945,6 +1988,8 @@ function ringkasKartu(){
   $("kiSub").innerHTML="NIP "+esc($("nip").value||"-")+"<br>"+esc(rapiNama($("jabatan").value||"-"))+"<br>Wilayah Kerja: "+esc(rapiNama($("wilayah").value||"-"));
 }
 ["nama","nip","jabatan","wilayah"].forEach(id=>$(id).addEventListener("input",ringkasKartu));
+$("jabatan").addEventListener("change",()=>sinkronJabatanJenjang(false));
+$("thJenjang").addEventListener("change",()=>sinkronJabatanJenjang(true));
 $("btnUbahId").addEventListener("click",function(){
   const buka=$("kartuId").classList.toggle("buka");
   this.textContent=buka?"Tutup":"Ubah";
@@ -1969,7 +2014,8 @@ $("ttdTempat").addEventListener("input",()=>{ttdTempatManual=true;});
 function terapkanProfil(){
   const mode=$("profil").value;
   const terkunci=mode==="desman";
-  ["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"].forEach(id=>{$(id).readOnly=terkunci;});
+  ["nama","nip","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"].forEach(id=>{$(id).readOnly=terkunci;});
+  $("jabatan").disabled=terkunci;
   $("btnSimpanProfil").style.display=terkunci?"none":"";
   $("btnHapusProfil").style.display=terkunci?"none":"";
   if(terkunci){
@@ -1978,9 +2024,11 @@ function terapkanProfil(){
     let simpan=null; try{simpan=JSON.parse(localStorage.getItem("skp-profil-baru"));}catch(e){}
     ["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"].forEach(id=>{
       $(id).value=simpan?.[id]||"";
-      $(id).placeholder={nama:"cth: Budi Santoso, S.P.",nip:"cth: 198001012010011001",jabatan:"cth: PENYULUH PERTANIAN AHLI PERTAMA",wilayah:"cth: BONDA KASE",profilKecamatan:"cth: Natal",profilKabupaten:"cth: Mandailing Natal",namaBpp:"cth: Patiluban",koordinator:"cth: nama koordinator BPP",nipKoordinator:"cth: NIP koordinator"}[id]||"Isi "+id;
+      $(id).placeholder={nama:"cth: Budi Santoso, S.P.",nip:"cth: 198001012010011001",wilayah:"cth: BONDA KASE",profilKecamatan:"cth: Natal",profilKabupaten:"cth: Mandailing Natal",namaBpp:"cth: Patiluban",koordinator:"cth: nama koordinator BPP",nipKoordinator:"cth: NIP koordinator"}[id]||"Isi "+id;
     });
+    $("jabatan").value=normalisasiJabatan(simpan?.jabatan);
   }
+  $("jabatan").dispatchEvent(new Event("change",{bubbles:true}));
   ttdTempatManual=false;
   sinkronWilayahProfil(true);
   ringkasKartu();
@@ -3853,7 +3901,7 @@ function renderBarisEkstrak(){
           <select class="thEkstrakBulan" aria-label="Bulan laporan" title="Bulan laporan" onchange="gantiBulanEkstrak(${b.id},this)">${NAMA_BULAN.map((n,i)=>`<option value="${i}"${i===b.bulan?" selected":""}>${n}</option>`).join("")}</select>
         </div>
         <div class="ekstrak-unggah">
-            <button type="button" class="unggah-btn" title="Pilih 1 berkas PDF laporan bulan ${NAMA_BULAN[b.bulan]}" onclick="document.getElementById('thEkstrakBerkas${b.id}').click()">${IKON_UNGGAH_BERKAS}<span class="unggah-teks">Pilih Berkas PDF</span></button>
+            <button type="button" class="unggah-btn" title="Unggah 1 berkas PDF laporan bulan ${NAMA_BULAN[b.bulan]}" onclick="document.getElementById('thEkstrakBerkas${b.id}').click()">${IKON_UNGGAH_BERKAS}<span class="unggah-teks">Unggah File</span></button>
             <input type="file" id="thEkstrakBerkas${b.id}" data-unggah="1" accept="application/pdf,.pdf" style="display:none" onchange="tambahBerkasEkstrak(this.files,${b.id});this.value=''">
         </div>
         ${barisEkstrak.length>1?`<button type="button" class="btn-hapus secondary ekstrak-hapus-baris" title="Hapus Bulan ${NAMA_BULAN[b.bulan]}" aria-label="Hapus Bulan ${NAMA_BULAN[b.bulan]}" onclick="hapusBarisEkstrak(${b.id})">✕</button>`:""}
@@ -4295,10 +4343,12 @@ function muat(){
       if($(id).value===TH_DEFAULT[id](tahunTahunan()))
         thDefaultTerakhir[id]=$(id).value;
     /* kegiatan tidak dimuat ulang: form selalu mulai kosong */
+    $("jabatan").value=cocokJabatan(data.jabatan)||cocokJabatan(data.thJenjang)||JABATAN_BAWAAN;
   } else {
     const now=new Date(); const lalu=new Date(now.getFullYear(),now.getMonth()-1,1);
     $("bulan").value=lalu.getFullYear()+"-"+String(lalu.getMonth()+1).padStart(2,"0");
   }
+  sinkronJabatanJenjang(false);
   sinkronWilayahProfil(true);
   FIELD.forEach(id=>{if(!$(id))return;$(id).addEventListener("input",()=>{
     generate();
@@ -4497,7 +4547,7 @@ document.addEventListener("click",e=>{
     }
   },200);
 });
-["kategori","versiLaporan","profil","hortiJumlahMateri","thJenjang"].forEach(id=>buatDropdown($(id)));
+["kategori","versiLaporan","profil","jabatan","hortiJumlahMateri","thJenjang"].forEach(id=>buatDropdown($(id)));
 ["bulan","alsTanggal"].forEach(id=>buatKalender($(id)));
 function buatUnggah(inp){
   if(!inp||inp.dataset.unggah) return;
@@ -4505,11 +4555,18 @@ function buatUnggah(inp){
   const pdf=(inp.accept||"").includes("pdf");
   const bungkus=document.createElement("div"); bungkus.className="unggah";
   const btn=document.createElement("button"); btn.type="button"; btn.className="unggah-btn";
-  btn.innerHTML=(pdf?IKON_UNGGAH_BERKAS:IKON_UNGGAH_FOTO)+'<span class="unggah-teks">'+(pdf?"Pilih File":"Pilih Foto")+(inp.multiple?" (boleh banyak)":"")+"</span>";
+  btn.innerHTML=(pdf?IKON_UNGGAH_BERKAS:IKON_UNGGAH_FOTO)+'<span class="unggah-teks">'+(pdf?"Unggah File":"Unggah Foto")+"</span>";
   const nama=document.createElement("span"); nama.className="unggah-nama";
   nama.textContent="Belum ada "+(pdf?"file":"foto")+" dipilih";
+  const kolom=document.createElement("div"); kolom.className="unggah-kolom";
+  kolom.appendChild(btn);
+  if(inp.multiple){
+    const ket=document.createElement("span"); ket.className="unggah-keterangan";
+    ket.textContent="Bisa pilih beberapa "+(pdf?"file":"foto")+" sekaligus.";
+    kolom.appendChild(ket);
+  }
   inp.parentNode.insertBefore(bungkus,inp);
-  bungkus.appendChild(btn); bungkus.appendChild(nama); bungkus.appendChild(inp);
+  bungkus.appendChild(kolom); bungkus.appendChild(nama); bungkus.appendChild(inp);
   inp.style.display="none";
   btn.addEventListener("click",()=>inp.click());
   const segarkan=()=>{
