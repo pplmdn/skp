@@ -29,6 +29,9 @@
   /* Semua tombol berkaitan hapus: latar merah, ikon/teks putih. */
   button.btn-hapus{background:#c62828;color:#fff}
   button.btn-hapus:hover{background:#b71c1c;opacity:1}
+  .progres-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:8px 10px;margin:0 0 12px;font-size:13px;color:#2e5b31}
+  .progres-bar span{flex:1 1 180px}
+  .progres-bar button{margin:0;padding:6px 10px;font-size:12px}
   .kal-kaki button.btn-hapus{background:#c62828;color:#fff;border-radius:6px}
   /* Generate + Generate Ulang selalu sebaris bersebelahan: wadah flex
      nowrap, tombol Generate hijau melebar mengisi ruang (teksnya boleh
@@ -492,11 +495,15 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.1.4</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.1.5</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
   <div class="panel form">
+    <div class="progres-bar no-print">
+      <span id="statusProgres">Isian tersimpan otomatis di perangkat ini.</span>
+      <button type="button" class="btn-hapus secondary" onclick="kosongkanProgres()">Kosongkan Isian Tersimpan</button>
+    </div>
     <label>Kategori Laporan</label>
     <select id="kategori">
       <option value="brigade">Laporan Capaian Kinerja Brigade Pangan</option>
@@ -4321,9 +4328,285 @@ function unduhDoc(){
   a.click(); URL.revokeObjectURL(a.href);
 }
 const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62"];
+
+/* ===== Simpan otomatis seluruh progres form =====
+   Semua isian teks semua kategori/varian disimpan ke localStorage
+   setiap perubahan dan dipulihkan saat halaman dimuat ulang, jadi
+   sinyal putus/muat ulang tidak lagi menghilangkan progres.
+   Berkas unggahan (data URL) disimpan terpisah dengan batas ukuran:
+   bila terlalu besar untuk kuota browser, berkasnya yang dilepas,
+   isian teks tetap tersimpan. API key, profil tersimpan, dan tanda
+   tangan memakai kunci lama masing-masing dan tidak disentuh. */
+const PROGRES_KEY="skp-progres-v1";
+const PROGRES_BERKAS_KEY="skp-progres-berkas-v1";
+const PROGRES_BERKAS_MAKS=3500000; /* ±3,5 MB teks JSON, di bawah kuota umum ±5 MB */
+const WADAH_DINAMIS=["daftarKegiatan","daftarKegiatanCpcl","daftarDiseminasi",
+  "daftarDiseminasi2","daftarLcs","daftarPenderasan","daftarHilKegiatan",
+  "lttGrid","ltt2Grid","als2Grid","terGrid","iriGrid","verGrid",
+  "verHasilGrid","cp2Grid","rdkkGrid","rdkk2Grid"];
+let progresSiap=false, jadwalProgres=null, berkasTerpotong=false;
+function statusProgres(teks){
+  const el=$("statusProgres"); if(el) el.textContent=teks;
+}
+function kontrolStatisProgres(){
+  return [...document.querySelectorAll(".panel input[id],.panel textarea[id],.panel select[id]")]
+    .filter(el=>el.type!=="file"&&el.id!=="geminiKey"
+      &&!/^thEkstrakBerkas/.test(el.id)
+      &&!WADAH_DINAMIS.some(id=>{const w=$(id);return w&&w.contains(el);}));
+}
+function fotoDinamisDariWadah(wadah,klon,daftar){
+  const asli=[wadah,...wadah.querySelectorAll("*")];
+  const salinan=[klon,...klon.querySelectorAll("*")];
+  asli.forEach((el,i)=>{
+    [...el.attributes].forEach(a=>{
+      if(/^data-foto/.test(a.name)&&a.value&&a.value!=="[]"){
+        daftar.push({wadah:wadah.id,indeks:i,atribut:a.name,nilai:a.value});
+        if(salinan[i]) salinan[i].removeAttribute(a.name);
+      }
+    });
+  });
+}
+function htmlWadahDinamis(wadah,daftarBerkas){
+  const klon=wadah.cloneNode(true);
+  fotoDinamisDariWadah(wadah,klon,daftarBerkas);
+  const asli=[...wadah.querySelectorAll("input,textarea,select")];
+  const salinan=[...klon.querySelectorAll("input,textarea,select")];
+  asli.forEach((el,i)=>{
+    const c=salinan[i]; if(!c) return;
+    if(el.type==="file"){ c.removeAttribute("value"); return; }
+    if(el.tagName==="TEXTAREA") c.textContent=el.value;
+    else if(el.tagName==="SELECT"){
+      [...c.options].forEach((o,j)=>{ o.toggleAttribute("selected",j===el.selectedIndex); });
+    }else if(el.type==="checkbox"||el.type==="radio"){
+      c.toggleAttribute("checked",!!el.checked); c.setAttribute("value",el.value);
+    }else c.setAttribute("value",el.value);
+    if(el.readOnly) c.setAttribute("readonly",""); else c.removeAttribute("readonly");
+    if(el.disabled) c.setAttribute("disabled",""); else c.removeAttribute("disabled");
+  });
+  /* Lepas pembungkus unggah/dropdown/kalender: dibangun ulang saat pulih. */
+  klon.querySelectorAll(".unggah,.dd,.kal").forEach(bungkus=>{
+    const kontrol=bungkus.querySelector("input,select,textarea");
+    if(!kontrol){ bungkus.remove(); return; }
+    kontrol.removeAttribute("data-unggah");
+    kontrol.removeAttribute("data-dd");
+    kontrol.removeAttribute("data-kal");
+    kontrol.style.display="";
+    bungkus.replaceWith(kontrol);
+  });
+  return klon.innerHTML;
+}
+function ambilBerkasProgres(daftarDinamis){
+  const bersihHalaman=daftar=>(daftar||[]).filter(h=>h&&h.gambar);
+  return {
+    dinamis:daftarDinamis,
+    fotoCpcl2,fotoVerval,fotoIrigasi,fotoTernak,fotoAls2,fotoLtt2,fotoRdkk2,
+    fotoTahunan,
+    halamanDokumenLcs:bersihHalaman(halamanDokumenLcs),
+    halamanDokumenPen:bersihHalaman(halamanDokumenPen)
+  };
+}
+function simpanBerkasProgres(berkas){
+  berkasTerpotong=false;
+  let teks=JSON.stringify(berkas);
+  /* Lepas berkas terbesar satu per satu sampai muat batas; teks aman. */
+  while(teks.length>PROGRES_BERKAS_MAKS){
+    let terbesar=null;
+    const periksa=(daftar,ambil)=>{ (daftar||[]).forEach((x,i)=>{
+      const n=JSON.stringify(x).length;
+      if(!terbesar||n>terbesar.n) terbesar={n,lepas:()=>ambil(i)};
+    }); };
+    periksa(berkas.dinamis,i=>berkas.dinamis.splice(i,1));
+    ["fotoCpcl2","fotoVerval","fotoIrigasi","fotoTernak","fotoAls2",
+     "fotoLtt2","fotoRdkk2","halamanDokumenLcs","halamanDokumenPen"]
+      .forEach(k=>periksa(berkas[k],i=>berkas[k].splice(i,1)));
+    (berkas.fotoTahunan||[]).forEach(daftar=>
+      periksa(daftar,i=>daftar.splice(i,1)));
+    if(!terbesar) break;
+    terbesar.lepas(); berkasTerpotong=true;
+    teks=JSON.stringify(berkas);
+  }
+  try{ localStorage.setItem(PROGRES_BERKAS_KEY,teks); }
+  catch(e){
+    berkasTerpotong=true;
+    try{ localStorage.removeItem(PROGRES_BERKAS_KEY); }catch(_){}
+  }
+}
+function simpanProgres(){
+  if(!progresSiap) return;
+  const statis={};
+  kontrolStatisProgres().forEach(el=>{
+    statis[el.id]=(el.type==="checkbox"||el.type==="radio")
+      ? {centang:!!el.checked} : {nilai:el.value};
+  });
+  const daftarBerkas=[];
+  const dinamis={};
+  WADAH_DINAMIS.forEach(id=>{
+    const w=$(id); if(w) dinamis[id]=htmlWadahDinamis(w,daftarBerkas);
+  });
+  const data={v:1,waktu:Date.now(),statis,dinamis,
+    ekstrakBulan:barisEkstrak.map(b=>b.bulan)};
+  try{
+    localStorage.setItem(PROGRES_KEY,JSON.stringify(data));
+  }catch(e){
+    statusProgres("⚠️ Isian belum bisa tersimpan otomatis (penyimpanan browser penuh).");
+    return;
+  }
+  simpanBerkasProgres(ambilBerkasProgres(daftarBerkas));
+  const jam=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  statusProgres("Isian tersimpan otomatis di perangkat ini ("+jam+")."
+    +(berkasTerpotong?" Berkas unggahan terbesar tidak ikut tersimpan karena melebihi kuota browser; unggah ulang berkas itu bila halaman dimuat ulang.":""));
+}
+function jadwalSimpanProgres(){
+  if(!progresSiap) return;
+  clearTimeout(jadwalProgres);
+  jadwalProgres=setTimeout(simpanProgres,250);
+}
+function terapkanStatisProgres(statis,lewati){
+  Object.entries(statis||{}).forEach(([id,v])=>{
+    if(lewati&&lewati.includes(id)) return;
+    const el=$(id); if(!el||el.type==="file") return;
+    if(v&&typeof v==="object"&&"centang" in v) el.checked=!!v.centang;
+    else if(el.tagName==="SELECT"){
+      if([...el.options].some(o=>o.value===v.nilai)) el.value=v.nilai;
+    }else el.value=v.nilai??"";
+  });
+}
+function pulihkanProgres(){
+  let data=null,berkas=null;
+  try{ data=JSON.parse(localStorage.getItem(PROGRES_KEY)); }catch(e){}
+  try{ berkas=JSON.parse(localStorage.getItem(PROGRES_BERKAS_KEY)); }catch(e){}
+  if(data&&data.v===1){
+    const statis=data.statis||{};
+    /* Profil dulu (memuat profil tersimpan), lalu kategori/versi,
+       sesudah itu seluruh isian menimpa bawaan termasuk Surat
+       Pernyataan yang diisi ulang gantiKategori(). */
+    if(statis.profil&&[...$("profil").options].some(o=>o.value===statis.profil.nilai))
+      $("profil").value=statis.profil.nilai;
+    terapkanProfil();
+    if(statis.kategori&&[...$("kategori").options].some(o=>o.value===statis.kategori.nilai))
+      $("kategori").value=statis.kategori.nilai;
+    if(statis.versiLaporan) $("versiLaporan").value=statis.versiLaporan.nilai;
+    gantiKategori();
+    terapkanStatisProgres(statis,["profil","kategori","versiLaporan"]);
+    ttdTempatManual=!!($("ttdTempat").value.trim()
+      &&$("ttdTempat").value.trim()!==kecProfil());
+    Object.entries(data.dinamis||{}).forEach(([id,html])=>{
+      const w=$(id); if(w&&typeof html==="string") w.innerHTML=html;
+    });
+    if(Array.isArray(data.ekstrakBulan)&&data.ekstrakBulan.length){
+      barisEkstrak=data.ekstrakBulan.slice(0,12).map((bulan,i)=>
+        ({id:i+1,bulan:Math.min(11,Math.max(0,+bulan||0)),berkas:[],pesan:""}));
+      idBarisEkstrakBerikut=barisEkstrak.length+1;
+      renderBarisEkstrak();
+    }
+    segarkanFormBab3();
+    sinkronJabatanJenjang(false);
+    ringkasKartu();
+  }
+  if(berkas){
+    fotoCpcl2=berkas.fotoCpcl2||[]; fotoVerval=berkas.fotoVerval||[];
+    fotoIrigasi=berkas.fotoIrigasi||[]; fotoTernak=berkas.fotoTernak||[];
+    fotoAls2=berkas.fotoAls2||[]; fotoLtt2=berkas.fotoLtt2||[];
+    fotoRdkk2=berkas.fotoRdkk2||[];
+    if(Array.isArray(berkas.fotoTahunan))
+      fotoTahunan=[0,1,2,3,4].map(i=>berkas.fotoTahunan[i]||[]);
+    halamanDokumenLcs=berkas.halamanDokumenLcs||[];
+    halamanDokumenPen=berkas.halamanDokumenPen||[];
+    (berkas.dinamis||[]).forEach(b=>{
+      const w=$(b.wadah); if(!w) return;
+      const el=[w,...w.querySelectorAll("*")][b.indeks];
+      if(el) el.setAttribute(b.atribut,b.nilai);
+    });
+    renderDokumenLcs(); renderDokumenPen();
+    TH_LAMPIRAN.forEach((_,i)=>renderDaftarLampiranTahunan(i));
+  }
+  unggahSemua();
+  /* Segarkan label dropdown/kalender custom mengikuti nilai pulihan. */
+  ["bulan","alsTanggal","jabatan","thJenjang","hortiJumlahMateri"]
+    .forEach(id=>{ const el=$(id);
+      if(el) el.dispatchEvent(new Event("change",{bubbles:true})); });
+  /* Label dropdown profil disegarkan manual: event change-nya akan
+     menerapkan ulang profil tersimpan dan menimpa identitas pulihan. */
+  const ddProfil=$("profil").closest(".dd");
+  if(ddProfil){
+    const terpilih=$("profil").options[$("profil").selectedIndex];
+    const teks=ddProfil.querySelector(".dd-teks");
+    if(teks&&terpilih) teks.textContent=terpilih.textContent;
+  }
+  generate();
+  progresSiap=true;
+  simpanProgres();
+  if(data&&data.v===1)
+    statusProgres("Isian sebelumnya dipulihkan dan tersimpan otomatis di perangkat ini.");
+}
+async function kosongkanProgres(){
+  if(!await konfirmasiWebapp(
+    "Kosongkan seluruh isian form yang tersimpan otomatis di perangkat ini?\nProfil tersimpan, API key, dan tanda tangan tidak ikut dihapus.",
+    {hapus:true})) return;
+  progresSiap=false;
+  [PROGRES_KEY,PROGRES_BERKAS_KEY,"skp-brigade"].forEach(k=>{
+    try{ localStorage.removeItem(k); }catch(e){}
+  });
+  location.reload();
+}
+/* Kontrol dinamis hasil pulihan tidak punya listener per elemen:
+   delegasi dokumen menangani input, Enter kata kunci, dan unggah foto. */
+document.addEventListener("input",e=>{
+  if(!progresSiap) return;
+  const el=e.target;
+  if(el.closest&&WADAH_DINAMIS.some(id=>{const w=$(id);return w&&w.contains(el);})){
+    if(el.classList.contains("c-uraian")) sinkronCpcl();
+    else { if(el.closest("#lttGrid")) sinkronGridLtt(); generate(); }
+  }
+  jadwalSimpanProgres();
+});
+document.addEventListener("change",e=>{
+  if(!progresSiap) return;
+  const el=e.target;
+  if(el.type==="file"&&el.closest
+     &&WADAH_DINAMIS.some(id=>{const w=$(id);return w&&w.contains(el);})){
+    const box=el.closest(".kegiatan");
+    const peta={ "d-foto":["foto",false], "d2-foto":["foto",true],
+      "l-foto-like":["fotoLike",false], "l-foto-komentar":["fotoKomentar",false],
+      "l-foto-share":["fotoShare",false], "p-foto-lapor":["fotoLapor",false],
+      "p-foto-like":["fotoLike",false], "p-foto-komen":["fotoKomen",false],
+      "p-foto-share":["fotoShare",false] };
+    const kunci=Object.keys(peta).find(k=>el.classList.contains(k));
+    if(box&&kunci&&el.files.length){
+      const [nama,banyak]=peta[kunci];
+      if(banyak){
+        Promise.all([...el.files].map(f=>new Promise(res=>{
+          const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f);
+        }))).then(arr=>{ box.dataset[nama]=JSON.stringify(arr); generate(); });
+      }else{
+        const r=new FileReader();
+        r.onload=()=>{ box.dataset[nama]=r.result; generate(); };
+        r.readAsDataURL(el.files[0]);
+      }
+    }
+  }
+  jadwalSimpanProgres();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!progresSiap) return;
+  const el=e.target;
+  if(el.classList&&el.classList.contains("k-uraian")){
+    e.preventDefault(); e.stopPropagation(); susunKalimat(el);
+  }else if(el.classList&&el.classList.contains("c-uraian")){
+    e.preventDefault(); e.stopPropagation(); sinkronCpcl(); susunCpcl(el);
+  }else if(el.classList&&el.classList.contains("d-uraian")){
+    e.preventDefault(); e.stopPropagation(); susunDiseminasi(el);
+  }
+},true);
+document.addEventListener("click",e=>{
+  if(progresSiap&&e.target.closest&&e.target.closest("button"))
+    setTimeout(jadwalSimpanProgres,0);
+});
+window.addEventListener("pagehide",()=>{ if(progresSiap) simpanProgres(); });
 function simpan(){
   const data={}; FIELD.forEach(id=>{if($(id))data[id]=$(id).value;}); data.kegiatan=ambilKegiatan();
   try{localStorage.setItem("skp-brigade",JSON.stringify(data));}catch(e){}
+  jadwalSimpanProgres();
 }
 function muat(){
   let data=null; try{data=JSON.parse(localStorage.getItem("skp-brigade"));}catch(e){}
@@ -4787,6 +5070,7 @@ new MutationObserver(jadwalBatasHalaman).observe(document.getElementById("lapora
   {childList:true,subtree:true,characterData:true});
 if(window.ResizeObserver) new ResizeObserver(jadwalBatasHalaman)
   .observe(document.getElementById("laporan"));
+pulihkanProgres();
 
 </script>
 </body>
