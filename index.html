@@ -147,11 +147,25 @@
     #laporan .ident,#laporan .ttd{min-width:0}
   }
   @page{margin:18mm 15mm}
+  /* Lampiran Klompencapir mengikuti orientasi aslinya per halaman:
+     yang asli landscape dicetak di halaman A4 landscape sungguhan,
+     yang asli portrait tetap A4 portrait, tanpa diputar. Laporan
+     utamanya tetap portrait. Margin halaman landscape adalah
+     putaran margin portrait (atas-bawah 15mm, kiri-kanan 18mm),
+     jadi area cetaknya 261x180mm. Dukungan @page bernama perlu
+     dibuktikan di Chrome pengguna. */
+  @page lampiran-portrait{size:A4 portrait;margin:18mm 15mm}
+  @page lampiran-landscape{size:A4 landscape;margin:15mm 18mm}
   @media print{
     body{background:#fff}header,.form,.no-print{display:none!important}
     .wrap{padding:0}.preview{box-shadow:none;padding:0}
-    #laporan .lampiran-dok{margin:0;border:0;padding:0;page-break-inside:avoid;break-inside:avoid}
+    #laporan .lampiran-dok{margin:0;border:0;padding:0;page-break-inside:avoid;break-inside:avoid;
+      page:lampiran-portrait}
+    #laporan .lampiran-dok.lampiran-landscape{page:lampiran-landscape}
     #laporan .lampiran-dok img{width:100%;max-height:262mm;object-fit:contain}
+    #laporan .lampiran-dok.lampiran-landscape img{width:100%;height:180mm;
+      max-height:180mm;object-fit:contain}
+    #laporan .lampiran-dok.lampiran-landscape embed{width:100%!important;height:180mm!important}
   }
 .spinner{display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid #bbb;border-top-color:#2e7d32;border-radius:50%;animation:putar .7s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
@@ -323,6 +337,12 @@ button:disabled{opacity:.65;cursor:wait}
     #laporan .lampiran-dok::before,#laporan .dis2-hal::before,
     #laporan .sampul-tahunan::after{display:none!important}
     #laporan .dis2-hal{border-top:0}
+    /* Garis putus-putus batas halaman hanya untuk pratinjau layar:
+       aturan di atas kalah spesifik/urutan dari aturan garisnya,
+       jadi ditegaskan di sini agar tidak ikut tercetak ke PDF. */
+    #laporan .sampul-tahunan{border-bottom:0!important}
+    #laporan .dis2-hal:not(:first-child){border-top:0!important}
+    #laporan .lampiran-dok{border-top:0!important}
   }
   /* Nomor halaman laporan tahunan: sampul dihitung halaman 1 tetapi
      nomornya tidak ditampilkan; Kata Pengantar ii, Daftar Isi iii
@@ -439,7 +459,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.0.8</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.0.9</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -1380,6 +1400,70 @@ function bulanBerikutnya(v){ const [y,m]=v.split("-").map(Number); const d=new D
 /* Bulan tanda tangan selalu satu bulan setelah Bulan Laporan, semua kategori & versi. */
 function bulanTtdTeks(){ const b=$("bulan").value; return b?bulanTeks(bulanBerikutnya(b)):""; }
 
+/* ===== Aturan bersama semua tombol Generate =====
+   1) Konteks kata kunci tidak boleh hilang setelah di-generate: seluruh
+      poin/angka/nama/singkatan kata kunci wajib terwakili di hasil.
+   2) Hasil antar kolom dalam satu laporan tidak boleh bertentangan, harus
+      saling mendukung: prompt generate diberi konteks laporan yang sama
+      (kategori, versi, bulan/tahun, profil, ringkasan kolom lain yang
+      sudah terisi) dengan aturan keselarasan eksplisit. Kata kunci kolom
+      yang sedang di-generate tetap sumber utama; konteks hanya untuk
+      keselarasan, bukan bahan mengarang kegiatan baru. */
+function terlihatUntukPrompt(el){
+  let e=el;
+  while(e){ if(e.style&&e.style.display==="none") return false; e=e.parentElement; }
+  return true;
+}
+function labelKolomPrompt(el){
+  let e=el;
+  while(e&&e.previousElementSibling){
+    e=e.previousElementSibling;
+    if(e.tagName==="LABEL") return e.textContent.trim().replace(/\s+/g," ");
+  }
+  const induk=el.closest("div");
+  const lab=induk?induk.querySelector(":scope > label"):null;
+  return lab?lab.textContent.trim().replace(/\s+/g," "):(el.id||el.className||"kolom");
+}
+function konteksLaporanSama(){
+  const kat=$("kategori"), versi=$("versiLaporan");
+  const namaKat=kat&&kat.selectedIndex>=0?kat.options[kat.selectedIndex].textContent.trim():"";
+  const namaVersi=versi&&versi.selectedIndex>=0?versi.options[versi.selectedIndex].textContent.trim():"";
+  const tahunan=kat&&kat.value==="tahunan";
+  const periode=tahunan
+    ? "Tahun Anggaran "+(($("thTahun")?.value||"").trim()||new Date().getFullYear())
+    : "bulan "+(bulanTeks($("bulan")?.value||"")||"laporan ini");
+  const abaikan=new Set(["geminiKey","kategori","versiLaporan","profil","bulan",
+    "nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten",
+    "koordinator","nipKoordinator","namaBpp","ttdTempat"]);
+  const baris=[]; let total=0;
+  document.querySelectorAll(".panel.form input,.panel.form textarea,.panel.form select").forEach(el=>{
+    if(baris.length>=18||total>=3000) return;
+    if(el.type==="file"||el.type==="password"||el.type==="checkbox"||el.type==="radio") return;
+    if(el.id&&abaikan.has(el.id)) return;
+    if(!terlihatUntukPrompt(el)) return;
+    let nilai=(el.value||"").trim().replace(/\s+/g," ");
+    if(!nilai||nilai.length<3) return;
+    if(/^(cth:|misal:|kosong\.)/i.test(nilai)) return;
+    if(nilai.length>200) nilai=nilai.slice(0,200)+"…";
+    const label=labelKolomPrompt(el).slice(0,70);
+    baris.push("- "+label+": "+nilai);
+    total+=label.length+nilai.length;
+  });
+  return {namaKat,namaVersi,periode,baris,
+    profil:"wilayah binaan "+(rapiNama($("wilayah")?.value||"")||"-")+
+      ", Kecamatan "+(kecProfil()||"-")+", Kabupaten "+(kabProfil()||"-")};
+}
+function lengkapiPromptGenerate(prompt){
+  const k=konteksLaporanSama();
+  return prompt+`
+
+ATURAN BERSAMA GENERATE (wajib, mengikat seluruh hasil di atas):
+1. KONTEKS KATA KUNCI TIDAK BOLEH HILANG. Seluruh poin, fakta, angka, satuan, tanggal, nama orang/kelompok/desa/komoditas, dan singkatan resmi (SKP, BPP, LTT, HST, OPT, Ha, CPCL, RDKK, e-RDKK, NIP, WKPP) dari kata kunci/uraian/data penyuluh pada perintah di atas wajib muncul dan dipertahankan maknanya di hasil; tidak ada poin yang dihapus, digabung sampai hilang, atau diubah maknanya. Kata kunci boleh diparafrase dan dirapikan susunannya menjadi kalimat resmi, tetapi setiap poinnya harus tetap terwakili. Sebelum menjawab, periksa ulang satu per satu poin kata kunci terhadap hasilmu; bila ada yang belum terwakili, tambahkan.
+2. SATU LAPORAN TIDAK BOLEH BERTENTANGAN. Hasil ini adalah bagian dari satu laporan yang sama: ${k.namaKat}${k.namaVersi?" ("+k.namaVersi+")":""}, ${k.periode}, ${k.profil}. Seluruh bagian laporan harus saling mendukung: gunakan angka, nama, tanggal, tempat, komoditas, dan kesimpulan yang sama dengan bagian lain; jangan menulis capaian, kendala, atau tindak lanjut yang bertentangan dengan bagian lain (misalnya bagian lain menyebut kegiatan belum terlaksana atau masih terkendala air, hasil ini tidak boleh menyebutnya sudah tuntas tanpa kendala). Bila bagian ini membahas hal yang sama dengan bagian lain, sebutkan rujukan spesifiknya dengan angka, nama, dan tempat yang sama persis seperti di bagian lain itu, jangan digeneralisasi sampai rujukannya hilang.
+3. Kata kunci kolom/bagian yang sedang di-generate ini adalah sumber utama dan didahulukan. Konteks laporan di bawah hanya untuk menjaga keselarasan, BUKAN bahan untuk menambah kegiatan, capaian, atau kesimpulan baru di luar kata kunci bagian ini; jangan mengarang. Menyebut angka, nama, dan tempat dari konteks untuk hal yang sama dengan kata kunci bagian ini justru wajib, agar antar bagian saling mendukung.
+${k.baris.length?"Konteks isi laporan yang sama yang sudah terisi (rujukan keselarasan antar bagian; bila kata kunci bagian ini membahas hal yang sama, sebutkan angka, nama, dan tempat spesifik dari konteks ini):\n"+k.baris.join("\n"):""}`;
+}
+
 const KEGIATAN_AWAL=[
  {uraian:"Pendampingan dan pengawalan kegiatan tanam padi",lokasi:"Wilayah Binaan",hasil:"Kegiatan tanam padi terlaksana pada lahan seluas 59,5 ha, serta dilakukan pendampingan dan pemantauan terhadap pelaksanaan kegiatan tanam di lapangan."},
  {uraian:"Pendampingan penanganan hama tanaman padi",lokasi:"Wilayah Binaan",hasil:"Dilakukan pemantauan terhadap serangan organisme pengganggu tumbuhan (OPT) pada tanaman padi serta pendampingan kepada petani dalam upaya pengendalian dan penanganan hama."},
@@ -1529,7 +1613,7 @@ Aturan wajib:
       const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
         method:"POST",
         headers:{"Content-Type":"application/json","x-goog-api-key":key},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+        body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],
           generationConfig:{responseMimeType:"application/json",temperature:0.4}})
       });
       const data=await res.json().catch(()=>({}));
@@ -1751,9 +1835,7 @@ function generateCpcl(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenLcs)}`;
 }
 
 const PETA_MASALAH=[
@@ -1934,7 +2016,7 @@ Buat JSON persis {"uraian":"..."} tanpa teks lain.
 Aturan: TIDAK ADA kata kata kunci yang dihapus/diubah termasuk angka dan huruf kapital; hanya susun jadi satu kalimat kegiatan resmi yang manusiawi, diawali kata kerja seperti Melakukan/Mendampingi/Mengidentifikasi, diakhiri titik.`;
       const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
         method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+        body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
       if(!res.ok) throw new Error("HTTP "+res.status);
       const data=await res.json();
       const hasil=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
@@ -1998,7 +2080,7 @@ Buat JSON persis {"uraian":"..."} tanpa teks lain.
 Aturan: TIDAK ADA kata kata kunci yang dihapus/diubah termasuk angka dan huruf kapital; hanya susun jadi satu kalimat kegiatan resmi yang manusiawi, diakhiri titik.`;
       const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
         method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+        body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
       if(!res.ok) throw new Error("HTTP "+res.status);
       const data=await res.json();
       const hasil=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
@@ -2150,9 +2232,7 @@ function generateDiseminasi2(bulan){
   ${foto.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>`+foto.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")+`</div>`:""}
   </div>`;
   }).join("");
-  $("laporan").innerHTML=halaman+halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("");
+  $("laporan").innerHTML=halaman+htmlLampiranDok(halamanDokumenLcs);
 }
 function generateDiseminasi(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
@@ -2184,9 +2264,7 @@ function generateDiseminasi(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenLcs)}`;
 }
 
 async function sesuaikanCpcl(){
@@ -2208,7 +2286,7 @@ Buat JSON persis {"pembuka":"...","hasil":"...","masalah":"...","tindak":"..."} 
 Semua harus konsisten dengan kegiatan di atas. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi. Gunakan {bulan} bila menyebut bulan.`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+      body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data=await res.json();
     const h=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
@@ -2243,7 +2321,7 @@ Buat JSON persis {"materi":"...","hasil":"..."} tanpa teks lain.
 Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Gunakan {bulan} bila menyebut bulan. Bahasa Indonesia baku gaya laporan resmi.`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
+      body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],generationConfig:{responseMimeType:"application/json",temperature:0.4}})});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data=await res.json();
     const h=JSON.parse(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"{}");
@@ -2301,9 +2379,7 @@ function generateHortikulturaLaporan(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenLcs)}`;
 }
 async function generateHortikultura(ulang=false){
   const keyword=$("hortiKeyword").value.trim();
@@ -2323,7 +2399,7 @@ Balas HANYA JSON valid tanpa markdown dengan kunci:
 ${ulang?"Ini generate ulang: hasilkan materi dan paragraf yang BERBEDA dari sebelumnya, sudut pandang dan redaksi baru, jangan mengulang poin yang sama.":""} Bahasa Indonesia baku sesuai EYD: setiap poin dan kalimat diawali huruf kapital dan diakhiri tanda titik. `;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:ulang?0.9:0.4,responseMimeType:"application/json"}})});
+      body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],generationConfig:{temperature:ulang?0.9:0.4,responseMimeType:"application/json"}})});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data=await res.json();
     const teks=(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"").trim();
@@ -2397,9 +2473,7 @@ function generateLcs(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenLcs)}`;
 }
 
 function tambahPenderasan(){
@@ -2456,9 +2530,7 @@ function generatePenderasan(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenPen.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenPen)}`;
 }
 
 function labelKoordinator(){const b=rapiNama($("namaBpp").value.trim());return "Koordinator BPP"+(b?" "+esc(b):"");}
@@ -2470,9 +2542,7 @@ function ttdBlok(bulanTtd){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenLcs)}`;
 }
 function identBlok(bulan,extra=""){
   return `<table class="ident">
@@ -2488,7 +2558,7 @@ async function aiJson(prompt,lampiran){
   const key=($("geminiKey")?.value||"").trim();
   if(!key){notifWebapp("Isi Gemini API Key dulu untuk generate dengan AI");return null;}
   const st=$("statusGemini"); if(st) st.textContent="⏳ AI sedang menyusun...";
-  const parts=[{text:prompt}];
+  const parts=[{text:lengkapiPromptGenerate(prompt)}];
   (lampiran||[]).forEach(l=>parts.push({inlineData:{mimeType:l.mimeType||"application/pdf",data:l.data}}));
   const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
     method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
@@ -3354,9 +3424,7 @@ function generateSuratPernyataan(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value.replace(/^DESMAN/,"Desman"))}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${halamanDokumenLcs.map(h=>h.pdf
-    ? `<div class="lampiran-dok"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="lampiran-dok"><img src="${h.gambar}"></div>`).join("")}`;
+  ${htmlLampiranDok(halamanDokumenLcs)}`;
 }
 
 function tabelLampiranLtt(teks,bulan){
@@ -3475,7 +3543,7 @@ Balas HANYA JSON valid tanpa markdown dengan kunci:
 Bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri tanda titik. ${ulang?"Ini generate ulang: hasilkan redaksi yang BERBEDA dari sebelumnya.":""}`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:ulang?0.9:0.4,responseMimeType:"application/json"}})});
+      body:JSON.stringify({contents:[{parts:[{text:lengkapiPromptGenerate(prompt)}]}],generationConfig:{temperature:ulang?0.9:0.4,responseMimeType:"application/json"}})});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data=await res.json();
     const teks=(data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"").trim();
@@ -4096,6 +4164,30 @@ function muatPdfjs(){
   });
   return pdfjsSiap;
 }
+function kelasLampiranDok(h){
+  return "lampiran-dok"+(h&&h.landscape?" lampiran-landscape":"");
+}
+function htmlLampiranDok(daftar){
+  return (daftar||[]).map(h=>h.pdf
+    ? `<div class="${kelasLampiranDok(h)}"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
+    : `<div class="${kelasLampiranDok(h)}"><img src="${h.gambar}"></div>`).join("");
+}
+async function bacaGambarDokumen(f){
+  const dataUrl=await new Promise(res=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.onerror=()=>res("");
+    r.readAsDataURL(f);
+  });
+  if(!dataUrl) return null;
+  return await new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>res({gambar:dataUrl,lebar:img.naturalWidth,tinggi:img.naturalHeight,
+      landscape:img.naturalWidth>img.naturalHeight});
+    img.onerror=()=>res({gambar:dataUrl});
+    img.src=dataUrl;
+  });
+}
 async function muatDokumenLcs(files,tujuan="lcs"){
   const simpanKe=halaman=>{ if(tujuan==="pen") halamanDokumenPen=halaman; else halamanDokumenLcs=halaman; };
   const daftarEl=$(tujuan==="pen"?"daftarDokumenPen":"daftarDokumenLcs");
@@ -4115,14 +4207,15 @@ async function muatDokumenLcs(files,tujuan="lcs"){
           const ctx=canvas.getContext("2d");
           ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
           await page.render({canvasContext:ctx,viewport}).promise;
-          halamanBaru.push({gambar:canvas.toDataURL("image/jpeg",0.92)});
+          halamanBaru.push({gambar:canvas.toDataURL("image/jpeg",0.92),lebar:canvas.width,tinggi:canvas.height,landscape:canvas.width>canvas.height});
         }
       }catch(err){
         /* cadangan lama: sematkan PDF apa adanya */
         halamanBaru.push({pdf:URL.createObjectURL(f),nama:f.name});
       }
     }else if(f.type.startsWith("image/")){
-      halamanBaru.push({gambar:await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);})});
+      const gambar=await bacaGambarDokumen(f);
+      if(gambar) halamanBaru.push(gambar);
     }
   }
   simpanKe(halamanBaru);
