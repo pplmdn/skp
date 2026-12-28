@@ -150,22 +150,22 @@
   /* Lampiran Klompencapir mengikuti orientasi aslinya per halaman:
      yang asli landscape dicetak di halaman A4 landscape sungguhan,
      yang asli portrait tetap A4 portrait, tanpa diputar. Laporan
-     utamanya tetap portrait. Margin halaman landscape adalah
-     putaran margin portrait (atas-bawah 15mm, kiri-kanan 18mm),
-     jadi area cetaknya 261x180mm. Dukungan @page bernama perlu
+     utamanya tetap portrait. Margin halaman lampiran tipis
+     8mm keliling (2.1.1) supaya konten tampil lebih besar:
+     area cetak landscape 281x194mm, portrait 194x281mm. Dukungan @page bernama perlu
      dibuktikan di Chrome pengguna. */
-  @page lampiran-portrait{size:A4 portrait;margin:18mm 15mm}
-  @page lampiran-landscape{size:A4 landscape;margin:15mm 18mm}
+  @page lampiran-portrait{size:A4 portrait;margin:8mm}
+  @page lampiran-landscape{size:A4 landscape;margin:8mm}
   @media print{
     body{background:#fff}header,.form,.no-print{display:none!important}
     .wrap{padding:0}.preview{box-shadow:none;padding:0}
     #laporan .lampiran-dok{margin:0;border:0;padding:0;page-break-inside:avoid;break-inside:avoid;
       page:lampiran-portrait}
     #laporan .lampiran-dok.lampiran-landscape{page:lampiran-landscape}
-    #laporan .lampiran-dok img{width:100%;max-height:262mm;object-fit:contain}
-    #laporan .lampiran-dok.lampiran-landscape img{width:100%;height:180mm;
-      max-height:180mm;object-fit:contain}
-    #laporan .lampiran-dok.lampiran-landscape embed{width:100%!important;height:180mm!important}
+    #laporan .lampiran-dok img{width:100%;max-height:280mm;object-fit:contain}
+    #laporan .lampiran-dok.lampiran-landscape img{width:100%;height:193mm;
+      max-height:193mm;object-fit:contain}
+    #laporan .lampiran-dok.lampiran-landscape embed{width:100%!important;height:193mm!important}
   }
 .spinner{display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid #bbb;border-top-color:#2e7d32;border-radius:50%;animation:putar .7s linear infinite}
 @keyframes putar{to{transform:rotate(360deg)}}
@@ -175,6 +175,32 @@ button:disabled{opacity:.65;cursor:wait}
 .ltt-grid input{width:100%;box-sizing:border-box;padding:6px;text-align:center}
 #laporan .lampiran-dok{page-break-before:always;break-before:page;text-align:center;margin-top:48px;border-top:1px dashed #999;padding-top:24px}
 #laporan .lampiran-dok img{max-width:100%}
+/* Cetak lampiran Klompencapir (2.1.0): blok ini WAJIB sesudah aturan
+   layar di atas, kalau tidak margin-top/padding-top layar ikut tercetak
+   dan gambar terdorong ke halaman berikut (halaman kosong). Ukuran mm
+   eksplisit karena lebar wadah cetak Chrome mengikuti halaman pertama
+   yang portrait (180mm) sehingga width:100% membuat gambar landscape
+   kecil di kiri atas. Tinggi 1mm di bawah area cetak agar tidak
+   meluber jadi halaman kosong. Pemutusan halaman: perubahan @page
+   bernama sudah memutus halaman, jadi break-before paksa hanya untuk
+   lampiran berurutan seorientasi (kelas lampiran-pecah dari JS). */
+@media print{
+  #laporan .lampiran-dok{margin:0;padding:0;border:0;text-align:center;
+    width:194mm;height:280mm;max-width:none;overflow:hidden;
+    page-break-before:auto;break-before:auto;
+    page-break-inside:avoid;break-inside:avoid;page:lampiran-portrait}
+  #laporan .lampiran-dok.lampiran-pecah{page-break-before:always;break-before:page}
+  #laporan .lampiran-dok.lampiran-landscape{page:lampiran-landscape;
+    width:281mm;height:193mm}
+  #laporan .lampiran-dok img{display:block;margin:0 auto;max-width:none;
+    width:194mm;height:280mm;object-fit:contain;object-position:center}
+  #laporan .lampiran-dok.lampiran-landscape img{width:281mm;height:193mm;
+    max-height:193mm;object-fit:contain;object-position:center}
+  #laporan .lampiran-dok embed{display:block;margin:0 auto;
+    width:194mm!important;height:280mm!important}
+  #laporan .lampiran-dok.lampiran-landscape embed{width:281mm!important;
+    height:193mm!important}
+}
 #laporan .dis2-hal{page-break-before:always;break-before:page}
 #laporan .dis2-hal:first-child{page-break-before:auto;break-before:auto}
 #rdkkGrid td,#rdkk2Grid td,#ltt2Grid td,#als2Grid td,#terGrid td,#verGrid td,#verHasilGrid td,#iriGrid td,#cp2Grid td{padding:2px 3px;vertical-align:middle}
@@ -459,7 +485,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.0.9</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.1.1</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -4164,13 +4190,22 @@ function muatPdfjs(){
   });
   return pdfjsSiap;
 }
-function kelasLampiranDok(h){
-  return "lampiran-dok"+(h&&h.landscape?" lampiran-landscape":"");
+function kelasLampiranDok(h,pecah){
+  return "lampiran-dok"+(h&&h.landscape?" lampiran-landscape":"")
+    +(pecah?" lampiran-pecah":"");
 }
 function htmlLampiranDok(daftar){
-  return (daftar||[]).map(h=>h.pdf
-    ? `<div class="${kelasLampiranDok(h)}"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
-    : `<div class="${kelasLampiranDok(h)}"><img src="${h.gambar}"></div>`).join("");
+  const d=daftar||[];
+  return d.map((h,i)=>{
+    /* Pemutusan paksa hanya bila orientasinya sama dengan lampiran
+       sebelumnya; lampiran pertama dan pergantian orientasi sudah
+       diputus oleh perubahan @page bernama, memaksa lagi membuat
+       halaman kosong. */
+    const pecah=i>0&&!!d[i-1].landscape===!!h.landscape;
+    return h.pdf
+      ? `<div class="${kelasLampiranDok(h,pecah)}"><embed src="${h.pdf}" type="application/pdf" style="width:100%;height:1050px"></div>`
+      : `<div class="${kelasLampiranDok(h,pecah)}"><img src="${h.gambar}"></div>`;
+  }).join("");
 }
 async function bacaGambarDokumen(f){
   const dataUrl=await new Promise(res=>{
