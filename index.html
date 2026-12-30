@@ -583,7 +583,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.0</span>
+    <span class="ua-versi">Versi 2.4.1</span>
   </div>
 </header>
 <div class="wrap">
@@ -4034,7 +4034,7 @@ function angkaSel(v){
 }
 function htmlTabelTahunan(t){
   const baris=(t.sel||[]).map((r,i)=>"<tr>"+(i===0?`<th class="th-kolom-no">No</th>`:`<td class="th-kolom-no">${i}</td>`)+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>").join("");
-  return `<p class="th-judul-tabel">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data">${baris}</table>`+htmlGrafikTahunan(t);
+  return `<p class="th-judul-tabel" data-di-tujuan="tabel:${t.id}">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data">${baris}</table>`+htmlGrafikTahunan(t);
 }
 function htmlGrafikTahunan(t){
   if(!t.grafik||!t.grafik.aktif) return "";
@@ -4043,7 +4043,7 @@ function htmlGrafikTahunan(t){
   const data=(t.sel||[]).slice(1).map(r=>({label:r[kolLabel]||"",nilai:kolAngka.map(k=>angkaSel(r[k]))}))
     .filter(d=>d.label||d.nilai.some(n=>!isNaN(n)));
   const maks=Math.max(0,...data.flatMap(d=>d.nilai.filter(n=>!isNaN(n))));
-  const judul=`<p class="th-keterangan-gambar">Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}</p>`;
+  const judul=`<p class="th-keterangan-gambar" data-di-tujuan="gambar:${t.id}">Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}</p>`;
   if(!data.length||!kolAngka.length||maks<=0)
     return `<div class="th-grafik"><p><i>Grafik belum dapat digambar: pilih kolom angka berisi nilai pada tabel.</i></p>${judul}</div>`;
   const W=640,H=340,kiri=56,kanan=16,atas=34,bawah=64;
@@ -4075,18 +4075,22 @@ function adaDaftarGambar(){
     ||fotoTahunan.some(d=>(d||[]).length>0);
 }
 function daftarTabelGambarHtml(){
+  /* Tiap entri bertitik-titik keyboard dan nomor halaman tujuannya,
+     sama seperti entri Daftar Isi (termasuk entri DAFTAR TABEL dan
+     DAFTAR GAMBAR di Daftar Isi yang menunjuk halaman romawinya). */
+  const entri=(judul,kunci)=>`<p class="di-sub"><span class="di-judul">${judul}</span><span class="di-titik" aria-hidden="true">${".".repeat(240)}</span><span class="di-nomor" data-di-nomor="${kunci}"></span></p>`;
   let hasil="";
   if(tabelTahunan.length){
     hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-tabel">Daftar Tabel</p>`+
-      tabelTahunan.map(t=>`<p class="di-sub"><span class="di-judul">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</span></p>`).join("")+"</div>";
+      tabelTahunan.map(t=>entri(`Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}`,"tabel:"+t.id)).join("")+"</div>";
   }
   const gambar=[];
-  daftarGrafikTahunan().forEach(t=>gambar.push(`Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}`));
+  daftarGrafikTahunan().forEach(t=>gambar.push({teks:`Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}`,kunci:"gambar:"+t.id}));
   let n=jumlahGambarGrafik();
-  fotoTahunan.forEach(daftar=>(daftar||[]).forEach(f=>{ n++; gambar.push(`Gambar ${n}. ${esc(f.ket||"")}`); }));
+  fotoTahunan.forEach(daftar=>(daftar||[]).forEach(f=>{ n++; gambar.push({teks:`Gambar ${n}. ${esc(f.ket||"")}`,kunci:"gambar-foto:"+n}); }));
   if(gambar.length){
     hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-gambar">Daftar Gambar</p>`+
-      gambar.map(g=>`<p class="di-sub"><span class="di-judul">${g}</span></p>`).join("")+"</div>";
+      gambar.map(g=>entri(g.teks,g.kunci)).join("")+"</div>";
   }
   return hasil;
 }
@@ -4314,13 +4318,13 @@ function generateTahunan(){
     if(foto.length){
       hasil+=`<div class="dis2-hal th-lampiran">`+judul+
         `<div class="th-lampiran-foto-grid">`+
-        foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"><p class="th-keterangan-gambar">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
+        foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
         "</div></div>";
     }
     pdf.forEach((f,j)=>{
       hasil+=`<div class="dis2-hal th-lampiran th-lampiran-pdf-hal">`+
         judul+
-        `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0"><embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p><p class="th-keterangan-gambar">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`;
+        `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0"><embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`;
     });
     return hasil;
   }).join("");
@@ -4385,10 +4389,12 @@ function generateTahunan(){
   ${daftarTabelGambarHtml()}
   <div class="dis2-hal th-hal-isi th-sistematika">
   ${isi}
-  ${($("thPustaka")?.value||"").trim()?`<p class="th-judul th-bab" data-di-tujuan="pustaka"><b>DAFTAR PUSTAKA</b></p>`+($("thPustaka").value.trim().split(/\n+/).map(b=>`<p style="text-align:justify;margin-left:24px;text-indent:-24px">${esc(b.trim())}</p>`).join("")):""}
+  ${ttdBlok("Januari "+(tahun+1))}
+  </div>
+  ${($("thPustaka")?.value||"").trim()?`<div class="dis2-hal th-hal-isi th-pustaka"><p class="th-judul" data-di-tujuan="pustaka"><b>DAFTAR PUSTAKA</b></p>`+($("thPustaka").value.trim().split(/\n+/).map(b=>`<p style="text-align:justify;margin-left:24px;text-indent:-24px">${esc(b.trim())}</p>`).join(""))+"</div>":""}
+  <div class="dis2-hal th-hal-isi th-daftar-lampiran-hal">
   <p class="th-judul" data-di-tujuan="lampiran"><b>LAMPIRAN</b></p>
   <p>${TH_LAMPIRAN.map((nama,i)=>`${i+1}. ${esc(nama)}`).join("<br>")}</p>
-  ${ttdBlok("Januari "+(tahun+1))}
   </div>
   ${lampiran}`;
 }
@@ -5643,9 +5649,11 @@ function gambarBatasHalaman(){
        sendiri: ii, iii, iv, dst. Menggabungkan Ringkasan ke segmen
        Kata Pengantar membuat keduanya terbaca halaman ii yang sama. */
     const romawiEls=[...lap.querySelectorAll(".th-hal-romawi")];
+    const isiEls=[...lap.querySelectorAll(".th-hal-isi")];
     const bagian=romawiEls.map((el,i)=>({el,mulai:atas(el),
       akhir:i+1<romawiEls.length?atas(romawiEls[i+1]):atas(isi),gaya:"romawi"}));
-    bagian.push({el:isi,mulai:atas(isi),akhir:atas(lampiran),gaya:"angka"});
+    isiEls.forEach((el,i)=>bagian.push({el,mulai:atas(el),
+      akhir:i+1<isiEls.length?atas(isiEls[i+1]):atas(lampiran),gaya:"angka"}));
     /* Batas antarhalaman tiap bagian, menghormati judul tidak terpisah
        dari isinya; nomor tengah bawah dan nomor Daftar Isi mengikuti
        posisi batas yang sudah digeser ini. */
@@ -5695,8 +5703,13 @@ function gambarBatasHalaman(){
         if(y<b.akhir) return romawiKecil(nomorRomawi+indeksHalaman(b,y));
         nomorRomawi+=b.jml;
       }
-      const bIsi=bagian[bagian.length-1];
-      return String(1+halRomawi+indeksHalaman(bIsi,y)+1);
+      let nomorAngka=1+halRomawi;
+      for(const b of bagian){
+        if(b.gaya!=="angka") continue;
+        if(y<b.akhir) return String(nomorAngka+indeksHalaman(b,y)+1);
+        nomorAngka+=b.jml;
+      }
+      return String(nomorAngka+1);
     };
     lap.querySelectorAll("[data-di-nomor]").forEach(el=>{
       const kunci=el.getAttribute("data-di-nomor");
@@ -5707,11 +5720,7 @@ function gambarBatasHalaman(){
         if(tujuan) y=atas(tujuan);
       }
       if(y==null) return;
-      let label=labelHalaman(y);
-      if(kunci==="lampiran"&&lampiran){
-        const bIsi=bagian[bagian.length-1];
-        label=String(2+halRomawi+bIsi.jml);
-      }
+      const label=labelHalaman(y);
       if(el.textContent!==label) el.textContent=label;
     });
   }else{
