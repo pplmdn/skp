@@ -378,6 +378,10 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .sampul-tahunan::after{
     content:"— batas halaman —";display:block;text-align:center;color:#1565c0;
     font:11px Arial,Helvetica,sans-serif;margin-top:10px}
+  /* Bagian tahunan: garis+label batas digambar overlay pratinjau saja,
+     label CSS dimatikan agar tidak dobel (mis. di lampiran). */
+  #laporan .dis2-hal[class*="th-"]::before{display:none!important}
+  #laporan .sampul-tahunan::after{display:none!important}
   @media print{
     .batas-halaman{display:none!important}
     #laporan .lampiran-dok::before,#laporan .dis2-hal::before,
@@ -391,8 +395,9 @@ button:disabled{opacity:.65;cursor:wait}
     #laporan .lampiran-dok{border-top:0!important}
   }
   /* Nomor halaman laporan tahunan: sampul dihitung halaman 1 tetapi
-     nomornya tidak ditampilkan; Kata Pengantar ii, Daftar Isi iii
-     (romawi kecil berlanjut bila meluber), Bab I angka biasa mulai sesudah
+     nomornya tidak ditampilkan; Kata Pengantar ii, Ringkasan Eksekutif
+     iii, Daftar Isi iv, Daftar Tabel/Gambar berikutnya (romawi kecil
+     berlanjut bila meluber), Bab I angka biasa mulai sesudah
      hitungan halaman sebenarnya (normalnya 4); lampiran tanpa nomor.
      Di pratinjau nomor digambar di overlay (dekorasi, bukan isi dokumen);
      saat cetak counter(page) berjalan terus dari sampul tanpa reset,
@@ -539,12 +544,18 @@ button:disabled{opacity:.65;cursor:wait}
   .th-tabel-editor td input{width:100%;border:0;padding:5px;box-sizing:border-box}
   .th-tabel-editor .th-grafik-atur{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px}
   .th-ket-input{flex:1 1 180px;min-width:140px}
-  #laporan .th-tabel-data{border-collapse:collapse;width:100%;margin:8px 0 14px}
+  #laporan .th-tabel-data{border-collapse:collapse;width:100%;margin:8px 0 14px;
+    break-inside:avoid;page-break-inside:avoid}
+  #laporan .th-tabel-data tr{break-inside:avoid;page-break-inside:avoid}
   #laporan .th-tabel-data th,#laporan .th-tabel-data td{border:1px solid #000;padding:5px 7px;font-size:.95em}
   #laporan .th-tabel-data th{background:#e8f5e9}
-  #laporan .th-judul-tabel{text-align:center;font-weight:bold;margin:14px 0 4px}
+  #laporan .th-tabel-data .th-kolom-no{width:44px;text-align:center}
+  .th-tabel-editor .th-kolom-no{width:44px;text-align:center;background:#e8f5e9;font-weight:bold;color:#2e7d32}
+  #laporan .th-judul-tabel{text-align:center;font-weight:bold;margin:14px 0 4px;
+    break-after:avoid;page-break-after:avoid}
   #laporan .th-keterangan-gambar{text-align:center;font-size:.92em;margin:4px 0 12px}
-  #laporan .th-grafik{text-align:center;margin:10px 0}
+  #laporan .th-grafik{text-align:center;margin:10px 0;
+    break-inside:avoid;page-break-inside:avoid}
   #laporan .th-lampiran-foto{display:flex;flex-direction:column}
   #laporan .th-lampiran-foto img{flex:1 1 auto;min-height:0;height:auto}
   #laporan .th-lampiran-foto .th-keterangan-gambar{margin:4px 0 8px}
@@ -572,7 +583,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.3.8</span>
+    <span class="ua-versi">Versi 2.4.0</span>
   </div>
 </header>
 <div class="wrap">
@@ -1382,10 +1393,19 @@ function konfirmasiWebapp(pesan,opsi){ return tampilPopup(pesan,true,opsi); }
    tampil sekali per perangkat (penanda di localStorage). */
 const LINK_TIKTOK_REVIEW = "https://vt.tiktok.com/YSJdkTrpAn/";
 const PENANDA_REVIEW_TIKTOK = "skp-review-tiktok-sudah";
+let popupReviewTerjadwal=false;
 function jadwalPopupReviewTiktok(){
-  if(!LINK_TIKTOK_REVIEW) return;
+  /* Dipanggil simpanPdf() SESUDAH window.print(): popup tidak boleh
+     muncul sebelum/menghalangi dialog cetak. Tampil sesudah peristiwa
+     afterprint; cadangan 6 detik untuk browser/APK yang tidak
+     mengirim afterprint. */
+  if(!LINK_TIKTOK_REVIEW||popupReviewTerjadwal) return;
   try{ if(localStorage.getItem(PENANDA_REVIEW_TIKTOK)) return; }catch(e){ return; }
-  setTimeout(()=>{
+  popupReviewTerjadwal=true;
+  let tampil=false;
+  const tampilkan=()=>{
+    if(tampil) return; tampil=true;
+    window.removeEventListener("afterprint",tampilkan);
     try{
       if(localStorage.getItem(PENANDA_REVIEW_TIKTOK)) return;
       localStorage.setItem(PENANDA_REVIEW_TIKTOK,"1");
@@ -1393,7 +1413,9 @@ function jadwalPopupReviewTiktok(){
     konfirmasiWebapp("Laporanmu sudah jadi! \uD83C\uDF89 Bantu kami berkembang, tulis review singkatmu di komentar video TikTok kami ya.\n\nContohnya: \u201Cterbantu banget, laporan tahunan selesai sehari.\u201D",
       {judul:"Laporanmu Sudah Jadi!",labelYa:"Review di TikTok",labelBatal:"Nanti saja"})
       .then(ya=>{ if(ya) window.open(LINK_TIKTOK_REVIEW,"_blank","noopener"); });
-  },1500);
+  };
+  window.addEventListener("afterprint",tampilkan);
+  setTimeout(tampilkan,6000);
 }
 function prosesPopup(){
   if(popupAktif||!antrePopup.length) return;
@@ -4011,7 +4033,7 @@ function angkaSel(v){
   const n=parseFloat(t); return isNaN(n)?NaN:n;
 }
 function htmlTabelTahunan(t){
-  const baris=(t.sel||[]).map((r,i)=>"<tr>"+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>").join("");
+  const baris=(t.sel||[]).map((r,i)=>"<tr>"+(i===0?`<th class="th-kolom-no">No</th>`:`<td class="th-kolom-no">${i}</td>`)+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>").join("");
   return `<p class="th-judul-tabel">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data">${baris}</table>`+htmlGrafikTahunan(t);
 }
 function htmlGrafikTahunan(t){
@@ -4047,10 +4069,15 @@ function htmlGrafikTahunan(t){
 function htmlTabelSubTahunan(sub){
   return tabelTahunan.filter(t=>t.sub===sub).map(htmlTabelTahunan).join("");
 }
+function adaDaftarTabel(){ return tabelTahunan.length>0; }
+function adaDaftarGambar(){
+  return daftarGrafikTahunan().length>0
+    ||fotoTahunan.some(d=>(d||[]).length>0);
+}
 function daftarTabelGambarHtml(){
   let hasil="";
   if(tabelTahunan.length){
-    hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal">Daftar Tabel</p>`+
+    hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-tabel">Daftar Tabel</p>`+
       tabelTahunan.map(t=>`<p class="di-sub"><span class="di-judul">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</span></p>`).join("")+"</div>";
   }
   const gambar=[];
@@ -4058,7 +4085,7 @@ function daftarTabelGambarHtml(){
   let n=jumlahGambarGrafik();
   fotoTahunan.forEach(daftar=>(daftar||[]).forEach(f=>{ n++; gambar.push(`Gambar ${n}. ${esc(f.ket||"")}`); }));
   if(gambar.length){
-    hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal">Daftar Gambar</p>`+
+    hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-gambar">Daftar Gambar</p>`+
       gambar.map(g=>`<p class="di-sub"><span class="di-judul">${g}</span></p>`).join("")+"</div>";
   }
   return hasil;
@@ -4095,9 +4122,9 @@ function renderEditorTabelTahunan(){
       return `<div class="th-tabel-editor" data-tabel="${t.id}">
       <label>Judul Tabel ${nomorTabel(t)}</label>
       <input data-atur="judul" value="${esc(t.judul||"")}" placeholder="cth: Target dan Realisasi Kinerja">
-      <table>${t.sel.map((r,i)=>"<tr>"+r.map((c,j)=>
+      <table>${t.sel.map((r,i)=>"<tr>"+(i===0?`<td class="th-kolom-no">No</td>`:`<td class="th-kolom-no">${i}</td>`)+r.map((c,j)=>
         `<td><input data-sel="${i},${j}" value="${esc(c)}" placeholder="${i===0?"cth: Kegiatan":"cth: 10"}"></td>`).join("")+"</tr>").join("")}</table>
-      <p style="font-size:12.5px;color:#555;margin:2px 0">Baris pertama adalah kepala tabel. Tempel dari Excel: salin range di Excel, klik sel tujuan, lalu tempel.</p>
+      <p style="font-size:12.5px;color:#555;margin:2px 0">Kolom No terisi otomatis. Baris pertama adalah kepala tabel. Tempel dari Excel: salin range di Excel, klik sel tujuan (setelah kolom No), lalu tempel.</p>
       <div class="th-grafik-atur">
         <button type="button" class="secondary" onclick="ubahUkuranTabel(${t.id},'baris+')">+ Baris</button>
         <button type="button" class="secondary" onclick="ubahUkuranTabel(${t.id},'baris-')">− Baris</button>
@@ -4120,7 +4147,15 @@ function renderEditorTabelTahunan(){
 function pasangEditorTabelTahunan(){
   ["th31","th32","th33","th34"].forEach(sub=>{
     const kolom=$(sub); if(!kolom||$("thTabelBox-"+sub)) return;
-    const barisGen=kolom.parentElement.querySelector(".baris-generate");
+    /* Baris Generate milik subbab ini: saudara berikutnya sesudah
+       textarea. Mencari di parentElement mengambil baris Generate
+       pertama seluruh form (Kata Pengantar) sehingga kotak tabel
+       Bab III muncul di bawah Kata Pengantar. */
+    let barisGen=null;
+    for(let n=kolom.nextElementSibling;n;n=n.nextElementSibling){
+      if(n.classList&&n.classList.contains("baris-generate")){ barisGen=n; break; }
+      if(n.tagName==="TEXTAREA"||n.tagName==="H2") break;
+    }
     const box=document.createElement("div");
     box.className="th-tabel-box"; box.id="thTabelBox-"+sub;
     box.innerHTML=`<div class="th-tabel-atur"><b>Tabel ${sub.slice(2,3)}.${sub.slice(3)}</b>
@@ -4193,14 +4228,15 @@ function daftarIsiTahunan(tahun,sertakan34){
   let babTerakhir="";
   const baris=[entri("di-bab","KATA PENGANTAR","kp")];
   if(($("thRingkasan")?.value||"").trim()) baris.push(entri("di-bab","RINGKASAN EKSEKUTIF","ringkasan"));
+  if(adaDaftarTabel()) baris.push(entri("di-bab","DAFTAR TABEL","daftar-tabel"));
+  if(adaDaftarGambar()) baris.push(entri("di-bab","DAFTAR GAMBAR","daftar-gambar"));
   daftarSubTahunan().forEach(x=>{
     if(x.bab!==babTerakhir){ babTerakhir=x.bab;
       baris.push(entri("di-bab",x.bab==="V. RENCANA TINDAK LANJUT"?"V. RENCANA TINDAK LANJUT TAHUN "+(tahun+1):esc(x.bab),"bab:"+x.bab)); }
     if(x.id!=="th5") baris.push(entri("di-sub",x.no+" "+esc(x.judul),"sub:"+x.id));
   });
   if(($("thPustaka")?.value||"").trim()) baris.push(entri("di-bab","DAFTAR PUSTAKA","pustaka"));
-  baris.push('<p class="di-bab"><span class="di-judul">LAMPIRAN</span></p>');
-  TH_LAMPIRAN.forEach((nama,i)=>baris.push(`<p class="di-sub"><span class="di-judul">${i+1}. ${esc(nama)}</span></p>`));
+  baris.push(entri("di-bab","LAMPIRAN","lampiran"));
   return baris.join("");
 }
 /* Kata Pengantar default: tampil sejak awal tanpa mengetik, mengikuti Tahun
@@ -4350,7 +4386,7 @@ function generateTahunan(){
   <div class="dis2-hal th-hal-isi th-sistematika">
   ${isi}
   ${($("thPustaka")?.value||"").trim()?`<p class="th-judul th-bab" data-di-tujuan="pustaka"><b>DAFTAR PUSTAKA</b></p>`+($("thPustaka").value.trim().split(/\n+/).map(b=>`<p style="text-align:justify;margin-left:24px;text-indent:-24px">${esc(b.trim())}</p>`).join("")):""}
-  <p class="th-judul"><b>LAMPIRAN</b></p>
+  <p class="th-judul" data-di-tujuan="lampiran"><b>LAMPIRAN</b></p>
   <p>${TH_LAMPIRAN.map((nama,i)=>`${i+1}. ${esc(nama)}`).join("<br>")}</p>
   ${ttdBlok("Januari "+(tahun+1))}
   </div>
@@ -5522,7 +5558,7 @@ function gambarBatasHalaman(){
      tampil utuh di halaman berikutnya, tidak tertimpa/terpotong garis
      batas. Mengembalikan daftar posisi garis batas antarhalaman. */
   const MIN_ISI=42; /* 2 baris awal isi: 14px x 1,5 x 2 */
-  const hitungBatas=(mulai,akhir,daftarJudul,daftarPaksa)=>{
+  const hitungBatas=(mulai,akhir,daftarJudul,daftarPaksa,daftarBlok)=>{
     const batas=[];
     if(akhir<=mulai) return batas;
     const judul=daftarJudul
@@ -5550,15 +5586,27 @@ function gambarBatasHalaman(){
        batas lagi agar tidak lahir halaman kosong ganda. */
     const paksa=(daftarPaksa||[]).map(el=>atas(el))
       .filter(y=>y>mulai+2&&y<akhir).sort((a,c)=>a-c);
+    /* Blok tak terpotong (tabel data, grafik): garis batas tidak boleh
+       memotong tengah blok; bila blok melintasi calon batas dan bloknya
+       muat satu halaman, batas digeser ke sebelum blok (judul tabel
+       ikut terbawa). Blok lebih tinggi dari satu halaman dibiarkan. */
+    const blok=(daftarBlok||[])
+      .map(el=>({y:atas(el),bawah:atas(el)+tinggiEl(el)}))
+      .filter(b=>b.y>mulai+2&&b.bawah<akhir+2&&b.bawah-b.y<tinggiHalaman)
+      .sort((a,c)=>a.y-c.y);
     let awalHal=mulai,penjaga=0;
     const paginasiSampai=batasAkhir=>{
       while(awalHal+tinggiHalaman<batasAkhir&&penjaga++<500){
         const calon=awalHal+tinggiHalaman;
         const yatim=judul.find(j=>j.y>awalHal+2&&j.y<calon
           &&j.dasar+MIN_ISI>calon);
-        if(yatim){
+        const terpotong=blok.find(b=>b.y>awalHal+2&&b.y<calon&&b.bawah>calon);
+        if(yatim&&(!terpotong||yatim.y<=terpotong.y)){
           batas.push(yatim.y-6);
           awalHal=yatim.y;
+        }else if(terpotong){
+          batas.push(terpotong.y-6);
+          awalHal=terpotong.y;
         }else{
           batas.push(calon);
           awalHal=calon;
@@ -5590,11 +5638,14 @@ function gambarBatasHalaman(){
        dari 2 (sampul halaman 1 tersembunyi) dan berlanjut dari Kata
        Pengantar ke Daftar Isi; angka biasa di Bab I mulai sesudah sampul
        + seluruh halaman romawi. */
-    const bagian=[
-      {el:kp,mulai:atas(kp), akhir:atas(di), gaya:"romawi"},
-      {el:di,mulai:atas(di), akhir:atas(isi), gaya:"romawi"},
-      {el:isi,mulai:atas(isi), akhir:atas(lampiran), gaya:"angka"}
-    ];
+    /* Tiap bagian romawi (Kata Pengantar, Ringkasan Eksekutif bila ada,
+       Daftar Isi, Daftar Tabel/Gambar bila ada) mulai halaman baru
+       sendiri: ii, iii, iv, dst. Menggabungkan Ringkasan ke segmen
+       Kata Pengantar membuat keduanya terbaca halaman ii yang sama. */
+    const romawiEls=[...lap.querySelectorAll(".th-hal-romawi")];
+    const bagian=romawiEls.map((el,i)=>({el,mulai:atas(el),
+      akhir:i+1<romawiEls.length?atas(romawiEls[i+1]):atas(isi),gaya:"romawi"}));
+    bagian.push({el:isi,mulai:atas(isi),akhir:atas(lampiran),gaya:"angka"});
     /* Batas antarhalaman tiap bagian, menghormati judul tidak terpisah
        dari isinya; nomor tengah bawah dan nomor Daftar Isi mengikuti
        posisi batas yang sudah digeser ini. */
@@ -5603,20 +5654,29 @@ function gambarBatasHalaman(){
         b.el?[...b.el.querySelectorAll(".th-judul,.th-judul-hal")]:[],
         /* Judul bab tahunan mulai halaman baru; Bab I (.th-bab-awal)
            mengikuti halaman SISTEMATIKA sesudah Daftar Isi. */
-        b.el?[...b.el.querySelectorAll(".th-bab:not(.th-bab-awal)")]:[]);
+        b.el?[...b.el.querySelectorAll(".th-bab:not(.th-bab-awal)")]:[],
+        b.el?[...b.el.querySelectorAll(".th-tabel-data,.th-grafik,.th-judul-tabel")]:[]);
       b.jml=b.akhir>b.mulai?b.batas.length+1:0;
     });
-    const halRomawi=bagian[0].jml+bagian[1].jml;
-    /* garis pada peralihan bagian (sampul->romawi, romawi->isi, isi->lampiran) */
-    [atas(kp),atas(di),atas(isi),atas(lampiran)].forEach(y=>{
-      if(y>0&&y<total) html+=garis(y);
-    });
+    const halRomawi=bagian.filter(b=>b.gaya==="romawi")
+      .reduce((a,b)=>a+b.jml,0);
+    /* Garis pada peralihan bagian dan awal tiap lampiran, tanpa dobel:
+       posisi yang berdekatan (<8px) hanya digambar sekali. */
+    const garisSudah=new Set();
+    const garisSekali=y=>{
+      const k=Math.round(y);
+      if(y<=0||y>=total) return;
+      for(const sdh of garisSudah) if(Math.abs(sdh-k)<8) return;
+      garisSudah.add(k); html+=garis(y);
+    };
+    bagian.forEach(b=>garisSekali(b.mulai));
+    [...lap.querySelectorAll(".th-lampiran")].forEach(el=>garisSekali(atas(el)));
     const hitung={romawi:1,angka:1+halRomawi};
     bagian.forEach(b=>{
       if(b.akhir<=b.mulai) return;
       for(let i=0;i<b.jml;i++){
         const bawah=i<b.batas.length?b.batas[i]:b.akhir;
-        if(i>0) html+=garis(b.batas[i-1]);
+        if(i>0) garisSekali(b.batas[i-1]);
         hitung[b.gaya]++;
         html+=nomor(bawah,b.gaya==="romawi"?romawiKecil(hitung.romawi):String(hitung.angka));
       }
@@ -5627,9 +5687,16 @@ function gambarBatasHalaman(){
        Lampiran tidak diberi nomor. */
     const indeksHalaman=(b,y)=>b.batas.filter(x=>y>=x).length;
     const labelHalaman=y=>{
-      if(y<atas(di)) return romawiKecil(2+indeksHalaman(bagian[0],y));
-      if(y<atas(isi)) return romawiKecil(2+bagian[0].jml+indeksHalaman(bagian[1],y));
-      return String(2+halRomawi+indeksHalaman(bagian[2],y));
+      /* Sampul halaman 1 tersembunyi; bagian romawi berurutan mulai ii;
+         isi angka Arab menyambung sesudah sampul + halaman romawi. */
+      let nomorRomawi=2;
+      for(const b of bagian){
+        if(b.gaya!=="romawi") break;
+        if(y<b.akhir) return romawiKecil(nomorRomawi+indeksHalaman(b,y));
+        nomorRomawi+=b.jml;
+      }
+      const bIsi=bagian[bagian.length-1];
+      return String(1+halRomawi+indeksHalaman(bIsi,y)+1);
     };
     lap.querySelectorAll("[data-di-nomor]").forEach(el=>{
       const kunci=el.getAttribute("data-di-nomor");
@@ -5640,7 +5707,11 @@ function gambarBatasHalaman(){
         if(tujuan) y=atas(tujuan);
       }
       if(y==null) return;
-      const label=labelHalaman(y);
+      let label=labelHalaman(y);
+      if(kunci==="lampiran"&&lampiran){
+        const bIsi=bagian[bagian.length-1];
+        label=String(2+halRomawi+bIsi.jml);
+      }
       if(el.textContent!==label) el.textContent=label;
     });
   }else{
