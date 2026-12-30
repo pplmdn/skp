@@ -479,18 +479,23 @@ button:disabled{opacity:.65;cursor:wait}
   }
   @media print{ .popup-latar{display:none!important} }
 
-  /* Tombol unduh aplikasi: APK di HP, ekstensi Chrome di desktop. */
-  .unduh-aplikasi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
-    background:#f1f8e9;border:1px solid #c5e1a5;border-radius:10px;
-    padding:10px 12px;margin:0 0 12px}
-  .unduh-aplikasi .ua-teks{font-size:13.5px;color:#33691e;flex:1 1 180px}
+  /* Tombol unduh aplikasi di sisi kanan header: APK di HP,
+     ekstensi Chrome + tutorial di desktop. Ringkas, tidak makan tempat. */
+  .unduh-aplikasi{margin-left:auto;display:flex;flex-direction:column;
+    align-items:flex-end;gap:6px;flex:0 0 auto}
   .unduh-aplikasi a.ua-tombol,.unduh-aplikasi button.ua-tombol{
-    display:inline-flex;align-items:center;gap:7px;background:#2e7d32;
-    color:#fff;text-decoration:none;font-weight:bold;font-size:14px;
-    border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
-  .unduh-aplikasi a.ua-tombol:hover,.unduh-aplikasi button.ua-tombol:hover{background:#1b5e20}
-  .unduh-aplikasi button.ua-tombol.ua-sekunder{background:#fff;color:#2e7d32;
-    border:1px solid #a5d6a7}
+    display:inline-flex;align-items:center;gap:6px;background:#fff;
+    color:#1b5e20;text-decoration:none;font-weight:bold;font-size:13px;
+    border:0;border-radius:999px;padding:7px 13px;cursor:pointer;
+    box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}
+  .unduh-aplikasi a.ua-tombol:hover,.unduh-aplikasi button.ua-tombol:hover{background:#e8f5e9}
+  .unduh-aplikasi button.ua-tombol.ua-sekunder{background:rgba(255,255,255,.18);
+    color:#fff;border:1px solid rgba(255,255,255,.5);box-shadow:none;
+    font-size:12px;padding:5px 11px}
+  .unduh-aplikasi button.ua-tombol.ua-sekunder:hover{background:rgba(255,255,255,.3)}
+  @media (max-width:640px){
+    .unduh-aplikasi a.ua-tombol{font-size:12px;padding:6px 10px}
+  }
   @media print{ .unduh-aplikasi{display:none!important} }
 </style>
 </head>
@@ -509,18 +514,18 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.1.7</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.1.8</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+  </div>
+
+  <div class="unduh-aplikasi no-print" id="unduhAplikasi">
+    <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>⬇ Download APK</a>
+    <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>⬇ Download Ekstensi Chrome</a>
+    <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
   </div>
 </header>
 <div class="wrap">
   <div class="panel form">
 
-    <div class="unduh-aplikasi no-print" id="unduhAplikasi">
-      <span class="ua-teks" id="uaTeks">Pasang sebagai aplikasi supaya lebih cepat dibuka.</span>
-      <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>⬇ Download APK Android</a>
-      <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>⬇ Download Ekstensi Chrome</a>
-      <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    </div>
     <div class="progres-bar no-print">
       <span id="statusProgres">Isian tersimpan otomatis di perangkat ini.</span>
       <button type="button" class="btn-hapus secondary" onclick="kosongkanProgres()">Kosongkan Isian Tersimpan</button>
@@ -5133,13 +5138,9 @@ pulihkanProgres();
     ||(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&innerWidth<=820);
   const apk=document.getElementById("uaApk"),
         eks=document.getElementById("uaEkstensi"),
-        tut=document.getElementById("uaTutorial"),
-        teks=document.getElementById("uaTeks");
-  if(android){ eks.style.display="none"; tut.style.display="none";
-    teks.textContent="Pasang aplikasi Android-nya supaya generator ini bisa dibuka langsung dari layar utama HP."; }
-  else if(!mobile){ apk.style.display="none";
-    teks.textContent="Pasang ekstensi Chrome-nya supaya generator ini bisa dibuka sekali klik dari toolbar Chrome."; }
-  else { teks.textContent="Di Android gunakan APK-nya; ekstensi Chrome untuk laptop/komputer."; }
+        tut=document.getElementById("uaTutorial");
+  if(android){ eks.style.display="none"; tut.style.display="none"; }
+  else if(!mobile){ apk.style.display="none"; }
   tut.addEventListener("click",()=>{
     notifWebapp("Tutorial memasang ekstensi Chrome:\n\n"
       +"1. Klik tombol Download Ekstensi Chrome, berkas ekstensi-chrome.zip akan terunduh.\n"
