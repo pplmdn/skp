@@ -548,7 +548,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.3.3</span>
+    <span class="ua-versi">Versi 2.3.4</span>
   </div>
 </header>
 <div class="wrap">
@@ -606,6 +606,7 @@ button:disabled{opacity:.65;cursor:wait}
         </select>
         <button type="button" class="secondary" id="btnSimpanProfil" style="display:none" onclick="simpanProfil()">Simpan Profil Ini</button>
         <button type="button" class="btn-hapus secondary" id="btnHapusProfil" style="display:none" onclick="hapusProfil()">Hapus Profil Tersimpan</button>
+        <button type="button" class="secondary" id="btnKunciLagi" style="display:none" onclick="kunciLagiProfil()">🔒 Kunci Lagi (lupakan perangkat ini)</button>
         <label>Nama Penyuluh</label><input id="nama" value="" placeholder="cth: Budi Santoso, S.P.">
         <div class="row">
           <div><label>NIP</label><input id="nip" value="" placeholder="cth: 198001012010011001"></div>
@@ -2048,6 +2049,28 @@ function pasangUploadTtd(){
    Kode itu aman dibagikan; tanpa PIN isinya tidak bisa dibaca. */
 const PROFIL_TERKUNCI_BLOB="DIA6PcLVhKSaxDqNxP6zNg==.TTnzwbwd16zgmvCL.Y6nPek2B3CvSKsJNHoUGkKfFUiDHJI1hqfSlqehNxbMkYp/YQ3ZkfRLCOhkv0haZimqFso+NyfTa/j/8XKHa26oKxwmtqwU+JU5awtyXq3mvwjzVYhdv3EZXXYHUMx3L92kxB3kP6kbivsFK2geTjAvdIPQ/NmmQqfelvD8wSUB6JSW4inLNkpt+UkN4r54ksnRwgqtRhSz+oo3e+utCOuFQ7DgN7bFwbA7R0nsHcgOhZ3+PwITHg8nlIPXrbhEh+LxqK0F2PY6qKZT9vjcrBJvD6/aZ4/QqQYOn8f+CQpPTTR2kx0A6xI2i0PzNQaHmvioPPWyJqA==";
 let profilTerbuka=null;
+/* Setelah PIN benar sekali, perangkat ini mengingat profil terbuka di
+   localStorage perangkat itu saja, jadi membuka aplikasi berikutnya
+   tidak meminta PIN lagi. Tombol Kunci Lagi menghapus ingatan itu.
+   Perangkat lain tetap kosong dan tetap harus memasukkan PIN. */
+const KUNCI_INGAT_PROFIL="skp-profil-terkunci-ingat";
+function ingatProfilPerangkat(data){
+  try{localStorage.setItem(KUNCI_INGAT_PROFIL,JSON.stringify(data));}catch(e){}
+}
+function muatProfilDiingat(){
+  try{
+    const data=JSON.parse(localStorage.getItem(KUNCI_INGAT_PROFIL));
+    if(data&&data.nama&&data.nip){ profilTerbuka=data; return true; }
+  }catch(e){}
+  return false;
+}
+function kunciLagiProfil(){
+  try{localStorage.removeItem(KUNCI_INGAT_PROFIL);}catch(e){}
+  profilTerbuka=null;
+  $("profil").value="baru";
+  terapkanProfil();
+  notifWebapp("Profil terkunci lagi. Perangkat ini dilupakan, PIN akan diminta lagi saat profil terkunci dipilih.");
+}
 const KOLOM_PROFIL=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","namaBpp","koordinator","nipKoordinator"];
 function blobProfilTerkunci(){
   if(PROFIL_TERKUNCI_BLOB) return PROFIL_TERKUNCI_BLOB;
@@ -2115,17 +2138,19 @@ async function mintaBukaProfilTerkunci(){
     const kode=await enkripsiProfil(data,pin);
     try{localStorage.setItem("skp-profil-terkunci-blob",kode);}catch(e){}
     profilTerbuka=data;
+    ingatProfilPerangkat(data);
     await popupPin("Profil Terkunci",
       `<p style="font-size:14px;margin:0 0 8px">Profil Anda sudah terenkripsi. Salin kode di bawah ini dan kirim ke pengembang untuk ditanam ke aplikasi, supaya PIN bisa dipakai di perangkat lain. Kode ini aman dibagikan, tanpa PIN isinya tidak bisa dibaca.</p>
        <textarea id="kodeProfil" readonly rows="4" style="width:100%">${kode}</textarea>`);
     terapkanProfil(); return;
   }
   const oke=await popupPin("Profil Terkunci",
-    `<p style="font-size:14px;margin:0 0 8px">Masukkan PIN untuk membuka profil terkunci.</p>
+    `<p style="font-size:14px;margin:0 0 8px">Masukkan PIN untuk membuka profil terkunci. Perangkat ini akan mengingatnya, jadi PIN tidak diminta lagi di perangkat ini.</p>
      <label>PIN</label><input id="pinMasuk" type="password" autocomplete="current-password">`);
   if(!oke){$("profil").value="baru"; terapkanProfil(); return;}
   try{
     profilTerbuka=await dekripsiProfil(blob,$("pinMasuk").value);
+    ingatProfilPerangkat(profilTerbuka);
   }catch(e){
     profilTerbuka=null;
     notifWebapp("PIN salah. Profil terkunci tidak dibuka.");
@@ -2189,11 +2214,12 @@ $("ttdTempat").addEventListener("input",()=>{ttdTempatManual=true;});
 function terapkanProfil(){
   const mode=$("profil").value;
   const terkunci=mode==="terkunci";
-  if(terkunci&&!profilTerbuka){ mintaBukaProfilTerkunci(); return; }
+  if(terkunci&&!profilTerbuka&&!muatProfilDiingat()){ mintaBukaProfilTerkunci(); return; }
   KOLOM_PROFIL.forEach(id=>{if($(id)) $(id).readOnly=terkunci;});
   $("jabatan").disabled=terkunci;
   $("btnSimpanProfil").style.display=terkunci?"none":"";
   $("btnHapusProfil").style.display=terkunci?"none":"";
+  $("btnKunciLagi").style.display=terkunci?"":"none";
   if(terkunci){
     KOLOM_PROFIL.forEach(id=>{if($(id)) $(id).value=profilTerbuka[id]||"";});
     $("jabatan").value=normalisasiJabatan(profilTerbuka.jabatan);
@@ -4633,7 +4659,7 @@ function simpanProgres(){
   kontrolStatisProgres().forEach(el=>{
     if($("profil").value==="terkunci"&&KOLOM_PROFIL.includes(el.id)) return;
     statis[el.id]=(el.type==="checkbox"||el.type==="radio")
-      ? {centang:!!el.checked} : {nilai:el.id==="profil"&&el.value==="terkunci"?"baru":el.value};
+      ? {centang:!!el.checked} : {nilai:el.value};
   });
   const daftarBerkas=[];
   const dinamis={};
@@ -4669,6 +4695,7 @@ function terapkanStatisProgres(statis,lewati){
   });
 }
 function pulihkanProgres(){
+  const diingat=muatProfilDiingat();
   let data=null,berkas=null;
   try{ data=JSON.parse(localStorage.getItem(PROGRES_KEY)); }catch(e){}
   try{ berkas=JSON.parse(localStorage.getItem(PROGRES_BERKAS_KEY)); }catch(e){}
@@ -4677,8 +4704,9 @@ function pulihkanProgres(){
     /* Profil dulu (memuat profil tersimpan), lalu kategori/versi,
        sesudah itu seluruh isian menimpa bawaan termasuk Surat
        Pernyataan yang diisi ulang gantiKategori(). */
-    if(statis.profil&&[...$("profil").options].some(o=>o.value===statis.profil.nilai))
-      $("profil").value=statis.profil.nilai;
+    if(diingat) $("profil").value="terkunci";
+    else if(statis.profil&&[...$("profil").options].some(o=>o.value===statis.profil.nilai))
+      $("profil").value=statis.profil.nilai==="terkunci"?"baru":statis.profil.nilai;
     terapkanProfil();
     if(statis.kategori&&[...$("kategori").options].some(o=>o.value===statis.kategori.nilai))
       $("kategori").value=statis.kategori.nilai;
@@ -4717,6 +4745,7 @@ function pulihkanProgres(){
     renderDokumenLcs(); renderDokumenPen();
     TH_LAMPIRAN.forEach((_,i)=>renderDaftarLampiranTahunan(i));
   }
+  if(!data&&diingat){ $("profil").value="terkunci"; terapkanProfil(); }
   unggahSemua();
   /* Segarkan label dropdown/kalender custom mengikuti nilai pulihan. */
   ["bulan","alsTanggal","jabatan","thJenjang","hortiJumlahMateri"]
