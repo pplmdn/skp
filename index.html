@@ -542,7 +542,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.2.1</span>
+    <span class="ua-versi">Versi 2.2.2</span>
   </div>
 </header>
 <div class="wrap">
@@ -5158,7 +5158,8 @@ pulihkanProgres();
    (mis. iPhone) melihat keduanya sebagai pilihan. */
 (function(){
   const ua=navigator.userAgent||"";
-  const android=/Android/i.test(ua);
+  const diAplikasi=/SKPGeneratorApp/i.test(ua);
+  const android=/Android/i.test(ua)&&!diAplikasi;
   const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)
     ||(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&innerWidth<=820);
   const apk=document.getElementById("uaApk"),
