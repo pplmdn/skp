@@ -19,6 +19,12 @@
      form dan sisi kanan panel tampak kosong. */
   .form{flex:1 1 320px;max-width:500px;min-width:0}
   .preview{flex:2 1 380px;min-width:0}
+  /* Desktop: pratinjau menempel dan bergulir sendiri, supaya bisa
+     mengikuti bagian yang sedang dikerjakan di form. */
+  @media (min-width:901px){
+    .preview{position:sticky;top:16px;align-self:flex-start;
+      max-height:calc(100vh - 32px);overflow-y:auto}
+  }
   label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px}
   input,select,textarea{width:100%;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:14px;font-family:inherit}
   textarea{min-height:64px;resize:vertical}
@@ -542,7 +548,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.2.3</span>
+    <span class="ua-versi">Versi 2.2.4</span>
   </div>
 </header>
 <div class="wrap">
@@ -5152,6 +5158,33 @@ new MutationObserver(jadwalBatasHalaman).observe(document.getElementById("lapora
 if(window.ResizeObserver) new ResizeObserver(jadwalBatasHalaman)
   .observe(document.getElementById("laporan"));
 pulihkanProgres();
+
+/* Pratinjau mengikuti kolom tahunan yang sedang dikerjakan: saat
+   kolom subbab difokuskan atau tombol Generate-nya diklik, pratinjau
+   bergulir ke judul subbab itu. Di desktop pratinjau bergulir di
+   panelnya sendiri; di HP halaman bergulir ke bagian itu. */
+function gulirPratinjauKe(idKolom){
+  const lap=document.getElementById("laporan");
+  const tujuan=lap&&lap.querySelector('[data-di-tujuan="sub:'+idKolom+'"]');
+  if(!tujuan) return;
+  const panel=document.querySelector(".preview");
+  if(panel&&innerWidth>900){
+    const selisih=tujuan.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+    panel.scrollTo({top:panel.scrollTop+selisih-18,behavior:"smooth"});
+  }else{
+    tujuan.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+document.addEventListener("focusin",e=>{
+  const id=e.target&&e.target.id;
+  if(id&&/^th\d+$/.test(id)) gulirPratinjauKe(id);
+});
+document.addEventListener("click",e=>{
+  const btn=e.target.closest&&e.target.closest("button");
+  if(!btn) return;
+  const cocok=(btn.getAttribute("onclick")||"").match(/generateTahunanAI\('(th\d+)'\)/);
+  if(cocok) setTimeout(()=>gulirPratinjauKe(cocok[1]),350);
+});
 
 /* Tombol unduh aplikasi mengikuti perangkat: HP Android melihat APK,
    desktop melihat ekstensi Chrome + tutorialnya. Perangkat lain
