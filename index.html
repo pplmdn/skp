@@ -548,7 +548,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.3.1</span>
+    <span class="ua-versi">Versi 2.3.2</span>
   </div>
 </header>
 <div class="wrap">
@@ -4206,7 +4206,14 @@ async function ekstrakBulananAI(){
 }
 renderBarisEkstrak();
 
-function generate(){ generateIsi(); rapikanKapitalWilayahPratinjau(); }
+function generate(){ generateIsi(); rapikanKapitalWilayahPratinjau(); perbaruiJudulDokumen(); }
+/* Nama berkas PDF diambil browser dari document.title. Judul tab
+   selalu mengikuti kategori/versi/bulan/tahun/komoditas aktif agar
+   nama berkas otomatis sesuai laporan yang sedang dibuat, termasuk
+   di Android yang dialog cetaknya selesai belakangan. */
+function perbaruiJudulDokumen(){
+  try{ document.title=judulLaporan(); }catch(e){}
+}
 function generateIsi(){
   const bulan=bulanTeks($("bulan").value);
   if($("kategori").value==="tahunan"){ generateTahunan(); simpan(); return; }
@@ -4287,9 +4294,14 @@ function judulLaporan(){
   if($("kategori").value==="tahunan") return "Laporan Kinerja Akhir Tahun Penyuluh Pertanian Tahun Anggaran "+tahunTahunan();
   if($("versiLaporan").value==="versi2"&&$("kategori").value==="diseminasi") return "Laporan Kegiatan Diseminasi Informasi Pertanian "+bulan;
   if($("versiLaporan").value==="versi2"&&$("kategori").value==="lcs") return "Laporan Penderasan Informasi Melalui Media Sosial "+bulan;
+  const kat=$("kategori").value;
+  if(kat==="sp-hilirisasi"){
+    const kom=($("hilKomoditas")?.value||"").trim();
+    return ("Laporan Kegiatan Pendampingan Hilirisasi Perkebunan"+(kom?" ("+kom+")":"")+" "+bulan).replace(/[\\/:*?"<>|]/g,"-");
+  }
   const judul={"cpcl":"Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah",
     "diseminasi":"Laporan Kegiatan Tugas dan Fungsi Penyuluh Pertanian",
-    "brigade":"Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama) Brigade Pangan","hortikultura":"Laporan Kegiatan Pendampingan Peningkatan Produksi Hortikultura","ltt":"Laporan Kegiatan Luas Tambah Tanam (LTT) Padi dan Jagung","lcs":"Laporan Penderasan Materi dan Informasi Pembangunan Pertanian (Diseminasi Informasi dan Klompencapir)","sp-alsintan":"Laporan Pendampingan Pemanfaatan Alsintan (Alat dan Mesin Pertanian)","sp-hilirisasi":"Laporan Kegiatan Pendampingan Hilirisasi Perkebunan","sp-rdkk":"Laporan Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi"}[$("kategori").value]||"Laporan";
+    "brigade":"Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama) Brigade Pangan","hortikultura":"Laporan Kegiatan Pendampingan Peningkatan Produksi Hortikultura","ltt":"Laporan Kegiatan Luas Tambah Tanam (LTT) Padi dan Jagung","lcs":"Laporan Penderasan Materi dan Informasi Pembangunan Pertanian (Diseminasi Informasi dan Klompencapir)","sp-alsintan":"Laporan Pendampingan Pemanfaatan Alsintan (Alat dan Mesin Pertanian)","sp-irigasi":"Laporan Pendampingan Irigasi Perpompaan/Perpipaan","sp-ternak":"Laporan Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak","sp-rdkk":"Laporan Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi","sp-csr":"Laporan Pendampingan Survey Lokasi Cetak Sawah Rakyat (CSR)","sp-statistik":"Jumlah Laporan Data Statistik Perkebunan","sp-verval":"Laporan Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Bersubsidi"}[kat]||"Laporan";
   return judul+" "+bulan;
 }
 function renderDokumenLcs(){
@@ -4391,10 +4403,12 @@ async function muatDokumenLcs(files,tujuan="lcs"){
   generate();
 }
 function simpanPdf(){
-  const judulAsli=document.title;
-  document.title=judulLaporan();
+  /* Jangan kembalikan document.title sesaat setelah print: di
+     Android/APK dialog Simpan PDF selesai belakangan dan nama
+     berkas dibaca dari title saat itu, jadi title harus tetap
+     judul laporan aktif. */
+  perbaruiJudulDokumen();
   window.print();
-  setTimeout(()=>{document.title=judulAsli;},500);
   jadwalPopupReviewTiktok();
 }
 function unduhDoc(){
