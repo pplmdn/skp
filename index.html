@@ -478,6 +478,20 @@ button:disabled{opacity:.65;cursor:wait}
     .popup-tombol button{flex:1 1 0;min-height:46px}
   }
   @media print{ .popup-latar{display:none!important} }
+
+  /* Tombol unduh aplikasi: APK di HP, ekstensi Chrome di desktop. */
+  .unduh-aplikasi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    background:#f1f8e9;border:1px solid #c5e1a5;border-radius:10px;
+    padding:10px 12px;margin:0 0 12px}
+  .unduh-aplikasi .ua-teks{font-size:13.5px;color:#33691e;flex:1 1 180px}
+  .unduh-aplikasi a.ua-tombol,.unduh-aplikasi button.ua-tombol{
+    display:inline-flex;align-items:center;gap:7px;background:#2e7d32;
+    color:#fff;text-decoration:none;font-weight:bold;font-size:14px;
+    border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+  .unduh-aplikasi a.ua-tombol:hover,.unduh-aplikasi button.ua-tombol:hover{background:#1b5e20}
+  .unduh-aplikasi button.ua-tombol.ua-sekunder{background:#fff;color:#2e7d32;
+    border:1px solid #a5d6a7}
+  @media print{ .unduh-aplikasi{display:none!important} }
 </style>
 </head>
 <body>
@@ -495,11 +509,18 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.1.6</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.1.7</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
   <div class="panel form">
+
+    <div class="unduh-aplikasi no-print" id="unduhAplikasi">
+      <span class="ua-teks" id="uaTeks">Pasang sebagai aplikasi supaya lebih cepat dibuka.</span>
+      <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>⬇ Download APK Android</a>
+      <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>⬇ Download Ekstensi Chrome</a>
+      <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
+    </div>
     <div class="progres-bar no-print">
       <span id="statusProgres">Isian tersimpan otomatis di perangkat ini.</span>
       <button type="button" class="btn-hapus secondary" onclick="kosongkanProgres()">Kosongkan Isian Tersimpan</button>
@@ -5101,6 +5122,36 @@ new MutationObserver(jadwalBatasHalaman).observe(document.getElementById("lapora
 if(window.ResizeObserver) new ResizeObserver(jadwalBatasHalaman)
   .observe(document.getElementById("laporan"));
 pulihkanProgres();
+
+/* Tombol unduh aplikasi mengikuti perangkat: HP Android melihat APK,
+   desktop melihat ekstensi Chrome + tutorialnya. Perangkat lain
+   (mis. iPhone) melihat keduanya sebagai pilihan. */
+(function(){
+  const ua=navigator.userAgent||"";
+  const android=/Android/i.test(ua);
+  const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+    ||(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&innerWidth<=820);
+  const apk=document.getElementById("uaApk"),
+        eks=document.getElementById("uaEkstensi"),
+        tut=document.getElementById("uaTutorial"),
+        teks=document.getElementById("uaTeks");
+  if(android){ eks.style.display="none"; tut.style.display="none";
+    teks.textContent="Pasang aplikasi Android-nya supaya generator ini bisa dibuka langsung dari layar utama HP."; }
+  else if(!mobile){ apk.style.display="none";
+    teks.textContent="Pasang ekstensi Chrome-nya supaya generator ini bisa dibuka sekali klik dari toolbar Chrome."; }
+  else { teks.textContent="Di Android gunakan APK-nya; ekstensi Chrome untuk laptop/komputer."; }
+  tut.addEventListener("click",()=>{
+    notifWebapp("Tutorial memasang ekstensi Chrome:\n\n"
+      +"1. Klik tombol Download Ekstensi Chrome, berkas ekstensi-chrome.zip akan terunduh.\n"
+      +"2. Ekstrak/uraikan zip itu ke folder yang tidak akan dihapus atau dipindah, misalnya di Dokumen.\n"
+      +"3. Buka Chrome, ketik chrome://extensions di kolom alamat, lalu Enter.\n"
+      +"4. Nyalakan Developer mode di kanan atas halaman itu.\n"
+      +"5. Klik Muat yang belum dikemas (Load unpacked), lalu pilih folder hasil ekstrak yang berisi berkas manifest.json.\n"
+      +"6. Ekstensi Generator Laporan SKP muncul di daftar. Klik ikon puzzle di toolbar Chrome, lalu sematkan (pin) ikon daunnya.\n"
+      +"7. Sesudah itu, sekali klik ikon daun di toolbar langsung membuka generator ini di tab baru, selalu versi terbaru.\n\n"
+      +"Catatan: ekstensi ini untuk Chrome di laptop/komputer, bukan Chrome di HP Android. Di HP gunakan APK-nya.");
+  });
+})();
 
 </script>
 <script data-goatcounter="https://skp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
