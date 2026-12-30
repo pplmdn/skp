@@ -548,7 +548,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.3.5</span>
+    <span class="ua-versi">Versi 2.3.6</span>
   </div>
 </header>
 <div class="wrap">
@@ -628,6 +628,13 @@ button:disabled{opacity:.65;cursor:wait}
         <div class="row">
           <div><label>Kecamatan</label><input id="profilKecamatan" value="" placeholder="cth: Sukamukti"></div>
           <div><label>Kabupaten</label><input id="profilKabupaten" value="" placeholder="cth: Sukamukti"></div>
+        </div>
+        <label>Provinsi</label><input id="profilProvinsi" value="" placeholder="cth: Jawa Barat">
+        <div id="kotakStatistik" style="margin-top:10px;padding:10px;border:1px solid #c8e6c9;border-radius:8px;background:#f1f8e9;font-size:13px">
+          <p style="margin:0 0 8px">Untuk statistik pengguna, aplikasi ini dapat mencatat <b>kecamatan, kabupaten, dan provinsi</b> Anda serta <b>jumlah dokumen PDF</b> yang dibuat. Nama, NIP, dan isi laporan <b>tidak</b> dicatat. Boleh dicatat?</p>
+          <button type="button" class="secondary" id="btnStatistikSetuju">Setuju</button>
+          <button type="button" class="secondary" id="btnStatistikTolak">Tidak</button>
+          <span id="statusStatistik" style="margin-left:6px"></span>
         </div>
       </div>
     </div>
@@ -4568,6 +4575,7 @@ function simpanPdf(){
      berkas dibaca dari title saat itu, jadi title harus tetap
      judul laporan aktif. */
   perbaruiJudulDokumen();
+  if(typeof catatPdfStatistik==="function") catatPdfStatistik();
   window.print();
   jadwalPopupReviewTiktok();
 }
@@ -4580,7 +4588,7 @@ function unduhDoc(){
   a.download=judulLaporan()+".doc";
   a.click(); URL.revokeObjectURL(a.href);
 }
-const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62"];
+const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","profilProvinsi","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62"];
 
 /* ===== Simpan otomatis seluruh progres form =====
    Semua isian teks semua kategori/varian disimpan ke localStorage
@@ -5431,6 +5439,19 @@ document.addEventListener("click",e=>{
         tut=document.getElementById("uaTutorial");
   if(android){ apk.style.display="inline-flex"; }
   else if(!mobile){ eks.style.display="inline-flex"; tut.style.display="inline-flex"; }
+  /* Pencatatan klik unduh sebagai peristiwa GoatCounter terpisah,
+     supaya jumlah download APK dan ekstensi bisa dipantau di dashboard.
+     Hanya jumlah klik, tanpa data pribadi, tanpa tampilan baru.
+     Bila GoatCounter gagal dimuat, unduhan tetap berjalan seperti biasa. */
+  function catatUnduh(peristiwa){
+    try{
+      if(window.goatcounter&&typeof window.goatcounter.count==="function"){
+        window.goatcounter.count({path:peristiwa,event:true,no_session:true});
+      }
+    }catch(e){}
+  }
+  apk.addEventListener("click",()=>catatUnduh("download-apk"));
+  eks.addEventListener("click",()=>catatUnduh("download-ekstensi"));
   tut.addEventListener("click",()=>{
     notifWebapp("Tutorial memasang ekstensi Chrome:\n\n"
       +"1. Klik tombol Download Ekstensi Chrome, berkas ekstensi-chrome.zip akan terunduh.\n"
@@ -5444,6 +5465,65 @@ document.addEventListener("click",e=>{
   });
 })();
 
+</script>
+<script>
+/* Statistik pengguna dengan persetujuan: hanya kecamatan, kabupaten,
+   provinsi, dan jumlah PDF. Tanpa nama/NIP/isi laporan. Bila pengguna
+   tidak setuju, tidak ada yang dikirim dan aplikasi berfungsi penuh.
+   Pilihan diingat per perangkat dan bisa diubah kapan saja. */
+(function(){
+  const KUNCI_SETUJU="skp-statistik-setuju", KUNCI_DAERAH="skp-statistik-daerah-terakhir";
+  const el=id=>document.getElementById(id);
+  function pilihan(){try{return localStorage.getItem(KUNCI_SETUJU);}catch(e){return null;}}
+  function slug(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+  function kirim(peristiwa){
+    try{
+      if(window.goatcounter&&typeof window.goatcounter.count==="function"){
+        window.goatcounter.count({path:peristiwa,event:true,no_session:true});
+      }
+    }catch(e){}
+  }
+  function catatDaerah(){
+    if(pilihan()!=="ya") return;
+    const kec=slug(el("profilKecamatan").value), kab=slug(el("profilKabupaten").value), prov=slug(el("profilProvinsi").value);
+    if(!kec||!kab||!prov) return;
+    const peristiwa="daerah-"+prov+"-"+kab+"-"+kec;
+    const hari=new Date().toISOString().slice(0,10);
+    try{
+      if(localStorage.getItem(KUNCI_DAERAH)===hari+"|"+peristiwa) return;
+      localStorage.setItem(KUNCI_DAERAH,hari+"|"+peristiwa);
+    }catch(e){}
+    kirim(peristiwa);
+  }
+  window.catatPdfStatistik=function(){
+    if(pilihan()!=="ya") return;
+    kirim("pdf-dibuat");
+    catatDaerah();
+  };
+  function tampilStatus(){
+    const p=pilihan();
+    el("statusStatistik").textContent=p==="ya"?"Pilihan Anda: setuju.":p==="tidak"?"Pilihan Anda: tidak.":"";
+    el("btnStatistikSetuju").style.fontWeight=p==="ya"?"bold":"";
+    el("btnStatistikTolak").style.fontWeight=p==="tidak"?"bold":"";
+  }
+  el("btnStatistikSetuju").addEventListener("click",()=>{
+    try{localStorage.setItem(KUNCI_SETUJU,"ya");}catch(e){}
+    tampilStatus(); catatDaerah();
+  });
+  el("btnStatistikTolak").addEventListener("click",()=>{
+    try{localStorage.setItem(KUNCI_SETUJU,"tidak");}catch(e){}
+    tampilStatus();
+  });
+  ["profilKecamatan","profilKabupaten","profilProvinsi"].forEach(id=>{
+    el(id).addEventListener("change",catatDaerah);
+  });
+  /* Provinsi profil dan provinsi laporan tahunan saling mengikuti. */
+  el("profilProvinsi").addEventListener("input",()=>{const t=el("thProvinsi");if(t)t.value=el("profilProvinsi").value;});
+  const th=el("thProvinsi");
+  if(th) th.addEventListener("input",()=>{el("profilProvinsi").value=th.value;});
+  tampilStatus();
+  catatDaerah();
+})();
 </script>
 <script data-goatcounter="https://skp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
