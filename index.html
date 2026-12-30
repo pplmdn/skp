@@ -495,7 +495,7 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
     <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.1.5</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <p><span class="lencana">Versi 2.1.6</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
   </div>
 </header>
 <div class="wrap">
@@ -4405,8 +4405,14 @@ function ambilBerkasProgres(daftarDinamis){
     halamanDokumenPen:bersihHalaman(halamanDokumenPen)
   };
 }
-function simpanBerkasProgres(berkas){
+function simpanBerkasProgres(berkasAsli){
   berkasTerpotong=false;
+  /* Salinan dalam: pemangkasan demi kuota localStorage hanya boleh
+     mengenai salinan yang disimpan, TIDAK BOLEH menghapus berkas dari
+     daftar yang sedang dipakai pratinjau/PDF (bug 2.1.5: foto lampiran
+     tahunan hilang satu per satu dari pratinjau sesudah simpan otomatis
+     berjalan, terutama di HP dengan banyak foto besar). */
+  const berkas=JSON.parse(JSON.stringify(berkasAsli));
   let teks=JSON.stringify(berkas);
   /* Lepas berkas terbesar satu per satu sampai muat batas; teks aman. */
   while(teks.length>PROGRES_BERKAS_MAKS){
@@ -4796,11 +4802,35 @@ function hapusBerkasLampiranTahunan(i,j){
   renderDaftarLampiranTahunan(i);
   generate();
 }
+/* Foto lampiran tahunan diperkecil sebelum disimpan: sisi terpanjang
+   maks 1400px, JPEG kualitas 0,82. Foto HP asli beberapa MB per lembar;
+   4 foto x 5 lampiran membuat pratinjau/PDF berat dan autosave
+   melampaui kuota. 1400px tetap tajam untuk kotak cetak 8,8 cm.
+   Bila gagal dibaca sebagai gambar, berkas asli dipakai apa adanya. */
+async function kecilkanFotoLampiran(f){
+  const asli=await new Promise(res=>{const r=new FileReader();
+    r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f);});
+  if(!asli||!String(f.type||"").startsWith("image/")) return asli;
+  try{
+    const img=await new Promise((res,rej)=>{const im=new Image();
+      im.onload=()=>res(im);im.onerror=rej;im.src=asli;});
+    const maks=1400, skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+    if(skala>=1&&asli.length<600000) return asli;
+    const kanvas=document.createElement("canvas");
+    kanvas.width=Math.max(1,Math.round(img.naturalWidth*skala));
+    kanvas.height=Math.max(1,Math.round(img.naturalHeight*skala));
+    kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
+    const kecil=kanvas.toDataURL("image/jpeg",0.82);
+    return kecil.length<asli.length?kecil:asli;
+  }catch(e){ return asli; }
+}
 TH_LAMPIRAN.forEach((_,i)=>{
   $("thLamp"+(i+1)).addEventListener("change",async e=>{
     for(const f of e.target.files){
-      const data=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);});
-      fotoTahunan[i].push({data,pdf:f.type==="application/pdf",nama:f.name});
+      const data=f.type==="application/pdf"
+        ? await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);})
+        : await kecilkanFotoLampiran(f);
+      if(data) fotoTahunan[i].push({data,pdf:f.type==="application/pdf",nama:f.name});
     }
     e.target.value="";
     renderDaftarLampiranTahunan(i);
@@ -5073,5 +5103,6 @@ if(window.ResizeObserver) new ResizeObserver(jadwalBatasHalaman)
 pulihkanProgres();
 
 </script>
+<script data-goatcounter="https://skp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
