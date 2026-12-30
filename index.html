@@ -484,8 +484,8 @@ button:disabled{opacity:.65;cursor:wait}
      ekstensi Chrome + tutorial di desktop. Ringkas, tidak makan tempat. */
   .unduh-aplikasi{margin-left:auto;display:flex;flex-direction:column;
     align-items:stretch;gap:4px;flex:0 0 auto}
-  .unduh-aplikasi a.ua-tombol,.unduh-aplikasi button.ua-tombol{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;
+  .unduh-aplikasi a.ua-tombol,.unduh-aplikasi button.ua-tombol{display:none;
+    align-items:center;justify-content:center;gap:6px;background:#fff;
     color:#1b5e20;text-decoration:none;font-weight:bold;font-size:13px;
     border:0;border-radius:999px;padding:6px 13px;cursor:pointer;line-height:1.25;
     box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}
@@ -542,7 +542,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.2.0</span>
+    <span class="ua-versi">Versi 2.2.1</span>
   </div>
 </header>
 <div class="wrap">
@@ -5164,9 +5164,8 @@ pulihkanProgres();
   const apk=document.getElementById("uaApk"),
         eks=document.getElementById("uaEkstensi"),
         tut=document.getElementById("uaTutorial");
-  if(android){ eks.style.display="none"; tut.style.display="none"; }
-  else if(mobile){ apk.style.display="none"; eks.style.display="none"; tut.style.display="none"; }
-  else { apk.style.display="none"; }
+  if(android){ apk.style.display="inline-flex"; }
+  else if(!mobile){ eks.style.display="inline-flex"; tut.style.display="inline-flex"; }
   tut.addEventListener("click",()=>{
     notifWebapp("Tutorial memasang ekstensi Chrome:\n\n"
       +"1. Klik tombol Download Ekstensi Chrome, berkas ekstensi-chrome.zip akan terunduh.\n"
