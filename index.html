@@ -548,7 +548,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.3.4</span>
+    <span class="ua-versi">Versi 2.3.5</span>
   </div>
 </header>
 <div class="wrap">
@@ -1262,6 +1262,7 @@ Input e-RDKK usulan Gapoktan.</textarea>
       <div><label>Koordinator BPP</label><input id="koordinator" value="" placeholder="cth: nama koordinator BPP"></div>
       <div><label>NIP Koordinator</label><input id="nipKoordinator" value="" placeholder="cth: NIP koordinator"></div>
     </div>
+    <p id="catatanBppTerkunci" style="display:none;font-size:13px;color:#b26a00;margin:4px 0 0">Profil terkunci belum memuat Nama BPP/Koordinator. Isi sekali di kolom di atas, isian tersimpan di perangkat ini dan langsung tampil berikutnya.</p>
 
     <div class="row">
       <div><label>Upload Tanda Tangan Koordinator</label><input type="file" id="ttdKoordinatorFile" accept="image/*"></div>
@@ -2047,7 +2048,7 @@ function pasangUploadTtd(){
    mengetik PIN sendiri di perangkatnya; aplikasi menghasilkan kode
    terenkripsi yang dikirim ke pengembang untuk ditanam di baris bawah ini.
    Kode itu aman dibagikan; tanpa PIN isinya tidak bisa dibaca. */
-const PROFIL_TERKUNCI_BLOB="DIA6PcLVhKSaxDqNxP6zNg==.TTnzwbwd16zgmvCL.Y6nPek2B3CvSKsJNHoUGkKfFUiDHJI1hqfSlqehNxbMkYp/YQ3ZkfRLCOhkv0haZimqFso+NyfTa/j/8XKHa26oKxwmtqwU+JU5awtyXq3mvwjzVYhdv3EZXXYHUMx3L92kxB3kP6kbivsFK2geTjAvdIPQ/NmmQqfelvD8wSUB6JSW4inLNkpt+UkN4r54ksnRwgqtRhSz+oo3e+utCOuFQ7DgN7bFwbA7R0nsHcgOhZ3+PwITHg8nlIPXrbhEh+LxqK0F2PY6qKZT9vjcrBJvD6/aZ4/QqQYOn8f+CQpPTTR2kx0A6xI2i0PzNQaHmvioPPWyJqA==";
+const PROFIL_TERKUNCI_BLOB="zZ5WMuW3dB0/XO/JxNEibw==.zqgMyRNTMG45J2Jn.x7IMFi7xRhfUfZCfLDxke9EMoCBdZNpADkyVuXtQdcZPvcONgxIZxoZ0LkekPB6v1axOoKwO1fYdmX2oG24sI+zLM+WmyXhUorage8/+CN4QgYHxh7nWbTf3maDpz4+6ztAeGyz71IJFxtP/p/bumlt5sDI/RoXcKLPnVKMO66XvMechfuznNrq3l7ZEYfyvRvtVioD5sxgZltPEJNEvx2+PWQzbdrGKh7mzpVfA0cDs5mfFpaWXSCTa/SgUPqcS3CJu+nRvIV+/M76TYEeSz15+I8ruF8A9PAkjbyvM0a9VunpnxmFEBozn0ozFK2dInbElN31uUMgjut4XT/c7fnIOYAn8VFo8oFjurc8fFgR4GqXUA+A7Ow==";
 let profilTerbuka=null;
 /* Setelah PIN benar sekali, perangkat ini mengingat profil terbuka di
    localStorage perangkat itu saja, jadi membuka aplikasi berikutnya
@@ -2123,6 +2124,10 @@ async function mintaBukaProfilTerkunci(){
     const data={}; KOLOM_PROFIL.forEach(id=>data[id]=$(id).value.trim());
     if(!data.nama||!data.nip){
       notifWebapp("Profil terkunci belum diatur. Isi dulu Nama dan NIP profil Anda pada pilihan Profil Saya, lalu pilih Profil Terkunci (PIN) untuk mengatur PIN.");
+      $("profil").value="baru"; terapkanProfil(); return;
+    }
+    if(!data.namaBpp||!data.koordinator||!data.nipKoordinator){
+      notifWebapp("Nama BPP, Koordinator BPP, dan NIP Koordinator di bagian Tanda Tangan belum diisi. Isi dulu ketiganya supaya ikut terkunci dalam profil, lalu pilih Profil Terkunci (PIN) lagi.");
       $("profil").value="baru"; terapkanProfil(); return;
     }
     const oke=await popupPin("Atur PIN Profil",
@@ -2210,20 +2215,52 @@ function sinkronWilayahProfil(paksaTempat=false){
   if($("ttdTempat")&&(paksaTempat||!ttdTempatManual)) $("ttdTempat").value=kec;
 }
 ["profilKecamatan","profilKabupaten","namaBpp"].forEach(id=>$(id).addEventListener("input",()=>{sinkronWilayahProfil();generate();}));
+["namaBpp","koordinator","nipKoordinator"].forEach(id=>$(id).addEventListener("input",()=>{
+  if($("profil").value==="terkunci"&&profilTerbuka){
+    profilTerbuka[id]=$(id).value;
+    ingatProfilPerangkat(profilTerbuka);
+    const lengkap=["namaBpp","koordinator","nipKoordinator"].every(k=>$(k).value.trim());
+    $("catatanBppTerkunci").style.display=lengkap?"none":"";
+  }
+  generate();
+}));
+/* Edit kolom profil apa pun saat profil terkunci terbuka tersimpan
+   ke ingatan perangkat ini (bukan ke autosave progres). */
+KOLOM_PROFIL.forEach(id=>{
+  const el=$(id); if(!el) return;
+  ["input","change"].forEach(ev=>el.addEventListener(ev,()=>{
+    if($("profil").value==="terkunci"&&profilTerbuka){
+      profilTerbuka[id]=el.value;
+      ingatProfilPerangkat(profilTerbuka);
+    }
+  }));
+});
 $("ttdTempat").addEventListener("input",()=>{ttdTempatManual=true;});
 function terapkanProfil(){
   const mode=$("profil").value;
   const terkunci=mode==="terkunci";
   if(terkunci&&!profilTerbuka&&!muatProfilDiingat()){ mintaBukaProfilTerkunci(); return; }
-  KOLOM_PROFIL.forEach(id=>{if($(id)) $(id).readOnly=terkunci;});
-  $("jabatan").disabled=terkunci;
+  /* Perintah pemilik: profil terkunci yang sudah dibuka PIN tidak
+     dikunci untuk beliau — semua kolom profil bisa diedit, perubahan
+     tersimpan di ingatan perangkat ini. Tanpa PIN profil tetap tidak
+     tampil untuk pengguna lain. */
+  KOLOM_PROFIL.forEach(id=>{if($(id)) $(id).readOnly=false;});
+  $("jabatan").disabled=false;
   $("btnSimpanProfil").style.display=terkunci?"none":"";
   $("btnHapusProfil").style.display=terkunci?"none":"";
   $("btnKunciLagi").style.display=terkunci?"":"none";
   if(terkunci){
     KOLOM_PROFIL.forEach(id=>{if($(id)) $(id).value=profilTerbuka[id]||"";});
     $("jabatan").value=normalisasiJabatan(profilTerbuka.jabatan);
+    /* Profil terkunci lama bisa belum memuat Nama BPP/Koordinator
+       (kolomnya di bagian Tanda Tangan, kosong saat PIN diatur).
+       Semua kolom profil bisa diedit pemilik; catatan tampil selama
+       BPP/koordinator masih kosong. */
+    const bppKosong=["namaBpp","koordinator","nipKoordinator"]
+      .some(id=>!$(id).value.trim());
+    $("catatanBppTerkunci").style.display=bppKosong?"":"none";
   }else{
+    $("catatanBppTerkunci").style.display="none";
     profilTerbuka=null;
     let simpan=null; try{simpan=JSON.parse(localStorage.getItem("skp-profil-baru"));}catch(e){}
     KOLOM_PROFIL.forEach(id=>{
@@ -4712,9 +4749,14 @@ function pulihkanProgres(){
       $("kategori").value=statis.kategori.nilai;
     if(statis.versiLaporan) $("versiLaporan").value=statis.versiLaporan.nilai;
     gantiKategori();
-    terapkanStatisProgres(statis,["profil","kategori","versiLaporan"]);
+    terapkanStatisProgres(statis,["profil","kategori","versiLaporan",
+      ...($("profil").value==="terkunci"?KOLOM_PROFIL:[])]);
     ttdTempatManual=!!($("ttdTempat").value.trim()
       &&$("ttdTempat").value.trim()!==kecProfil());
+    if($("profil").value==="terkunci"&&profilTerbuka){
+      KOLOM_PROFIL.forEach(id=>{if($(id)) $(id).value=profilTerbuka[id]||"";});
+      sinkronWilayahProfil(false);
+    }
     Object.entries(data.dinamis||{}).forEach(([id,html])=>{
       const w=$(id); if(w&&typeof html==="string") w.innerHTML=html;
     });
