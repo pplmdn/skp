@@ -543,6 +543,8 @@ button:disabled{opacity:.65;cursor:wait}
   .th-tabel-editor td{border:1px solid #bbb;padding:2px}
   .th-tabel-editor td input{width:100%;border:0;padding:5px;box-sizing:border-box}
   .th-tabel-editor .th-grafik-atur{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px}
+  .th-tabel-editor .th-grafik-atur .dd{flex:0 1 220px;min-width:150px}
+  .th-tabel-editor .th-grafik-atur .dd-btn{padding:8px 10px;font-size:14px}
   .th-ket-input{flex:1 1 180px;min-width:140px}
   #laporan .th-tabel-data{border-collapse:collapse;width:100%;margin:8px 0 14px;
     break-inside:avoid;page-break-inside:avoid}
@@ -556,6 +558,13 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .th-keterangan-gambar{text-align:center;font-size:.92em;margin:4px 0 12px}
   #laporan .th-grafik{text-align:center;margin:10px 0;
     break-inside:avoid;page-break-inside:avoid}
+  /* Legenda grafik HTML (bukan teks SVG): membungkus ke baris berikut
+     bila label kolom panjang/banyak, tidak terpotong tepi gambar. */
+  #laporan .th-legenda{display:flex;flex-wrap:wrap;gap:4px 16px;
+    justify-content:center;margin:0 0 4px;font-size:12px;line-height:1.35}
+  #laporan .th-legenda-item{display:inline-flex;align-items:center;gap:6px;
+    max-width:100%;text-align:left;overflow-wrap:anywhere}
+  #laporan .th-legenda-warna{flex:0 0 auto;width:12px;height:12px}
   #laporan .th-lampiran-foto{display:flex;flex-direction:column}
   #laporan .th-lampiran-foto img{flex:1 1 auto;min-height:0;height:auto}
   #laporan .th-lampiran-foto .th-keterangan-gambar{margin:4px 0 8px}
@@ -583,7 +592,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.1</span>
+    <span class="ua-versi">Versi 2.4.3</span>
   </div>
 </header>
 <div class="wrap">
@@ -1437,12 +1446,18 @@ function prosesPopup(){
   ya.disabled=false; batal.disabled=false;
   latar.hidden=false;
   latar.classList.add("tampil");
+  /* Fokus awal: konfirmasi ke Batal (Enter tidak sengaja menyetujui),
+     pemberitahuan ke Oke. Sesudah tutup fokus kembali ke elemen
+     pemanggil popup. */
+  const fokusAwal=document.activeElement;
   const tutup=hasil=>{
     ya.onclick=batal.onclick=latar.onclick=null;
     document.removeEventListener("keydown",tekan);
     latar.classList.remove("tampil");
     latar.hidden=true;
     popupAktif=false;
+    if(fokusAwal&&fokusAwal.isConnected&&typeof fokusAwal.focus==="function")
+      fokusAwal.focus();
     resolve(hasil);
     prosesPopup();
   };
@@ -1451,7 +1466,7 @@ function prosesPopup(){
   batal.onclick=()=>tutup(false);
   latar.onclick=e=>{ if(e.target===latar) tutup(!konfirmasi); };
   document.addEventListener("keydown",tekan);
-  ya.focus();
+  (konfirmasi?batal:ya).focus();
 }
 /* Ikon SVG tombol unggah: bersih dan jelas, warna mengikuti tema
    hijau tombolnya (currentColor), ukuran pas dengan teks tombol. */
@@ -1479,6 +1494,7 @@ function buatDropdown(sel){
     const tambahOpsi=op=>{
       const b=document.createElement("button"); b.type="button";
       b.className="dd-opsi"+(op.value===sel.value?" terpilih":"");
+      b.dataset.nilai=op.value;
       b.innerHTML='<span class="dd-lingkaran"></span><span></span>';
       b.lastChild.textContent=op.textContent;
       b.addEventListener("click",()=>{
@@ -1508,8 +1524,27 @@ function buatDropdown(sel){
     if(wrap.classList.contains("buka")){ segarkan(); aturArahPanel(wrap,daftar); }
   });
   sel.addEventListener("change",segarkan);
-  new MutationObserver(segarkan).observe(sel,{childList:true});
+  /* subtree+characterData: teks opsi yang diubah saat mengetik kepala
+     tabel ikut menyegarkan label dropdown grafik. */
+  new MutationObserver(segarkan).observe(sel,
+    {childList:true,subtree:true,characterData:true});
   segarkan();
+}
+/* Segarkan label dropdown custom tanpa memicu event change (dipakai
+   sesudah nilai select diubah programatis: restore autosave, profil
+   Batal/PIN salah/Kunci Lagi, ganti kategori). */
+function segarkanLabelDropdown(sel){
+  if(!sel) return;
+  const wrap=sel.closest&&sel.closest(".dd"); if(!wrap) return;
+  const terpilih=sel.options[sel.selectedIndex];
+  const teks=wrap.querySelector(".dd-teks");
+  if(teks) teks.textContent=terpilih?(terpilih.dataset.pendek||terpilih.textContent):"";
+  const btn=wrap.querySelector(".dd-btn");
+  if(btn) btn.title=terpilih?terpilih.textContent:"";
+  wrap.querySelectorAll(".dd-opsi").forEach(o=>{
+    if(o.dataset.nilai!==undefined)
+      o.classList.toggle("terpilih",o.dataset.nilai===sel.value);
+  });
 }
 document.addEventListener("click",e=>{
   if(!e.target.closest(".dd")) document.querySelectorAll(".dd.buka").forEach(d=>d.classList.remove("buka"));
@@ -1627,6 +1662,8 @@ document.addEventListener("keydown",e=>{
 const NAMA_BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Ada kolom kata kunci yang terisi? Dipakai validasi Generate kosong. */
+function adaIsiKolom(){ return [...arguments].some(id=>($(id)?.value||"").trim()); }
 function bulanTeks(v){ if(!v) return ""; const [y,m]=v.split("-"); return NAMA_BULAN[+m-1]+" "+y; }
 function bulanBerikutnya(v){ const [y,m]=v.split("-").map(Number); const d=new Date(y,m,1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
 /* Bulan tanda tangan selalu satu bulan setelah Bulan Laporan, semua kategori & versi. */
@@ -2002,9 +2039,24 @@ const INDIKATOR_KATEGORI={
  ltt:["Luas Tambah Tanam (LTT) Padi dan Jagung","tidak terdapat kegiatan luas tambah tanam padi dan jagung di wilayah binaan saya"],
  lcs:["Diseminasi Informasi dan Klompencapir","tidak terdapat kegiatan penderasan materi dan informasi pembangunan pertanian melalui media sosial di wilayah binaan saya"]
 };
-function versiSurat(){return $("versiLaporan").value==="surat";}
+function versiSurat(){return $("versiLaporan").value==="surat";
+}
+/* Edit indikator/alasan Surat Pernyataan disimpan per kategori, jadi
+   pindah kategori lalu kembali tidak mengembalikan teks bawaan. */
+let spPerKategori={}, spKategoriTerakhir=null;
+function simpanSpKategori(k){
+  if(!k||k==="tahunan") return;
+  if(!(typeof DATA_SP!=="undefined"&&DATA_SP[k])&&!INDIKATOR_KATEGORI[k]) return;
+  spPerKategori[k]={indikator:$("spIndikator").value,alasan:$("spAlasan").value};
+}
 function gantiKategori(){
   const k=$("kategori").value;
+  /* Simpan edit kategori sebelumnya sebelum kolom ditimpa. Pada muat
+     pertama (belum ada kategori terakhir) isi kolom dari data lama
+     dianggap milik kategori aktif agar edit lama tidak hilang. */
+  if(spKategoriTerakhir) simpanSpKategori(spKategoriTerakhir);
+  else if($("spIndikator").value.trim()||$("spAlasan").value.trim())
+    simpanSpKategori(k);
   const adaVersi2=["sp-alsintan","sp-hilirisasi","sp-rdkk"].includes(k);
   const sel=$("versiLaporan"), sebelum=sel.value;
   sel.innerHTML = k==="tahunan"
@@ -2037,10 +2089,19 @@ function gantiKategori(){
   /* Laporan tahunan memakai Tahun Anggaran sendiri; Bulan Laporan hanya untuk kategori bulanan. */
   $("wrapBulanLaporan").style.display=k==="tahunan"?"none":"";
   $("formSuratPernyataan").style.display=surat&&k!=="tahunan"?"":"none";
-  if(DATA_SP[k]){ $("spIndikator").value=DATA_SP[k][0]; $("spAlasan").value=DATA_SP[k][1]; }
-  else if(surat&&INDIKATOR_KATEGORI[k]){ $("spIndikator").value=INDIKATOR_KATEGORI[k][0]; $("spAlasan").value=INDIKATOR_KATEGORI[k][1]; }
+  if(spPerKategori[k]){
+    $("spIndikator").value=spPerKategori[k].indikator;
+    $("spAlasan").value=spPerKategori[k].alasan;
+  }else if(DATA_SP[k]){ $("spIndikator").value=DATA_SP[k][0]; $("spAlasan").value=DATA_SP[k][1]; }
+  else if(INDIKATOR_KATEGORI[k]){ $("spIndikator").value=INDIKATOR_KATEGORI[k][0]; $("spAlasan").value=INDIKATOR_KATEGORI[k][1]; }
+  spKategoriTerakhir=k;
+  segarkanLabelDropdown($("kategori"));
+  segarkanLabelDropdown($("versiLaporan"));
   generate();
 }
+["spIndikator","spAlasan"].forEach(id=>$(id).addEventListener("input",()=>{
+  simpanSpKategori($("kategori").value);
+}));
 function generateCpcl(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
   $("laporan").innerHTML=`
@@ -2067,8 +2128,7 @@ function generateCpcl(bulan){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>
-  ${htmlLampiranDok(halamanDokumenLcs)}`;
+  </table>`;
 }
 
 const PETA_MASALAH=[
@@ -2086,6 +2146,7 @@ const PETA_MASALAH=[
 ];
 async function sesuaikanMasalah(){
   const kegiatan=ambilKegiatan();
+  if(!kegiatan.length){notifWebapp("Isi Uraian Kegiatan dulu, Permasalahan & Tindak Lanjut disusun dari kegiatan itu");return;}
   const key=($("geminiKey")?.value||"").trim();
   if(key && kegiatan.length){
     const bulan=bulanTeks($("bulan").value);
@@ -2346,6 +2407,9 @@ if($("thProvinsi")) $("thProvinsi").addEventListener("input",()=>{
   }
 });
 function terapkanProfil(){
+  /* Nilai profil sering diubah programatis (Batal/PIN salah/Kunci
+     Lagi): label dropdown custom harus ikut, bukan tertinggal. */
+  segarkanLabelDropdown($("profil"));
   const mode=$("profil").value;
   const terkunci=mode==="terkunci";
   if(terkunci&&!profilTerbuka&&!muatProfilDiingat()){ mintaBukaProfilTerkunci(); return; }
@@ -2670,7 +2734,7 @@ function generateDiseminasi2(bulan){
   ${foto.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>`+foto.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")+`</div>`:""}
   </div>`;
   }).join("");
-  $("laporan").innerHTML=halaman+htmlLampiranDok(halamanDokumenLcs);
+  $("laporan").innerHTML=halaman;
 }
 function generateDiseminasi(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
@@ -2701,8 +2765,7 @@ function generateDiseminasi(bulan){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>
-  ${htmlLampiranDok(halamanDokumenLcs)}`;
+  </table>`;
 }
 
 async function sesuaikanCpcl(){
@@ -2816,8 +2879,7 @@ function generateHortikulturaLaporan(bulan){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>
-  ${htmlLampiranDok(halamanDokumenLcs)}`;
+  </table>`;
 }
 async function generateHortikultura(ulang=false){
   const keyword=$("hortiKeyword").value.trim();
@@ -2979,8 +3041,7 @@ function ttdBlok(bulanTtd){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>
-  ${htmlLampiranDok(halamanDokumenLcs)}`;
+  </table>`;
 }
 function identBlok(bulan,extra=""){
   return `<table class="ident">
@@ -3191,6 +3252,7 @@ function generateRdkk(bulan){
   ${ttdBlok()}`;
 }
 async function generateRdkkAI(){
+  if(!adaIsiKolom("rdkkUraian")){notifWebapp("Isi Uraian Kegiatannya dulu");return;}
   try{
     const desa=[...new Set(dataRdkk().map(d=>d.desa.trim()).filter(Boolean))];
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
@@ -3302,6 +3364,7 @@ async function generateRdkk2Uraian(){
   try{
     const desa=[...new Set(dataRdkk2().map(d=>d.desa.trim()).filter(Boolean))];
     const kunci=$("rdkk2Uraian").value.trim();
+    if(!kunci){notifWebapp("Isi kata kunci Uraian Kegiatannya dulu");return;}
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan penyusunan RDK/RDKK pupuk bersubsidi bulan ${bulanTeks($("bulan").value)}.
 Desa binaan: ${desa.map(rapiNama).join(", ")||rapiNama($("rdkk2Wkpp").value)||"wilayah binaan"}.
 ${kunci?`Kata kunci kegiatan dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
@@ -3315,6 +3378,7 @@ Bahasa Indonesia baku sesuai EYD.`);
   }catch(e){ notifWebapp("AI Gemini gagal: "+e.message); }
 }
 async function generateRdkk2AI(){
+  if(!adaIsiKolom("rdkk2Uraian","rdkk2Hasil","rdkk2Kendala","rdkk2Rencana")){notifWebapp("Isi kata kunci Uraian/Hasil/Kendala/Rencana dulu");return;}
   try{
     const data=dataRdkk2(); const t=totalRdkk2(data);
     const desa=[...new Set(data.map(d=>d.desa.trim()).filter(Boolean))];
@@ -3400,6 +3464,7 @@ function generateLtt2(bulan){
   ${fotoLtt2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoLtt2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
 }
 async function generateLtt2AI(){
+  if(!adaIsiKolom("ltt2Kondisi","ltt2Upaya")){notifWebapp("Isi kata kunci Kondisi/Upayanya dulu");return;}
   try{
     const data=dataLtt2(); const t=totalLtt2(data);
     const desa=data.map(d=>d.desa.trim()).filter(Boolean);
@@ -3479,6 +3544,7 @@ async function generateAlsintan2Uraian(){
   try{
     const data=dataAls2();
     const kunci=$("als2Uraian").value.trim();
+    if(!kunci){notifWebapp("Isi kata kunci Kegiatan Pendampingannya dulu");return;}
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pendampingan pemanfaatan alat dan mesin pertanian (alsintan) bulan ${bulanTeks($("bulan").value)}.
 Data alsintan: ${data.map(d=>`${d.jenis} ${d.unit} unit, pra-panen ${d.pra} Ha, pasca-panen ${d.pasca} Ha, kelompok ${d.kelompok}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci kegiatan dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
@@ -3492,6 +3558,7 @@ Bahasa Indonesia baku sesuai EYD.`);
   }catch(e){ notifWebapp("AI Gemini gagal: "+e.message); }
 }
 async function generateAlsintan2AI(){
+  if(!adaIsiKolom("als2Uraian","als2Kondisi","als2Upaya")){notifWebapp("Isi kata kunci Kegiatan/Kondisi/Upayanya dulu");return;}
   try{
     const data=dataAls2(); const t=totalAls2(data);
     const kunci=[["kondisi",$("als2Kondisi").value],["upaya",$("als2Upaya").value]]
@@ -3568,6 +3635,7 @@ function generateTernak(bulan){
   ${fotoTernak.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoTernak.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
 }
 async function generateTernakAI(){
+  if(!adaIsiKolom("terKegiatan","terKendala","terUpaya")){notifWebapp("Isi kata kunci Kegiatan/Kendala/Upayanya dulu");return;}
   try{
     const data=dataTernak();
     const kunci=[["kegiatan",$("terKegiatan").value],["kendala",$("terKendala").value],["upaya",$("terUpaya").value]]
@@ -3637,6 +3705,7 @@ function generateIrigasi(bulan){
   ${fotoIrigasi.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoIrigasi.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
 }
 async function generateIrigasiAI(){
+  if(!adaIsiKolom("iriKegiatan","iriHasil")){notifWebapp("Isi kata kunci Kegiatan/Hasilnya dulu");return;}
   try{
     const data=dataIrigasi();
     const kunci=[["kegiatan",$("iriKegiatan").value],["hasil dan kendala",$("iriHasil").value]]
@@ -3761,6 +3830,9 @@ async function generateVervalAI(){
   try{
     const data=dataVerval();
     const kunci=$("verMasalah").value.trim();
+    if(!kunci&&![...document.querySelectorAll("#verHasilGrid input")].some(i=>i.value.trim())){
+      notifWebapp("Isi kata kunci Permasalahan dan Tindak Lanjutnya dulu");return;
+    }
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun laporan pelaksanaan verifikasi dan validasi distribusi pupuk bersubsidi bulan ${bulanTeks($("bulan").value)} di Kecamatan ${rapiNama($("verKecamatan").value)||kecProfil()||"wilayah binaan"}.
 Data wilayah: ${data.map(d=>`${rapiNama(d.desa)} poktan ${d.poktan||"-"} kios ${d.kios||"-"} alokasi urea ${d.au} kg NPK ${d.an} kg organik ${d.ao} kg, realisasi urea ${d.ru} NPK ${d.rn} organik ${d.ro}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci permasalahan dan tindak lanjut dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya): ${kunci}\n`:""}
@@ -3822,6 +3894,7 @@ function generateCpcl2(bulan){
   ${fotoCpcl2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoCpcl2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
 }
 async function generateCpcl2AI(){
+  if(!adaIsiKolom("cp2Kegiatan","cp2Hasil","cp2Upaya")){notifWebapp("Isi kata kunci Kegiatan/Hasil/Upayanya dulu");return;}
   try{
     const data=dataCpcl2();
     const kunci=[["kegiatan pendampingan",$("cp2Kegiatan").value],["hasil/kondisi lapangan",$("cp2Hasil").value],["upaya tindak lanjut",$("cp2Upaya").value]]
@@ -3861,8 +3934,7 @@ function generateSuratPernyataan(bulan){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>
-  ${htmlLampiranDok(halamanDokumenLcs)}`;
+  </table>`;
 }
 
 function tabelLampiranLtt(teks,bulan){
@@ -3967,6 +4039,7 @@ function generateLttLaporan(bulan){
   <p><b>Tabel Luas Tambah Tanam per Desa dan per Komoditas</b></p>${tabelLttDesa($("lttTabelDesa").value)}`;
 }
 async function generateLtt(ulang=false){
+  if(ringkasanTabelLtt().total==="0"){notifWebapp("Isi tabel Luas Tambah Tanam per Desa dulu, totalnya masih 0 ha");return;}
   const keyword=`total ${ringkasanTabelLtt().total} ha (${ringkasanTabelLtt().perKom}; rincian per desa: ${ringkasanTabelLtt().rincian})`;
   const key=($("geminiKey")?.value||"").trim();
   if(!key){notifWebapp("Isi Gemini API Key dulu untuk generate dengan AI");return;}
@@ -4022,14 +4095,61 @@ const TH_LAMPIRAN=["Lampiran Data Kelembagaan Petani", "Dokumentasi Kegiatan Pen
 let fotoTahunan=[[],[],[],[],[]];
 let tabelTahunan=[];
 let idTabelBerikut=1;
-function nomorTabel(t){ return tabelTahunan.indexOf(t)+1; }
-function daftarGrafikTahunan(){ return tabelTahunan.filter(t=>t.grafik&&t.grafik.aktif); }
+/* Urutan dokumen tabel tahunan: subbab 3.1, 3.2, 3.3, 3.4 (3.4 hanya
+   bila saklarnya hidup), di dalam subbab urutan buat. Tabel subbab
+   yang saklarnya mati tidak tampil, tidak masuk Daftar, dan tidak
+   memakan nomor. */
+function tabelTampilTahunan(){
+  const tampil=daftarSubTahunan().map(x=>x.id);
+  return ["th31","th32","th33","th34"].filter(sub=>tampil.includes(sub))
+    .flatMap(sub=>tabelTahunan.filter(t=>t.sub===sub));
+}
+function nomorTabel(t){
+  const tampil=tabelTampilTahunan(), i=tampil.indexOf(t);
+  if(i>=0) return i+1;
+  /* Tabel tersembunyi (3.4 saklar mati): nomor sementara sesudah yang
+     tampil, hanya untuk label editornya yang ikut tersembunyi. */
+  return tampil.length+tabelTahunan.filter(x=>!tampil.includes(x)).indexOf(t)+1;
+}
+function kolomGrafikTahunan(t){
+  const kepala=(t&&t.sel&&t.sel[0])||[];
+  const kolLabel=Math.max(0,Math.min(t?.grafik?.kolLabel||0,kepala.length-1));
+  const kolAngka=(t?.grafik?.kolAngka||[])
+    .filter(k=>Number.isInteger(k)&&k>=0&&k!==kolLabel&&k<kepala.length);
+  return {kepala,kolLabel,kolAngka};
+}
+/* Grafik hanya dihitung sebagai Gambar bila benar-benar bisa digambar:
+   aktif, ada kolom angka, ada data, dan nilai maksimum positif. */
+function grafikValidTahunan(t){
+  if(!t||!t.grafik||!t.grafik.aktif) return false;
+  const {kolLabel,kolAngka}=kolomGrafikTahunan(t);
+  if(!kolAngka.length) return false;
+  const data=(t.sel||[]).slice(1)
+    .map(r=>({label:r[kolLabel]||"",nilai:kolAngka.map(k=>angkaSel(r[k]))}))
+    .filter(d=>d.label||d.nilai.some(n=>!isNaN(n)));
+  const maks=Math.max(0,...data.flatMap(d=>d.nilai.filter(n=>!isNaN(n))));
+  return data.length>0&&maks>0;
+}
+function daftarGrafikTahunan(){ return tabelTampilTahunan().filter(grafikValidTahunan); }
 function nomorGambarGrafik(t){ return daftarGrafikTahunan().indexOf(t)+1; }
 function jumlahGambarGrafik(){ return daftarGrafikTahunan().length; }
+/* Urutan tampil berkas lampiran: per lampiran foto dulu baru PDF. */
+function urutanGambarLampiranTahunan(){
+  const hasil=[];
+  fotoTahunan.forEach(daftar=>{
+    const d=daftar||[];
+    hasil.push(...d.filter(f=>!f.pdf),...d.filter(f=>f.pdf));
+  });
+  return hasil;
+}
 function angkaSel(v){
+  /* Angka Indonesia: titik ribuan, koma desimal.
+     "1.500"=1500, "1.500.000", "Rp2.500"=2500, "1.500,25"=1500.25.
+     Titik desimal bukan ribuan ("1.5") tetap 1.5. */
   let t=String(v??"").trim().replace(/[^0-9,.\-]/g,"");
-  if(!t) return NaN;
+  if(!t||t==="-") return NaN;
   if(t.includes(",")) t=t.replace(/\./g,"").replace(",",".");
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,"");
   const n=parseFloat(t); return isNaN(n)?NaN:n;
 }
 function htmlTabelTahunan(t){
@@ -4038,15 +4158,16 @@ function htmlTabelTahunan(t){
 }
 function htmlGrafikTahunan(t){
   if(!t.grafik||!t.grafik.aktif) return "";
-  const kolLabel=Math.min(t.grafik.kolLabel||0,(t.sel[0]||[]).length-1);
-  const kolAngka=(t.grafik.kolAngka||[]).filter(k=>k!==kolLabel&&k<(t.sel[0]||[]).length);
+  const {kolLabel,kolAngka}=kolomGrafikTahunan(t);
   const data=(t.sel||[]).slice(1).map(r=>({label:r[kolLabel]||"",nilai:kolAngka.map(k=>angkaSel(r[k]))}))
     .filter(d=>d.label||d.nilai.some(n=>!isNaN(n)));
   const maks=Math.max(0,...data.flatMap(d=>d.nilai.filter(n=>!isNaN(n))));
-  const judul=`<p class="th-keterangan-gambar" data-di-tujuan="gambar:${t.id}">Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}</p>`;
+  /* Grafik invalid tidak diberi nomor Gambar dan tidak masuk Daftar
+     Gambar; hanya peringatan cara memperbaikinya. */
   if(!data.length||!kolAngka.length||maks<=0)
-    return `<div class="th-grafik"><p><i>Grafik belum dapat digambar: pilih kolom angka berisi nilai pada tabel.</i></p>${judul}</div>`;
-  const W=640,H=340,kiri=56,kanan=16,atas=34,bawah=64;
+    return `<div class="th-grafik"><p><i>Grafik belum dapat digambar: pilih kolom angka berisi nilai pada tabel.</i></p></div>`;
+  const judul=`<p class="th-keterangan-gambar" data-di-tujuan="gambar:${t.id}">Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}</p>`;
+  const W=640,H=322,kiri=56,kanan=16,atas=16,bawah=64;
   const lebarPlot=W-kiri-kanan, tinggiPlot=H-atas-bawah;
   const grup=lebarPlot/data.length, lebarBar=Math.min(34,(grup*0.72)/kolAngka.length);
   const warna=["#2e7d32","#f9a825","#1565c0","#c62828","#6a1b9a"];
@@ -4061,15 +4182,15 @@ function htmlGrafikTahunan(t){
       svg+=`<text x="${x0+j*lebarBar+lebarBar/2}" y="${y-3}" text-anchor="middle" font-size="10">${n}</text>`; });
     svg+=`<text x="${kiri+grup*i+grup/2}" y="${H-bawah+18}" text-anchor="middle" font-size="11">${esc(String(d.label).slice(0,18))}</text>`;
   });
-  kolAngka.forEach((k,j)=>{ const x=kiri+j*150;
-    svg+=`<rect x="${x}" y="8" width="12" height="12" fill="${warna[j%warna.length]}"/><text x="${x+16}" y="18" font-size="12">${esc((t.sel[0]||[])[k]||("Kolom "+(k+1)))}</text>`; });
   svg+="</svg>";
-  return `<div class="th-grafik">${svg}${judul}</div>`;
+  const legenda=`<div class="th-legenda">`+kolAngka.map((k,j)=>
+    `<span class="th-legenda-item"><span class="th-legenda-warna" style="background:${warna[j%warna.length]}"></span>${esc((t.sel[0]||[])[k]||("Kolom "+(k+1)))}</span>`).join("")+"</div>";
+  return `<div class="th-grafik">${legenda}${svg}${judul}</div>`;
 }
 function htmlTabelSubTahunan(sub){
   return tabelTahunan.filter(t=>t.sub===sub).map(htmlTabelTahunan).join("");
 }
-function adaDaftarTabel(){ return tabelTahunan.length>0; }
+function adaDaftarTabel(){ return tabelTampilTahunan().length>0; }
 function adaDaftarGambar(){
   return daftarGrafikTahunan().length>0
     ||fotoTahunan.some(d=>(d||[]).length>0);
@@ -4080,14 +4201,15 @@ function daftarTabelGambarHtml(){
      DAFTAR GAMBAR di Daftar Isi yang menunjuk halaman romawinya). */
   const entri=(judul,kunci)=>`<p class="di-sub"><span class="di-judul">${judul}</span><span class="di-titik" aria-hidden="true">${".".repeat(240)}</span><span class="di-nomor" data-di-nomor="${kunci}"></span></p>`;
   let hasil="";
-  if(tabelTahunan.length){
+  const tabelTampil=tabelTampilTahunan();
+  if(tabelTampil.length){
     hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-tabel">Daftar Tabel</p>`+
-      tabelTahunan.map(t=>entri(`Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}`,"tabel:"+t.id)).join("")+"</div>";
+      tabelTampil.map(t=>entri(`Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}`,"tabel:"+t.id)).join("")+"</div>";
   }
   const gambar=[];
   daftarGrafikTahunan().forEach(t=>gambar.push({teks:`Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}`,kunci:"gambar:"+t.id}));
   let n=jumlahGambarGrafik();
-  fotoTahunan.forEach(daftar=>(daftar||[]).forEach(f=>{ n++; gambar.push({teks:`Gambar ${n}. ${esc(f.ket||"")}`,kunci:"gambar-foto:"+n}); }));
+  urutanGambarLampiranTahunan().forEach(f=>{ n++; gambar.push({teks:`Gambar ${n}. ${esc(f.ket||"")}`,kunci:"gambar-foto:"+n}); });
   if(gambar.length){
     hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-gambar">Daftar Gambar</p>`+
       gambar.map(g=>entri(g.teks,g.kunci)).join("")+"</div>";
@@ -4113,7 +4235,13 @@ function ubahUkuranTabel(id,aksi){
   if(aksi==="baris+"&&t.sel.length<50) t.sel.push(Array(kolom).fill(""));
   if(aksi==="baris-"&&t.sel.length>1) t.sel.pop();
   if(aksi==="kolom+"&&kolom<12) t.sel.forEach(r=>r.push(""));
-  if(aksi==="kolom-"&&kolom>1) t.sel.forEach(r=>r.pop());
+  if(aksi==="kolom-"&&kolom>1){
+    t.sel.forEach(r=>r.pop());
+    /* Kolom label/angka grafik tidak boleh menunjuk kolom yang hilang. */
+    t.grafik=t.grafik||{aktif:false,judul:"",kolLabel:0,kolAngka:[]};
+    t.grafik.kolLabel=Math.max(0,Math.min(t.grafik.kolLabel||0,kolom-2));
+    t.grafik.kolAngka=(t.grafik.kolAngka||[]).filter(k=>k<kolom-1);
+  }
   renderEditorTabelTahunan(); generate(); jadwalSimpanProgres();
 }
 function renderEditorTabelTahunan(){
@@ -4121,6 +4249,10 @@ function renderEditorTabelTahunan(){
     const wadah=$("thTabelEditor-"+sub); if(!wadah) return;
     wadah.innerHTML=tabelTahunan.filter(t=>t.sub===sub).map(t=>{
       const kolom=(t.sel[0]||[]).length;
+      if(t.grafik){
+        t.grafik.kolLabel=Math.max(0,Math.min(t.grafik.kolLabel||0,Math.max(0,kolom-1)));
+        t.grafik.kolAngka=(t.grafik.kolAngka||[]).filter(k=>k>=0&&k<kolom);
+      }
       const opsiKolom=terpilih=>Array.from({length:kolom},(_,k)=>
         `<option value="${k}"${k===terpilih?" selected":""}>${esc((t.sel[0]||[])[k]||("Kolom "+(k+1)))}</option>`).join("");
       return `<div class="th-tabel-editor" data-tabel="${t.id}">
@@ -4146,6 +4278,9 @@ function renderEditorTabelTahunan(){
           `<label style="display:flex;gap:3px;align-items:center"><input type="checkbox" data-kolangka="${k}" style="width:auto"${(t.grafik?.kolAngka||[]).includes(k)?" checked":""}>${esc((t.sel[0]||[])[k]||("Kolom "+(k+1)))}</label>`).join("")}
       </div></div>`;
     }).join("");
+    /* Pilihan kolom label grafik memakai dropdown custom bertema
+       hijau seperti dropdown lain, bukan select bawaan Android. */
+    wadah.querySelectorAll('select[data-atur="kolLabel"]').forEach(sel=>buatDropdown(sel));
   });
 }
 function pasangEditorTabelTahunan(){
@@ -4174,7 +4309,30 @@ function pasangEditorTabelTahunan(){
 document.addEventListener("input",e=>{
   const ed=e.target.closest&&e.target.closest(".th-tabel-editor"); if(!ed) return;
   const t=tabelTahunan.find(x=>x.id===+ed.dataset.tabel); if(!t) return;
-  if(e.target.dataset.sel){ const [i,j]=e.target.dataset.sel.split(",").map(Number); t.sel[i][j]=e.target.value; }
+  if(e.target.dataset.sel){
+    const [i,j]=e.target.dataset.sel.split(",").map(Number);
+    t.sel[i][j]=e.target.value;
+    if(i===0){
+      /* Kepala tabel berubah: label dropdown kolom label dan label
+         centang kolom angka ikut saat itu juga, tanpa render ulang
+         editor (fokus ketik tidak hilang). */
+      const labelBaru=e.target.value||("Kolom "+(j+1));
+      const sel=ed.querySelector('select[data-atur="kolLabel"]');
+      if(sel&&sel.options[j]){
+        sel.options[j].textContent=labelBaru;
+        const dd=sel.closest(".dd");
+        if(dd) dd.querySelectorAll(".dd-opsi").forEach(o=>{
+          if(o.dataset.nilai===String(j)&&o.lastChild) o.lastChild.textContent=labelBaru;
+        });
+        segarkanLabelDropdown(sel);
+      }
+      const centang=ed.querySelector('input[data-kolangka="'+j+'"]');
+      const lab=centang&&centang.closest("label");
+      if(lab) [...lab.childNodes].forEach(n=>{
+        if(n.nodeType===3) n.nodeValue=labelBaru;
+      });
+    }
+  }
   else if(e.target.dataset.atur==="judul") t.judul=e.target.value;
   else if(e.target.dataset.atur==="grafikJudul"){ t.grafik=t.grafik||{}; t.grafik.judul=e.target.value; }
   generate(); jadwalSimpanProgres();
@@ -4192,6 +4350,30 @@ document.addEventListener("change",e=>{
   } else return;
   generate(); jadwalSimpanProgres();
 });
+/* TSV tempelan Excel: sel berisi tab/baris baru/tanda kutip dibungkus
+   tanda kutip ganda, kutip di dalam sel digandakan (""). Parser ini
+   menghormati bungkus itu; pemisah di dalam kutip bukan pemisah sel. */
+function parseTsvExcel(teks){
+  const baris=[]; let sel="",r=[],dalamKutip=false,awalSel=true;
+  const akhirSel=()=>{ r.push(sel); sel=""; awalSel=true; };
+  const akhirBaris=()=>{ akhirSel(); baris.push(r); r=[]; };
+  for(let i=0;i<teks.length;i++){
+    const c=teks[i];
+    if(dalamKutip){
+      if(c==='"'){
+        if(teks[i+1]==='"'){ sel+='"'; i++; }
+        else dalamKutip=false;
+      }else sel+=c;
+    }else if(c==='"'&&awalSel&&sel===""){
+      dalamKutip=true; awalSel=false;
+    }else if(c==="\t"){ akhirSel(); }
+    else if(c==="\r"){ if(teks[i+1]==="\n") i++; akhirBaris(); }
+    else if(c==="\n"){ akhirBaris(); }
+    else{ sel+=c; awalSel=false; }
+  }
+  if(sel!==""||r.length) akhirBaris();
+  return baris;
+}
 document.addEventListener("paste",e=>{
   const ed=e.target.closest&&e.target.closest(".th-tabel-editor");
   if(!ed||!e.target.dataset.sel) return;
@@ -4200,11 +4382,24 @@ document.addEventListener("paste",e=>{
   e.preventDefault();
   const t=tabelTahunan.find(x=>x.id===+ed.dataset.tabel); if(!t) return;
   const [awalI,awalJ]=e.target.dataset.sel.split(",").map(Number);
-  const baris=teks.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(r=>r.split("\t"));
-  const perluBaris=awalI+baris.length, perluKolom=awalJ+Math.max(...baris.map(r=>r.length));
-  while(t.sel.length<Math.min(50,perluBaris)) t.sel.push(Array((t.sel[0]||[]).length).fill(""));
-  t.sel.forEach(r=>{ while(r.length<Math.min(12,perluKolom)) r.push(""); });
-  baris.forEach((r,i)=>r.forEach((c,j)=>{ if(t.sel[awalI+i]) t.sel[awalI+i][awalJ+j]=c.trim(); }));
+  const baris=parseTsvExcel(teks);
+  if(!baris.length) return;
+  /* Jepit 50 baris x 12 kolom dan jaga tabel tetap persegi panjang:
+     baris yang lebih pendek dari yang lain diratakan, tempelan yang
+     meluber tepi dipotong, bukan membuat baris ragged. */
+  const jmlBaris=Math.min(50,Math.max(Math.min(t.sel.length,50),awalI+baris.length));
+  const jmlKolom=Math.min(12,Math.max(
+    Math.min(Math.max(0,...t.sel.map(r=>r.length)),12),
+    awalJ+Math.max(...baris.map(r=>r.length))));
+  t.sel=t.sel.slice(0,jmlBaris);
+  while(t.sel.length<jmlBaris) t.sel.push([]);
+  t.sel.forEach(r=>{
+    r.length=Math.min(r.length,jmlKolom);
+    while(r.length<jmlKolom) r.push("");
+  });
+  baris.forEach((r,i)=>r.forEach((c,j)=>{
+    if(awalI+i<jmlBaris&&awalJ+j<jmlKolom) t.sel[awalI+i][awalJ+j]=c.trim();
+  }));
   renderEditorTabelTahunan(); generate(); jadwalSimpanProgres();
 });
 
@@ -4312,7 +4507,7 @@ function generateTahunan(){
        lalu tiap dokumen PDF di laman tersendiri sesudahnya. */
     const foto=berkas.filter(f=>!f.pdf), pdf=berkas.filter(f=>f.pdf);
     const nomorGambar=new Map(); let hitungGambar=jumlahGambarGrafik();
-    fotoTahunan.forEach(d=>(d||[]).forEach(f=>nomorGambar.set(f,++hitungGambar)));
+    urutanGambarLampiranTahunan().forEach(f=>nomorGambar.set(f,++hitungGambar));
     const judul=`<p class="th-judul" style="text-align:center"><b>LAMPIRAN ${i+1}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}</b></p>`;
     let hasil="";
     if(foto.length){
@@ -4407,6 +4602,12 @@ async function generateTahunanAI(id,ulang=false){
   if(!s) return;
   const tahun=tahunTahunan();
   const kunci=($(id)?.value||"").trim();
+  /* Kolom berdefault (Kata Pengantar/1.1/1.2) boleh kosong: isinya
+     versi default. Kolom lain kosong = popup, tanpa fetch. */
+  if(!kunci&&!TH_DEFAULT[id]){
+    notifWebapp("Isi kata kunci kolom "+(s.no?s.no+" ":"")+s.judul+" dulu, baru tekan Generate");
+    return;
+  }
   const babTeks=s.bab==="V. RENCANA TINDAK LANJUT"?"V. RENCANA TINDAK LANJUT TAHUN "+(tahun+1):s.bab;
   try{
     const h=await aiJson(`Anda membantu penyuluh pertanian Indonesia menyusun Laporan Kinerja Akhir Tahun Penyuluh Pertanian Tahun Anggaran ${tahun} (SKP tahunan) di wilayah binaan ${rapiNama($("wilayah").value)}, Kecamatan ${kecProfil()}, Kabupaten ${kabProfil()}.
@@ -4784,7 +4985,7 @@ function judulLaporan(){
   const judul={"cpcl":"Laporan Pengawalan dan Pendampingan CPCL Bantuan Pemerintah",
     "diseminasi":"Laporan Kegiatan Tugas dan Fungsi Penyuluh Pertanian",
     "brigade":"Laporan Hasil Capaian Kinerja Penyuluh Pertanian (Kinerja Utama) Brigade Pangan","hortikultura":"Laporan Kegiatan Pendampingan Peningkatan Produksi Hortikultura","ltt":"Laporan Kegiatan Luas Tambah Tanam (LTT) Padi dan Jagung","lcs":"Laporan Penderasan Materi dan Informasi Pembangunan Pertanian (Diseminasi Informasi dan Klompencapir)","sp-alsintan":"Laporan Pendampingan Pemanfaatan Alsintan (Alat dan Mesin Pertanian)","sp-irigasi":"Laporan Pendampingan Irigasi Perpompaan/Perpipaan","sp-ternak":"Laporan Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak","sp-rdkk":"Laporan Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi","sp-csr":"Laporan Pendampingan Survey Lokasi Cetak Sawah Rakyat (CSR)","sp-statistik":"Jumlah Laporan Data Statistik Perkebunan","sp-verval":"Laporan Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Bersubsidi"}[kat]||"Laporan";
-  return judul+" "+bulan;
+  return (judul+" "+bulan).replace(/[\\/:*?"<>|]/g,"-");
 }
 function renderDokumenLcs(){
   const daftar=$("daftarDokumenLcs"); if(!daftar) return;
@@ -5028,7 +5229,7 @@ function simpanProgres(){
   WADAH_DINAMIS.forEach(id=>{
     const w=$(id); if(w) dinamis[id]=htmlWadahDinamis(w,daftarBerkas);
   });
-  const data={v:1,waktu:Date.now(),statis,dinamis,
+  const data={v:1,waktu:Date.now(),statis,dinamis,spPerKategori,
     ekstrakBulan:barisEkstrak.map(b=>b.bulan),tabelTahunan,idTabelBerikut};
   try{
     localStorage.setItem(PROGRES_KEY,JSON.stringify(data));
@@ -5056,6 +5257,44 @@ function terapkanStatisProgres(statis,lewati){
     }else el.value=v.nilai??"";
   });
 }
+/* Label unggah sesudah restore: berkas pulihan tidak ada di
+   input.files, jadi label "Belum ada foto dipilih" harus diganti
+   hitungan berkas yang benar-benar terlampir. */
+function segarkanLabelUnggahPulihan(){
+  const atur=(inp,jumlah,satuan)=>{
+    if(!inp||!jumlah) return;
+    const nama=inp.closest(".unggah")?.querySelector(".unggah-nama");
+    if(!nama) return;
+    nama.textContent="\u2713 "+jumlah+" "+satuan+" dipilih";
+    nama.classList.add("ada");
+  };
+  [["cp2Foto",fotoCpcl2],["verFoto",fotoVerval],["iriFoto",fotoIrigasi],
+   ["terFoto",fotoTernak],["als2Foto",fotoAls2],["ltt2Foto",fotoLtt2],
+   ["rdkk2Foto",fotoRdkk2]].forEach(([id,daftar])=>atur($(id),(daftar||[]).length,"foto"));
+  atur($("lcsDokumen"),halamanDokumenLcs.length,"file");
+  atur($("penDokumen"),halamanDokumenPen.length,"file");
+  atur($("ttdKoordinatorFile"),TTD.koordinator?1:0,"foto");
+  atur($("ttdPenyuluhFile"),TTD.penyuluh?1:0,"foto");
+  TH_LAMPIRAN.forEach((_,i)=>segarkanNamaUnggahLampiran(i));
+  const peta={ "d-foto":["foto",false], "d2-foto":["foto",true],
+    "l-foto-like":["fotoLike",false], "l-foto-komentar":["fotoKomentar",false],
+    "l-foto-share":["fotoShare",false], "p-foto-lapor":["fotoLapor",false],
+    "p-foto-like":["fotoLike",false], "p-foto-komen":["fotoKomen",false],
+    "p-foto-share":["fotoShare",false] };
+  WADAH_DINAMIS.forEach(id=>{
+    const w=$(id); if(!w) return;
+    w.querySelectorAll('input[type="file"]').forEach(inp=>{
+      const kunci=Object.keys(peta).find(k=>inp.classList.contains(k));
+      const box=inp.closest(".kegiatan");
+      if(!kunci||!box) return;
+      const [nama,banyak]=peta[kunci], nilai=box.dataset[nama]||"";
+      let jumlah=0;
+      if(banyak){ try{ jumlah=JSON.parse(nilai||"[]").length; }catch(e){} }
+      else if(nilai) jumlah=1;
+      atur(inp,jumlah,"foto");
+    });
+  });
+}
 function pulihkanProgres(){
   const diingat=muatProfilDiingat();
   let data=null,berkas=null;
@@ -5070,12 +5309,16 @@ function pulihkanProgres(){
     else if(statis.profil&&[...$("profil").options].some(o=>o.value===statis.profil.nilai))
       $("profil").value=statis.profil.nilai==="terkunci"?"baru":statis.profil.nilai;
     terapkanProfil();
+    if(data.spPerKategori&&typeof data.spPerKategori==="object")
+      spPerKategori=data.spPerKategori;
     if(statis.kategori&&[...$("kategori").options].some(o=>o.value===statis.kategori.nilai))
       $("kategori").value=statis.kategori.nilai;
     if(statis.versiLaporan) $("versiLaporan").value=statis.versiLaporan.nilai;
     gantiKategori();
     terapkanStatisProgres(statis,["profil","kategori","versiLaporan",
       ...($("profil").value==="terkunci"?KOLOM_PROFIL:[])]);
+    /* Kolom Surat Pernyataan pulihan adalah edit kategori aktif. */
+    simpanSpKategori($("kategori").value);
     ttdTempatManual=!!($("ttdTempat").value.trim()
       &&$("ttdTempat").value.trim()!==kecProfil());
     if($("profil").value==="terkunci"&&profilTerbuka){
@@ -5116,18 +5359,27 @@ function pulihkanProgres(){
   }
   if(!data&&diingat){ $("profil").value="terkunci"; terapkanProfil(); }
   unggahSemua();
+  /* Kontrol dinamis hasil pulihan kehilangan pembungkus custom-nya
+     (dilepas saat autosave): bangun ulang dropdown/kalender untuk
+     semua select dan input tanggal/bulan di form. */
+  document.querySelectorAll(".panel.form select").forEach(sel=>buatDropdown(sel));
+  document.querySelectorAll('.panel.form input[type="date"],.panel.form input[type="month"]')
+    .forEach(inp=>buatKalender(inp));
+  /* Tampilan kolom Metode lain mengikuti pilihan pulihan. */
+  document.querySelectorAll(".dis2-kegiatan").forEach(box=>{
+    const pilih=box.querySelector(".d2-metode-pilih"),
+          lain=box.querySelector(".d2-metode-lain");
+    if(pilih&&lain) lain.style.display=pilih.value==="lainnya"?"":"none";
+  });
+  segarkanLabelUnggahPulihan();
   /* Segarkan label dropdown/kalender custom mengikuti nilai pulihan. */
   ["bulan","alsTanggal","jabatan","thJenjang","hortiJumlahMateri"]
     .forEach(id=>{ const el=$(id);
       if(el) el.dispatchEvent(new Event("change",{bubbles:true})); });
-  /* Label dropdown profil disegarkan manual: event change-nya akan
-     menerapkan ulang profil tersimpan dan menimpa identitas pulihan. */
-  const ddProfil=$("profil").closest(".dd");
-  if(ddProfil){
-    const terpilih=$("profil").options[$("profil").selectedIndex];
-    const teks=ddProfil.querySelector(".dd-teks");
-    if(teks&&terpilih) teks.textContent=terpilih.textContent;
-  }
+  /* Label dropdown statis disegarkan manual tanpa event change:
+     change kategori/profil akan menerapkan ulang dan menimpa pulihan. */
+  ["kategori","versiLaporan","profil","jabatan","thJenjang","hortiJumlahMateri"]
+    .forEach(id=>segarkanLabelDropdown($(id)));
   pasangEditorTabelTahunan(); renderEditorTabelTahunan();
   generate();
   progresSiap=true;
@@ -5183,6 +5435,18 @@ document.addEventListener("change",e=>{
   }
   jadwalSimpanProgres();
 });
+document.addEventListener("change",e=>{
+  const pilih=e.target.closest&&e.target.classList&&
+    e.target.classList.contains("d2-metode-pilih")?e.target:null;
+  if(!pilih) return;
+  const box=pilih.closest(".dis2-kegiatan");
+  const lain=box&&box.querySelector(".d2-metode-lain");
+  if(lain){
+    lain.style.display=pilih.value==="lainnya"?"":"none";
+    if(pilih.value==="lainnya"&&progresSiap) lain.focus();
+  }
+  if(progresSiap) generate();
+});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter"||!progresSiap) return;
   const el=e.target;
@@ -5201,6 +5465,12 @@ document.addEventListener("click",e=>{
 window.addEventListener("pagehide",()=>{ if(progresSiap) simpanProgres(); });
 function simpan(){
   const data={}; FIELD.forEach(id=>{if($(id))data[id]=$(id).value;}); data.kegiatan=ambilKegiatan();
+  /* Profil terkunci (terbuka sesudah PIN) tidak ditulis polos ke
+     penyimpanan lama: nama/NIP dan kolom profil lain hanya hidup di
+     ingatan perangkat profil terkunci, sama seperti autosave progres. */
+  if($("profil")&&$("profil").value==="terkunci"){
+    [...KOLOM_PROFIL,"thProvinsi"].forEach(id=>delete data[id]);
+  }
   try{localStorage.setItem("skp-brigade",JSON.stringify(data));}catch(e){}
   jadwalSimpanProgres();
 }
@@ -5597,7 +5867,7 @@ function gambarBatasHalaman(){
        muat satu halaman, batas digeser ke sebelum blok (judul tabel
        ikut terbawa). Blok lebih tinggi dari satu halaman dibiarkan. */
     const blok=(daftarBlok||[])
-      .map(el=>({y:atas(el),bawah:atas(el)+tinggiEl(el)}))
+      .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el)}))
       .filter(b=>b.y>mulai+2&&b.bawah<akhir+2&&b.bawah-b.y<tinggiHalaman)
       .sort((a,c)=>a.y-c.y);
     let awalHal=mulai,penjaga=0;
@@ -5611,8 +5881,18 @@ function gambarBatasHalaman(){
           batas.push(yatim.y-6);
           awalHal=yatim.y;
         }else if(terpotong){
-          batas.push(terpotong.y-6);
-          awalHal=terpotong.y;
+          /* Batas sebelum blok ikut membawa judul yang langsung
+             mendahuluinya (judul tabel, judul subbab di atasnya),
+             supaya judul tidak yatim di dasar halaman sebelumnya. */
+          let yBatas=terpotong.y, n=terpotong.el&&terpotong.el.previousElementSibling;
+          while(n&&n.classList&&(n.classList.contains("th-judul-tabel")
+              ||n.classList.contains("th-judul"))){
+            if(atas(n)<=awalHal+2) break;
+            yBatas=atas(n);
+            n=n.previousElementSibling;
+          }
+          batas.push(yBatas-6);
+          awalHal=yBatas;
         }else{
           batas.push(calon);
           awalHal=calon;
@@ -5659,11 +5939,11 @@ function gambarBatasHalaman(){
        posisi batas yang sudah digeser ini. */
     bagian.forEach(b=>{
       b.batas=hitungBatas(b.mulai,b.akhir,
-        b.el?[...b.el.querySelectorAll(".th-judul,.th-judul-hal")]:[],
+        b.el?[...b.el.querySelectorAll(".th-judul,.th-judul-hal,.th-judul-tabel")]:[],
         /* Judul bab tahunan mulai halaman baru; Bab I (.th-bab-awal)
            mengikuti halaman SISTEMATIKA sesudah Daftar Isi. */
         b.el?[...b.el.querySelectorAll(".th-bab:not(.th-bab-awal)")]:[],
-        b.el?[...b.el.querySelectorAll(".th-tabel-data,.th-grafik,.th-judul-tabel")]:[]);
+        b.el?[...b.el.querySelectorAll(".th-tabel-data,.th-grafik")]:[]);
       b.jml=b.akhir>b.mulai?b.batas.length+1:0;
     });
     const halRomawi=bagian.filter(b=>b.gaya==="romawi")
@@ -5752,6 +6032,64 @@ new MutationObserver(jadwalBatasHalaman).observe(document.getElementById("lapora
   {childList:true,subtree:true,characterData:true});
 if(window.ResizeObserver) new ResizeObserver(jadwalBatasHalaman)
   .observe(document.getElementById("laporan"));
+/* Kunci Generate global: selama satu Generate berjalan (fetch AI),
+   semua tombol Generate/Generate Ulang/Ekstrak dimatikan dan klik
+   berikutnya ditolak, termasuk klik programatis pada tombol mati dan
+   pemanggilan fungsi langsung. Keadaan mati/nyala asli tiap tombol
+   dikembalikan sesudahnya. */
+let generateBerjalan=0;
+const keadaanTombolGenerate=new Map();
+function tombolGenerateSemua(){
+  return [...document.querySelectorAll("button")].filter(b=>
+    !b.classList.contains("btn-hapus")&&(
+      /Generate/.test(b.textContent||"")
+      ||b.classList.contains("btn-generate-ulang")
+      ||/^(generate|sesuaikan|susun|parafrase|ekstrakBulananAI)/
+        .test(b.getAttribute("onclick")||"")));
+}
+function kunciTombolGenerate(){
+  if(generateBerjalan++>0) return;
+  keadaanTombolGenerate.clear();
+  tombolGenerateSemua().forEach(b=>{
+    keadaanTombolGenerate.set(b,b.disabled);
+    b.disabled=true;
+  });
+}
+function lepasTombolGenerate(){
+  if(--generateBerjalan>0) return;
+  generateBerjalan=0;
+  keadaanTombolGenerate.forEach((mati,b)=>{
+    if(b.isConnected) b.disabled=mati;
+  });
+  keadaanTombolGenerate.clear();
+}
+["susunKalimat","sesuaikanMasalah","susunCpcl","susunDiseminasi",
+ "parafraseMateriDis2","generateHasilDis2","sesuaikanCpcl",
+ "generateHasilDiseminasi","generateHortikultura","generateAlsintanAI",
+ "generateHilirisasiAI","generateRdkkAI","generateRdkk2Uraian",
+ "generateRdkk2AI","generateLtt2AI","generateAlsintan2Uraian",
+ "generateAlsintan2AI","generateTernakAI","generateIrigasiAI",
+ "generateVervalAI","generateCpcl2AI","generateLtt",
+ "generateTahunanAI","ekstrakBulananAI"].forEach(nama=>{
+  const asli=window[nama];
+  if(typeof asli!=="function"||asli.__terkunciGenerate) return;
+  const bungkus=async function(...args){
+    if(generateBerjalan>0) return;
+    kunciTombolGenerate();
+    try{ return await asli.apply(this,args); }
+    finally{ lepasTombolGenerate(); }
+  };
+  bungkus.__terkunciGenerate=true;
+  window[nama]=bungkus;
+});
+document.addEventListener("click",e=>{
+  if(generateBerjalan<=0) return;
+  const btn=e.target.closest&&e.target.closest("button");
+  if(btn&&tombolGenerateSemua().includes(btn)){
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  }
+},true);
+
 pulihkanProgres();
 
 /* Tombol kosongkan cepat di samping Generate Ulang kolom tahunan:
@@ -5837,15 +6175,54 @@ document.addEventListener("click",e=>{
   if(cocok) setTimeout(()=>gulirPratinjauKe(cocok[1]),350);
 });
 
+/* Peristiwa GoatCounter diantre sampai count.js (async) siap, lalu
+   dikirim berurutan. Daerah saat halaman dibuka dan klik download
+   yang sangat cepat tidak lagi hilang karena pencatat belum dimuat.
+   Percobaan ulang berkala dibatasi +-30 detik. */
+const antreGoatCounter=[];
+let timerGoatCounter=null,percobaanGoatCounter=0;
+function cobaKirimGoatCounter(){
+  if(window.goatcounter&&typeof window.goatcounter.count==="function"){
+    while(antreGoatCounter.length){
+      try{ window.goatcounter.count(antreGoatCounter[0]); }
+      catch(e){ break; }
+      antreGoatCounter.shift();
+    }
+    if(!antreGoatCounter.length&&timerGoatCounter){
+      clearInterval(timerGoatCounter); timerGoatCounter=null;
+    }
+    return;
+  }
+  if(timerGoatCounter||!antreGoatCounter.length) return;
+  timerGoatCounter=setInterval(()=>{
+    if(++percobaanGoatCounter>150||!antreGoatCounter.length){
+      clearInterval(timerGoatCounter); timerGoatCounter=null; return;
+    }
+    cobaKirimGoatCounter();
+  },200);
+}
+function kirimGoatCounter(peristiwa,judul){
+  if(!timerGoatCounter) percobaanGoatCounter=0;
+  antreGoatCounter.push({path:peristiwa,title:judul,event:true,no_session:true});
+  cobaKirimGoatCounter();
+  return true;
+}
+window.addEventListener("load",cobaKirimGoatCounter);
+
 /* Tombol unduh aplikasi mengikuti perangkat: HP Android melihat APK,
    desktop melihat ekstensi Chrome + tutorialnya. Perangkat mobile
-   lain (mis. iPhone/iPad) tidak melihat tombol unduh apa pun. */
+   lain (mis. iPhone/iPad) tidak melihat tombol unduh apa pun.
+   iPadOS menyamar sebagai Macintosh: pointer kasar membedakannya dari
+   Mac sungguhan. Chrome Android mode desktop menyamar sebagai Linux
+   X11: pointer kasar + bukan Windows/Mac berarti Android, tombol APK
+   tetap tampil walau lebar layar kecil. */
 (function(){
   const ua=navigator.userAgent||"";
   const diAplikasi=/SKPGeneratorApp/i.test(ua);
-  const android=/Android/i.test(ua)&&!diAplikasi;
-  const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)
-    ||(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&innerWidth<=820);
+  const kasar=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+  const android=!diAplikasi&&(/Android/i.test(ua)
+    ||(kasar&&/Linux|X11/i.test(ua)&&!/Windows|Macintosh|Mac OS/i.test(ua)));
+  const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||kasar;
   const apk=document.getElementById("uaApk"),
         eks=document.getElementById("uaEkstensi"),
         tut=document.getElementById("uaTutorial");
@@ -5856,11 +6233,7 @@ document.addEventListener("click",e=>{
      Hanya jumlah klik, tanpa data pribadi, tanpa tampilan baru.
      Bila GoatCounter gagal dimuat, unduhan tetap berjalan seperti biasa. */
   function catatUnduh(peristiwa,judul){
-    try{
-      if(window.goatcounter&&typeof window.goatcounter.count==="function"){
-        window.goatcounter.count({path:peristiwa,title:judul,event:true,no_session:true});
-      }
-    }catch(e){}
+    try{ kirimGoatCounter(peristiwa,judul); }catch(e){}
   }
   apk.addEventListener("click",()=>catatUnduh("download-apk","Download APK SKP Generator"));
   eks.addEventListener("click",()=>catatUnduh("download-ekstensi","Download Ekstensi Chrome SKP Generator"));
@@ -5889,7 +6262,11 @@ document.addEventListener("click",e=>{
   const el=id=>document.getElementById(id);
   function slug(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
   function kirim(peristiwa,judul){
+    /* Antre sampai count.js siap (lihat kirimGoatCounter); true berarti
+       peristiwa diterima antrean, dedup daerah boleh ditandai. */
     try{
+      if(typeof kirimGoatCounter==="function")
+        return kirimGoatCounter(peristiwa,judul);
       if(window.goatcounter&&typeof window.goatcounter.count==="function"){
         window.goatcounter.count({path:peristiwa,title:judul,event:true,no_session:true});
         return true;
