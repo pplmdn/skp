@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generator Laporan Bulanan SKP</title>
+<title>SKP Generator</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f2f5f0;color:#222}
@@ -393,6 +393,7 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .th-hal-romawi{page:th-romawi}
   #laporan .th-hal-isi{page:th-isi}
   #laporan .th-lampiran{page:th-lampiran}
+  #laporan .th-lampiran-pdf-hal{break-before:page;page-break-before:always}
   @page th-sampul{@bottom-center{content:none}}
   @page th-romawi{@bottom-center{content:counter(page,lower-roman);
     font:11pt "Times New Roman",Times,serif;color:#000}}
@@ -482,20 +483,40 @@ button:disabled{opacity:.65;cursor:wait}
   /* Tombol unduh aplikasi di sisi kanan header: APK di HP,
      ekstensi Chrome + tutorial di desktop. Ringkas, tidak makan tempat. */
   .unduh-aplikasi{margin-left:auto;display:flex;flex-direction:column;
-    align-items:flex-end;gap:6px;flex:0 0 auto}
+    align-items:stretch;gap:4px;flex:0 0 auto}
   .unduh-aplikasi a.ua-tombol,.unduh-aplikasi button.ua-tombol{
-    display:inline-flex;align-items:center;gap:6px;background:#fff;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;
     color:#1b5e20;text-decoration:none;font-weight:bold;font-size:13px;
-    border:0;border-radius:999px;padding:7px 13px;cursor:pointer;
+    border:0;border-radius:999px;padding:6px 13px;cursor:pointer;line-height:1.25;
     box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}
   .unduh-aplikasi a.ua-tombol:hover,.unduh-aplikasi button.ua-tombol:hover{background:#e8f5e9}
+  /* Animasi tombol download: kilau cahaya menyapu cepat dari kiri
+     ke kanan, lalu jeda, berulang. */
+  .unduh-aplikasi a.ua-tombol{position:relative;overflow:hidden}
+  .unduh-aplikasi a.ua-tombol::after{content:"";position:absolute;
+    top:0;bottom:0;left:-70%;width:45%;pointer-events:none;
+    background:linear-gradient(105deg,transparent 0%,
+      rgba(255,202,40,.0) 20%,rgba(255,213,79,.55) 50%,
+      rgba(255,202,40,0) 80%,transparent 100%);
+    transform:skewX(-18deg);
+    animation:uaKilau 3.2s ease-in-out infinite}
+  @keyframes uaKilau{
+    0%{left:-70%}
+    28%{left:130%}
+    100%{left:130%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .unduh-aplikasi a.ua-tombol::after{animation:none}
+  }
   .unduh-aplikasi button.ua-tombol.ua-sekunder{background:rgba(255,255,255,.18);
     color:#fff;border:1px solid rgba(255,255,255,.5);box-shadow:none;
-    font-size:12px;padding:5px 11px}
+    font-size:12px;padding:4px 11px;line-height:1.25}
   .unduh-aplikasi button.ua-tombol.ua-sekunder:hover{background:rgba(255,255,255,.3)}
   @media (max-width:640px){
     .unduh-aplikasi a.ua-tombol{font-size:12px;padding:6px 10px}
   }
+  .unduh-aplikasi .ua-versi{font-size:11.5px;color:rgba(255,255,255,.85);
+    letter-spacing:.3px;text-align:center}
   @media print{ .unduh-aplikasi{display:none!important} }
 </style>
 </head>
@@ -511,16 +532,17 @@ button:disabled{opacity:.65;cursor:wait}
   </div>
 </div>
 <header>
-  <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#fff"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><path d="M24 42V24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 26C24 17 17 11 7 10c0 11 6 17 17 16z" fill="#c8e6c9"/><path d="M24 22c0-9 7-15 17-16 0 11-6 17-17 16z" fill="#ffca28"/><path d="M14 44h20" stroke="#ffe082" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div>
-    <h1>Generator Laporan Bulanan SKP</h1>
-    <p><span class="lencana">Versi 2.1.8</span>Cukup isi data bulan ini, laporan SKP langsung jadi dan siap disimpan sebagai PDF.</p>
+    <h1>SKP Generator</h1>
+    <p>Isi data, laporan jadi, siap PDF.</p>
   </div>
 
   <div class="unduh-aplikasi no-print" id="unduhAplikasi">
-    <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>⬇ Download APK</a>
-    <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>⬇ Download Ekstensi Chrome</a>
+    <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk" download>Download APK</a>
+    <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
+    <span class="ua-versi">Versi 2.1.9</span>
   </div>
 </header>
 <div class="wrap">
@@ -3785,21 +3807,24 @@ function generateTahunan(){
   const lampiran=TH_LAMPIRAN.map((nama,i)=>{
     const berkas=fotoTahunan[i]||[];
     if(!berkas.length) return "";
-    let isiLampiran="",grupFoto=[];
-    const tuangFoto=()=>{
-      if(!grupFoto.length) return;
-      isiLampiran+=`<div class="th-lampiran-foto-grid">`+
-        grupFoto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"></div>`).join("")+"</div>";
-      grupFoto=[];
-    };
-    berkas.forEach(f=>{
-      if(f.pdf){ tuangFoto();
-        isiLampiran+=`<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0"><embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p>`;
-      } else grupFoto.push(f);
+    /* Foto dan PDF boleh dicampur dalam satu lampiran, tetapi
+       halamannya dibedakan: semua foto di halaman lampiran di atas,
+       lalu tiap dokumen PDF di laman tersendiri sesudahnya. */
+    const foto=berkas.filter(f=>!f.pdf), pdf=berkas.filter(f=>f.pdf);
+    const judul=`<p class="th-judul" style="text-align:center"><b>LAMPIRAN ${i+1}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}</b></p>`;
+    let hasil="";
+    if(foto.length){
+      hasil+=`<div class="dis2-hal th-lampiran">`+judul+
+        `<div class="th-lampiran-foto-grid">`+
+        foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"></div>`).join("")+
+        "</div></div>";
+    }
+    pdf.forEach((f,j)=>{
+      hasil+=`<div class="dis2-hal th-lampiran th-lampiran-pdf-hal">`+
+        judul+
+        `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0"><embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p></div>`;
     });
-    tuangFoto();
-    return `<div class="dis2-hal th-lampiran"><p class="th-judul" style="text-align:center"><b>LAMPIRAN ${i+1}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}</b></p>`+
-      isiLampiran+"</div>";
+    return hasil;
   }).join("");
   $("laporan").innerHTML=`
   <div class="sampul-tahunan th-hal-sampul">
@@ -5140,7 +5165,8 @@ pulihkanProgres();
         eks=document.getElementById("uaEkstensi"),
         tut=document.getElementById("uaTutorial");
   if(android){ eks.style.display="none"; tut.style.display="none"; }
-  else if(!mobile){ apk.style.display="none"; }
+  else if(mobile){ apk.style.display="none"; eks.style.display="none"; tut.style.display="none"; }
+  else { apk.style.display="none"; }
   tut.addEventListener("click",()=>{
     notifWebapp("Tutorial memasang ekstensi Chrome:\n\n"
       +"1. Klik tombol Download Ekstensi Chrome, berkas ekstensi-chrome.zip akan terunduh.\n"
