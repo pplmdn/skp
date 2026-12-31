@@ -14,20 +14,51 @@
   header .lencana{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:1px 10px;font-weight:bold;margin-right:8px}
   .wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
   .panel{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-  /* Basis flex cukup ramping agar form dan pratinjau tetap sebaris
-     di panel sempit (~900px); sebelumnya pratinjau jatuh ke bawah
-     form dan sisi kanan panel tampak kosong. */
-  .form{flex:1 1 320px;max-width:500px;min-width:0}
-  .preview{flex:2 1 380px;min-width:0}
-  /* Desktop: pratinjau menempel dan bergulir sendiri, supaya bisa
-     mengikuti bagian yang sedang dikerjakan di form. */
-  /* Panel sempit pun form+pratinjau sebaris mulai ~700px, jadi
-     pratinjau menempel+bergulir sendiri dari lebar itu; sebelumnya
-     ambang 901px membuat panel sempit tidak punya container gulir
-     pratinjau dan klik kolom tidak menggulir apa pun. */
-  @media (min-width:701px){
+  /* Basis flex harus cukup ramping agar form dan pratinjau tetap
+     sebaris di panel Muse (~746px). Basis lama 320+380+gap+padding
+     = 748px, jadi di panel 746px pratinjau jatuh ke bawah form,
+     dianggap bertumpuk, dan gulir pratinjau mati total (terbukti
+     di Chromium asli). Basis 220+280 membuat sebaris mulai
+     ~561px; di layar lebar form tetap melebar sampai 500px. */
+  .form{flex:1 1 220px;max-width:500px;min-width:0}
+  .preview{flex:2 1 280px;min-width:0;max-width:100%}
+  /* Pratinjau tidak boleh kepotong di sisi kanan panel: isi laporan
+     selalu muat selebar panel pratinjau. Kata/angka panjang tanpa
+     jeda dipatahkan, gambar/tabel tidak meluber. Tabel landscape
+     LCS tetap bisa digulir mendatar di dalam #laporan sendiri. */
+  #laporan{max-width:100%;overflow-wrap:break-word}
+  #laporan p,#laporan td,#laporan th{overflow-wrap:anywhere}
+  #laporan img,#laporan svg,#laporan embed{max-width:100%}
+  #laporan table{max-width:100%}
+  /* Desktop/panel: pratinjau menempel dan bergulir sendiri,
+     supaya bisa mengikuti bagian yang sedang dikerjakan di form.
+     Ambangnya 561px mengikuti basis flex di atas; di bawah itu
+     (HP) form dan pratinjau bertumpuk dan tidak digulir otomatis. */
+  @media (min-width:561px){
+    /* Tinggi pratinjau DISINKRONKAN dengan area form yang terlihat:
+       height (bukan hanya max-height) setinggi layar dikurangi
+       padding wrap, jadi kotak pratinjau tidak menyusut berhenti
+       di akhir isi laporan menyisakan area kosong di bawahnya
+       sementara form di sampingnya lanjut ke bawah. */
     .preview{position:sticky;top:16px;align-self:flex-start;
-      max-height:calc(100vh - 32px);overflow-y:auto}
+      height:calc(100vh - 32px);height:calc(100dvh - 32px);
+      max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+      overflow-y:auto;overflow-x:hidden}
+  }
+  /* Panel Muse: iframe tingginya mengikuti isi dokumen (form
+     panjang), yang bergulir wadah panel di luar iframe, jadi
+     100vh di dalam iframe jauh lebih tinggi dari area yang
+     terlihat dan batas max-height di atas membuat kotak
+     pratinjau berhenti sebelum panel form berakhir. Pada
+     viewport setinggi itu pratinjau direntangkan setinggi
+     panel form (stretch sebaris), tanpa batas tinggi dan
+     tanpa gulir internal; gulir mengikuti kolom memakai
+     scrollIntoView ke wadah luar seperti sebelumnya. Layar
+     biasa (<1700px) tidak terpengaruh: tetap sticky setinggi
+     layar dengan gulir internal. */
+  @media (min-width:561px) and (min-height:1700px){
+    .preview{position:static;align-self:stretch;height:auto;
+      max-height:none;overflow-y:visible;overflow-x:hidden}
   }
   label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px}
   input,select,textarea{width:100%;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:14px;font-family:inherit}
@@ -95,6 +126,36 @@
   button.lipat-tombol{margin:0;padding:6px 14px;font-size:13px;flex:0 0 auto}
   .kegiatan.terlipat{padding:8px 10px}
   .kegiatan.terlipat .lipat-isi{display:none}
+  /* Panel form lipat per bab (2.6.5): tiap judul h2 di dalam form
+     kategori menjadi kepala bab dengan tombol Buka/Tutup; isi bab
+     di bawahnya dibungkus .bab-isi dan hanya disembunyikan
+     tampilannya saat terlipat. Isian, Generate, autosave, tabel,
+     dan lampiran tidak berubah karena semua kolom tetap di DOM.
+     Bagian atas panel (kategori, API key, bulan, profil) dan
+     Tanda Tangan + Simpan PDF tidak dilipat, selalu tampil. */
+  .bab-kepala{display:flex;align-items:flex-end;gap:8px;cursor:pointer;
+    border-bottom:2px solid #2e7d32}
+  .bab-kepala>h2{flex:1;min-width:0;border-bottom:0}
+  button.bab-tombol{margin:0 0 4px;padding:5px 12px;font-size:13px;
+    flex:0 0 auto;width:auto}
+  #formTahunan button.bab-tombol{width:auto}
+  .bab.terlipat .bab-isi{display:none}
+  /* Warna tombol lipat dibedakan jelas menurut keadaannya:
+     "Buka" (bab/kotak terlipat) hijau pekat teks putih,
+     "Tutup" (bab/kotak terbuka) merah lembut teks merah tua. */
+  .bab.terlipat button.bab-tombol,
+  .kegiatan.terlipat button.lipat-tombol{background:#2e7d32;color:#fff;
+    border:1px solid #2e7d32;font-weight:bold}
+  .bab.terlipat button.bab-tombol:hover,
+  .kegiatan.terlipat button.lipat-tombol:hover{background:#1b5e20;opacity:1}
+  .bab:not(.terlipat) button.bab-tombol,
+  .kegiatan:not(.terlipat) button.lipat-tombol{background:#f6e3e3;
+    color:#8e2f2f;border:1px solid #d8a7a7;font-weight:bold}
+  .bab:not(.terlipat) button.bab-tombol:hover,
+  .kegiatan:not(.terlipat) button.lipat-tombol:hover{background:#eecaca;
+    opacity:1}
+  #thEkstrakBox .bab-kepala{align-items:center}
+  #thEkstrakBox .bab-kepala>h2{margin:0}
   #laporan tr.sorot-baris td{background:#e8f5e9}
   #laporan tr{scroll-margin-top:18px}
   /* Laporan */
@@ -103,12 +164,11 @@
      kategori, termasuk poin bernomor Permasalahan/Tindak Lanjut yang
      sebelumnya tampil rata kiri. Pengecualian: judul halaman/tabel/
      keterangan gambar (tengah, aturan kelasnya lebih spesifik),
-     entri daftar isi/tabel/gambar dan daftar lampiran (kiri),
+     entri daftar isi/tabel/gambar (kiri),
      paragraf di dalam tabel dan blok tanda tangan (mengikuti selnya),
      serta gaya inline text-align yang memang disengaja. */
   #laporan p{text-align:justify}
   #laporan .di-bab,#laporan .di-sub{text-align:left}
-  #laporan .th-daftar-lampiran-hal p{text-align:left}
   #laporan table p{text-align:inherit}
   #laporan h3{text-align:center;margin:2px 0;font-size:16px;text-transform:uppercase}
   #laporan table{border-collapse:collapse;width:100%;margin:8px 0}
@@ -168,7 +228,8 @@
     header p{font-size:12px}
     .wrap{padding:10px;gap:10px}
     .panel{padding:12px}
-    .form,.preview{flex:1 1 100%;max-width:none;min-width:0}
+    /* Bertumpuk hanya di HP (<=560px, aturan di bawah); panel
+       561-640px tetap sebaris supaya pratinjau bisa mengikuti. */
     .row{flex-wrap:wrap}
     .row>div{flex:1 1 140px}
     input,select,textarea{font-size:16px}
@@ -186,6 +247,9 @@
     #laporan{overflow-x:auto;-webkit-overflow-scrolling:touch}
     #laporan table{min-width:480px}
     #laporan .ident,#laporan .ttd{min-width:0}
+  }
+  @media (max-width:560px){
+    .form,.preview{flex:1 1 100%;max-width:none;min-width:0}
   }
   /* Ukuran+orientasi halaman bawaan dikunci A4 portrait (2.6.3):
      tanpa size, pilihan orientasi di dialog cetak Chrome membalik
@@ -277,6 +341,8 @@
     #laporan .th-lampiran-pdf{margin:0!important}
     #laporan .th-lampiran-pdf embed{width:100%!important;
       height:235mm!important}
+    #laporan .th-lampiran-pdf-img{display:block;width:100%!important;
+      height:235mm!important;object-fit:contain;object-position:center}
     /* Popup PIN tidak ikut tercetak. */
     #popupPinLatar{display:none!important}
     #laporan .tabel-sisip tr,#laporan .tabel-bukti tr{
@@ -462,8 +528,8 @@ button:disabled{opacity:.65;cursor:wait}
      tampil utuh di luar grid. */
   #laporan .th-lampiran>.th-judul{margin:0 0 4px}
   #laporan .th-lampiran-foto-grid{display:grid;
-    grid-template-columns:repeat(2,1fr);gap:8px;border:0;margin:10px 0 12px}
-  #laporan .th-lampiran-foto{aspect-ratio:1/1;border:0;background:#fff;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;margin:10px 0 12px;max-width:100%}
+  #laporan .th-lampiran-foto{aspect-ratio:1/1;border:0;background:#fff;min-width:0;
     overflow:hidden;break-inside:avoid;page-break-inside:avoid}
   #laporan .th-lampiran-foto img{display:block;width:100%;height:100%;
     border:0;background:#fff;object-fit:cover;object-position:center}
@@ -478,7 +544,7 @@ button:disabled{opacity:.65;cursor:wait}
   /* Batas halaman pratinjau: dekorasi wadah, bukan isi dokumen; layar saja */
   .pratinjau-kertas{position:relative}
   .batas-halaman{position:absolute;inset:0;pointer-events:none;z-index:5}
-  .batas-halaman .bh-garis{position:absolute;left:-8px;right:-8px;border-top:2px dashed rgba(21,101,192,.55)}
+  .batas-halaman .bh-garis{position:absolute;left:0;right:0;border-top:2px dashed rgba(21,101,192,.55)}
   .batas-halaman .bh-label{position:absolute;right:0;top:-9px;background:#e3f2fd;color:#1565c0;
     font:11px Arial,Helvetica,sans-serif;padding:1px 8px;border-radius:999px;white-space:nowrap}
   #laporan .lampiran-dok{border-top:2px dashed rgba(21,101,192,.55)}
@@ -525,6 +591,42 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .th-hal-isi{page:th-isi}
   #laporan .th-lampiran{page:th-lampiran}
   #laporan .th-lampiran-pdf-hal{break-before:page;page-break-before:always}
+  /* Halaman dokumen PDF lampiran dirender jadi gambar (2.6.5):
+     <embed data:application/pdf> tampil kosong di panel, HP, dan
+     cetak, gambar halaman tampil di semua tempat. */
+  #laporan .th-lampiran-pdf-img{display:block;width:100%;height:auto;
+    margin:10px auto;background:#fff}
+  #laporan .th-lampiran-pdf-catatan{text-align:center;color:#555;
+    font-size:.92em;margin:6px 0}
+  /* Pengukuran nomor Daftar Isi/Tabel/Gambar pada lebar cetak
+     sebenarnya (180mm): kelas ini dipasang sesaat oleh
+     isiNomorDaftarIsiCetak() agar tata letak yang diukur sama
+     dengan hasil cetak/PDF, bukan lebar panel pratinjau yang
+     berubah-ubah dan membuat nomor kosong/meleset. Ukuran sampul,
+     grid foto, dan gambar PDF lampiran mengikuti aturan cetak. */
+  #laporan.ukur-cetak .sampul-tahunan{min-height:248mm;
+    padding:16mm 10mm 8mm;margin-bottom:0;border-bottom:0}
+  #laporan.ukur-cetak .st-judul{font-size:21px}
+  #laporan.ukur-cetak .st-logo{margin-top:96px}
+  #laporan.ukur-cetak .st-logo svg{width:158px;height:158px}
+  #laporan.ukur-cetak table.st-ident{width:min(560px,88%);
+    margin:104px auto 0 11%;font-size:15px}
+  #laporan.ukur-cetak .st-kaki{padding-top:72px;font-size:17px}
+  #laporan.ukur-cetak .dis2-hal{border-top:0}
+  #laporan.ukur-cetak .th-lampiran-foto-grid{
+    grid-template-columns:repeat(2,8.8cm);grid-auto-rows:8.8cm;
+    gap:0.4cm;justify-content:center}
+  #laporan.ukur-cetak .th-lampiran-foto{width:8.8cm;height:8.8cm}
+  #laporan.ukur-cetak .th-lampiran-foto img{width:8.8cm;height:8.8cm}
+  #laporan.ukur-cetak .th-lampiran-pdf-img{height:235mm;
+    object-fit:contain;object-position:center}
+  #laporan.ukur-cetak .di-sub{margin-left:20px}
+  /* Poin bernomor uraian tahunan (1.2 Tujuan Penyusunan Laporan):
+     daftar bernomor sungguhan dengan indent menggantung, bukan
+     paragraf rata kanan-kiri yang diawali angka. */
+  #laporan .th-poin-nomor{margin:6px 0 10px 30px;padding:0}
+  #laporan .th-poin-nomor li{text-align:justify;margin:5px 0;
+    padding-left:8px;line-height:1.5}
   @page th-sampul{size:A4 portrait;margin:18mm 15mm;@bottom-center{content:none}}
   @page th-romawi{size:A4 portrait;margin:18mm 15mm;@bottom-center{content:counter(page,lower-roman);
     font:11pt "Times New Roman",Times,serif;color:#000}}
@@ -714,7 +816,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.4</span>
+    <span class="ua-versi">Versi 2.6.5</span>
   </div>
 </header>
 <div class="wrap">
@@ -2201,7 +2303,7 @@ function gantiKategori(){
     simpanSpKategori(k);
   const adaVersi2=["sp-alsintan","sp-hilirisasi","sp-rdkk"].includes(k);
   const sel=$("versiLaporan"), sebelum=sel.value;
-  sel.innerHTML = k==="tahunan"
+  sel.innerHTML = (k==="tahunan")
     ? `<option value="laporan">Versi 1 - Laporan Kegiatan</option>`
     : k.startsWith("sp-")
     ? `<option value="surat">Surat Pernyataan (tidak dilaksanakan)</option>`+(adaVersi2?`<option value="versi2">Versi 1 - Laporan Kegiatan</option>`:"")+((k==="sp-rdkk"||k==="sp-alsintan")?`<option value="versi3">Versi 2 - Laporan Kegiatan</option>`:"")+((k==="sp-ternak"||k==="sp-irigasi"||k==="sp-verval")?`<option value="versi3">Versi 1 - Laporan Kegiatan</option>`:"")
@@ -2229,7 +2331,7 @@ function gantiKategori(){
   $("formVerval").style.display=$("versiLaporan").value==="versi3"&&k==="sp-verval"?"":"none";
   $("formTahunan").style.display=k==="tahunan"?"":"none";
   /* Laporan tahunan memakai Tahun Anggaran sendiri; Bulan Laporan hanya untuk kategori bulanan. */
-  $("wrapBulanLaporan").style.display=k==="tahunan"?"none":"";
+  $("wrapBulanLaporan").style.display=(k==="tahunan")?"none":"";
   $("formSuratPernyataan").style.display=surat&&k!=="tahunan"?"":"none";
   if(spPerKategori[k]){
     $("spIndikator").value=spPerKategori[k].indikator;
@@ -4673,8 +4775,24 @@ async function pdfIsiHalaman(halaman,objek,nomorHalaman){
     if(o&&o.stream)
       isi+=pdfLatin1(await pdfDecodeStream(o.dict,o.stream))+"\n";
   }
-  const items=[],gambar=[];
+  const items=[],gambar=[],lukisan=[];
   let ctm=[1,0,0,1,0,0]; const tumpukan=[];
+  /* Keadaan grafis untuk menggambar ulang halaman (lampiran PDF):
+     warna isi/garis, tebal garis, dash, ujung/sudut garis, mode
+     render teks, dan jalur vektor yang sedang dibangun. Tabel PDF
+     ekspor SPH/mPDF seluruhnya garis m/l/S + isian sel re/f;
+     tanpa jalur ini tabel hilang/rusak di pratinjau walau teksnya
+     terbaca. Lukisan dicatat berurutan sesuai arus isi supaya
+     isian sel putih tidak menimpa teks di atasnya. */
+  let warnaIsi="rgb(0,0,0)",warnaGaris="rgb(0,0,0)",tebalGaris=1,
+      dashGaris=[],faseDash=0,ujungGaris=0,sudutGaris=0,modeRenderTeks=0;
+  let jalur=[],titikKini=null,klipBerikut=false;
+  const titik=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];
+  const skalaCtm=()=>Math.sqrt(Math.abs(ctm[0]*ctm[3]-ctm[1]*ctm[2]))||1;
+  const warnaRgb=(r,g,b)=>"rgb("+[r,g,b]
+    .map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(",")+")";
+  const warnaCmyk=(c,m,y,k)=>warnaRgb(1-Math.min(1,c+k),
+    1-Math.min(1,m+k),1-Math.min(1,y+k));
   let tm=[1,0,0,1,0,0], tlm=tm.slice();
   let font=null, ukuran=10, leading=12, skalaX=100, jarakKata=0;
   const tumpuk=[];
@@ -4689,13 +4807,24 @@ async function pdfIsiHalaman(halaman,objek,nomorHalaman){
     items.push({str:teks,x,y,
       lebar:Math.abs(lebarTeks*ctm[0])||lebarTeks,
       tinggi:Math.abs(ukuran*ctm[3])||ukuran});
+    if(modeRenderTeks!==3)
+      lukisan.push({jenis:"teks",str:teks,x,y,
+        tinggi:Math.abs(ukuran*ctm[3])||ukuran,warna:warnaIsi});
     tm=pdfKaliMatriks([1,0,0,1,lebarTeks,0],tm);
   };
   for(const tok of pdfTokenIsi(isi)){
     if(tok.t!=="op"){ tumpuk.push(tok); continue; }
     const op=tok.v;
-    if(op==="q") tumpukan.push(ctm.slice());
-    else if(op==="Q") ctm=tumpukan.pop()||[1,0,0,1,0,0];
+    if(op==="q") tumpukan.push({ctm:ctm.slice(),warnaIsi,warnaGaris,
+      tebalGaris,dashGaris:dashGaris.slice(),faseDash,ujungGaris,sudutGaris});
+    else if(op==="Q"){
+      const simpan=tumpukan.pop();
+      if(simpan){ ctm=simpan.ctm; warnaIsi=simpan.warnaIsi;
+        warnaGaris=simpan.warnaGaris; tebalGaris=simpan.tebalGaris;
+        dashGaris=simpan.dashGaris; faseDash=simpan.faseDash;
+        ujungGaris=simpan.ujungGaris; sudutGaris=simpan.sudutGaris; }
+      else ctm=[1,0,0,1,0,0];
+    }
     else if(op==="cm"){
       const m=[angka(6),angka(5),angka(4),angka(3),angka(2),angka(1)];
       ctm=pdfKaliMatriks(ctm,m);
@@ -4742,13 +4871,85 @@ async function pdfIsiHalaman(halaman,objek,nomorHalaman){
         const xs=titik.map(t=>t[0]),ys=titik.map(t=>t[1]);
         const x0=Math.min(...xs),y0=Math.min(...ys);
         const lebar=Math.max(...xs)-x0,tinggi=Math.max(...ys)-y0;
-        if(lebar>=24&&tinggi>=24)
+        if(lebar>=24&&tinggi>=24){
           gambar.push({halaman:nomorHalaman,x:x0,y:y0,lebar,tinggi,data});
+          lukisan.push({jenis:"gambar",x:x0,y:y0,lebar,tinggi,data});
+        }
       }
+    }
+    else if(op==="rg") warnaIsi=warnaRgb(angka(3),angka(2),angka(1));
+    else if(op==="RG") warnaGaris=warnaRgb(angka(3),angka(2),angka(1));
+    else if(op==="g") warnaIsi=warnaRgb(angka(1),angka(1),angka(1));
+    else if(op==="G") warnaGaris=warnaRgb(angka(1),angka(1),angka(1));
+    else if(op==="k")
+      warnaIsi=warnaCmyk(angka(4),angka(3),angka(2),angka(1));
+    else if(op==="K")
+      warnaGaris=warnaCmyk(angka(4),angka(3),angka(2),angka(1));
+    else if(op==="sc"||op==="scn"||op==="SC"||op==="SCN"){
+      const n=tumpuk.filter(t=>t.t==="angka").map(t=>t.v);
+      const warna=n.length>=4?warnaCmyk(...n.slice(-4))
+        :n.length===3?warnaRgb(...n)
+        :n.length===1?warnaRgb(n[0],n[0],n[0]):null;
+      if(warna){
+        if(op==="sc"||op==="scn") warnaIsi=warna; else warnaGaris=warna;
+      }
+    }
+    else if(op==="w") tebalGaris=angka(1);
+    else if(op==="J") ujungGaris=angka(1);
+    else if(op==="j") sudutGaris=angka(1);
+    else if(op==="d"){
+      const mulai=tumpuk.map(t=>t.t).lastIndexOf("[");
+      dashGaris=mulai>=0
+        ?tumpuk.slice(mulai+1).filter(t=>t.t==="angka").map(t=>t.v):[];
+      faseDash=angka(1);
+    }
+    else if(op==="Tr") modeRenderTeks=angka(1);
+    else if(op==="m"){
+      titikKini=titik(angka(2),angka(1));
+      jalur.push({t:"m",p:[titikKini]});
+    }
+    else if(op==="l"){
+      titikKini=titik(angka(2),angka(1));
+      jalur.push({t:"l",p:[titikKini]});
+    }
+    else if(op==="c"){
+      const p=[titik(angka(6),angka(5)),titik(angka(4),angka(3)),
+        titik(angka(2),angka(1))];
+      titikKini=p[2]; jalur.push({t:"c",p});
+    }
+    else if(op==="v"){
+      const p=[titikKini||titik(angka(4),angka(3)),
+        titik(angka(4),angka(3)),titik(angka(2),angka(1))];
+      titikKini=p[2]; jalur.push({t:"c",p});
+    }
+    else if(op==="y"){
+      const p=[titik(angka(4),angka(3)),titik(angka(2),angka(1)),
+        titik(angka(2),angka(1))];
+      titikKini=p[2]; jalur.push({t:"c",p});
+    }
+    else if(op==="h") jalur.push({t:"h",p:[]});
+    else if(op==="re"){
+      const x=angka(4),y=angka(3),w=angka(2),h=angka(1);
+      jalur.push({t:"m",p:[titik(x,y)]},{t:"l",p:[titik(x+w,y)]},
+        {t:"l",p:[titik(x+w,y+h)]},{t:"l",p:[titik(x,y+h)]},
+        {t:"h",p:[]});
+      titikKini=titik(x,y);
+    }
+    else if(op==="W"||op==="W*") klipBerikut=true;
+    else if(["S","s","f","F","f*","B","B*","b","b*","n"].includes(op)){
+      if(jalur.length&&op!=="n")
+        lukisan.push({jenis:"jalur",jalur,
+          isi:["f","F","f*","B","B*","b","b*"].includes(op)?warnaIsi:null,
+          garis:["S","s","B","B*","b","b*"].includes(op)?warnaGaris:null,
+          genap:op.endsWith("*"),tutup:["s","b","b*"].includes(op),
+          tebal:Math.max(0.1,tebalGaris*skalaCtm()),
+          dash:dashGaris.map(v=>v*skalaCtm()),fase:faseDash*skalaCtm(),
+          ujung:ujungGaris,sudut:sudutGaris,klip:klipBerikut});
+      jalur=[]; titikKini=null; klipBerikut=false;
     }
     tumpuk.length=0;
   }
-  return {items,gambar};
+  return {items,gambar,lukisan};
 }
 async function bacaPdfSisipBawaan(file){
   const bytes=new Uint8Array(await file.arrayBuffer());
@@ -5316,11 +5517,21 @@ function normalFotoLampiran(x){
   if(!x) return null;
   if(typeof x==="string")
     return {data:x,pdf:x.startsWith("data:application/pdf"),nama:"",ket:""};
-  if(!x.data) return null;
-  return {data:x.data,pdf:!!x.pdf,nama:x.nama||"",ket:x.ket||""};
+  if(!x.data&&!(x.pdf&&Array.isArray(x.halaman)&&x.halaman.length))
+    return null;
+  /* Objek yang sama dipertahankan (bukan salinan): hasil render
+     halaman PDF yang dipasang belakangan harus melekat pada berkas
+     di daftar asal supaya ikut autosave dan tidak dirender ulang. */
+  x.data=x.data||""; x.pdf=!!x.pdf; x.nama=x.nama||""; x.ket=x.ket||"";
+  return x;
 }
 function daftarFotoLampiran(daftar){
-  return (daftar||[]).map(normalFotoLampiran).filter(Boolean);
+  if(!Array.isArray(daftar)) return [];
+  for(let i=daftar.length-1;i>=0;i--){
+    const n=normalFotoLampiran(daftar[i]);
+    if(n) daftar[i]=n; else daftar.splice(i,1);
+  }
+  return daftar;
 }
 async function bacaBerkasLampiran(f){
   if(f.type==="application/pdf"){
@@ -5331,6 +5542,195 @@ async function bacaBerkasLampiran(f){
   if(!String(f.type||"").startsWith("image/")) return null;
   const data=await kecilkanFotoLampiran(f);
   return data?{data,pdf:false,nama:f.name,ket:""}:null;
+}
+/* ===== Halaman dokumen PDF lampiran sebagai gambar =====
+   Lampiran PDF tahunan/bulanan semula disematkan dengan
+   <embed src="data:application/pdf;base64,..."> dan tampil kosong
+   di pratinjau panel, HP/APK, dan hasil cetak. Sekarang tiap
+   halaman PDF dirender jadi gambar seperti lampiran Klompencapir:
+   pdf.js dulu (akurat), pembaca PDF bawaan sebagai cadangan bila
+   CDN terblokir (panel), embed hanya cadangan terakhir. Hasil
+   render disimpan di f.halaman dan ikut autosave; PDF lama dari
+   autosave dirender belakangan saat pratinjau dibuat. */
+const pdfLampiranProses=new WeakSet(), pdfLampiranGagal=new WeakSet();
+function dataUrlKeBytes(dataUrl){
+  const koma=String(dataUrl||"").indexOf(",");
+  if(koma<0) throw new Error("data PDF tidak valid");
+  const biner=atob(String(dataUrl).slice(koma+1));
+  const bytes=new Uint8Array(biner.length);
+  for(let i=0;i<biner.length;i++) bytes[i]=biner.charCodeAt(i);
+  return bytes;
+}
+async function halamanPdfJsKeGambar(bytes){
+  const pdfjs=await muatPdfjs();
+  const pdf=await pdfjs.getDocument({data:bytes}).promise;
+  const halaman=[];
+  for(let n=1;n<=Math.min(pdf.numPages,100);n++){
+    const page=await pdf.getPage(n);
+    const viewport=page.getViewport({scale:2.6});
+    const kanvas=document.createElement("canvas");
+    kanvas.width=viewport.width; kanvas.height=viewport.height;
+    const ctx=kanvas.getContext("2d");
+    if(!ctx) throw new Error("kanvas tidak tersedia");
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,kanvas.width,kanvas.height);
+    await page.render({canvasContext:ctx,viewport}).promise;
+    halaman.push({gambar:await kompresDataUrl(
+      kanvas.toDataURL("image/jpeg",0.8),2000,420000),
+      landscape:kanvas.width>kanvas.height});
+  }
+  if(!halaman.length) throw new Error("halaman PDF tidak ditemukan");
+  return halaman;
+}
+function pdfMediaBox(halaman,objek){
+  let dict=halaman.dict,jaga=0;
+  while(dict&&jaga++<12){
+    const m=/\/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/.exec(dict);
+    if(m) return {lebar:Math.abs(+m[3]-+m[1])||595,
+      tinggi:Math.abs(+m[4]-+m[2])||842};
+    const induk=pdfRefDari(dict,"Parent");
+    dict=induk&&objek.has(induk)?objek.get(induk).dict:"";
+  }
+  return {lebar:595,tinggi:842};
+}
+async function halamanPdfBawaanKeGambar(bytes){
+  if(pdfLatin1(bytes.slice(0,1024)).indexOf("%PDF")<0)
+    throw new Error("berkas bukan PDF yang valid");
+  if(/\/Encrypt\b/.test(pdfLatin1(bytes)))
+    throw new Error("PDF terkunci kata sandi");
+  const objek=await pdfObjekSemua(bytes);
+  const halamanObj=pdfDaftarHalaman(objek).slice(0,100);
+  if(!halamanObj.length) throw new Error("halaman PDF tidak ditemukan");
+  const halaman=[]; let adaIsi=false;
+  for(let i=0;i<halamanObj.length;i++){
+    const kotak=pdfMediaBox(halamanObj[i],objek);
+    const isi=await pdfIsiHalaman(halamanObj[i],objek,i);
+    if(isi.items.length||isi.gambar.length
+      ||(isi.lukisan&&isi.lukisan.length)) adaIsi=true;
+    /* Skala cukup besar supaya garis tabel tipis (0,283pt pada
+       ekspor SPH) dan huruf kecil sel tetap terbaca sesudah
+       dikompres; pengaman ukuran PDF hasil tetap bekerja. */
+    const skala=2200/Math.max(kotak.lebar,kotak.tinggi);
+    const kanvas=document.createElement("canvas");
+    kanvas.width=Math.max(1,Math.round(kotak.lebar*skala));
+    kanvas.height=Math.max(1,Math.round(kotak.tinggi*skala));
+    const ctx=kanvas.getContext("2d");
+    if(!ctx) throw new Error("kanvas tidak tersedia");
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,kanvas.width,kanvas.height);
+    const gambarKeKanvas=async g=>{
+      const img=await new Promise(res=>{
+        const im=new Image(); let selesai=false;
+        const akhiri=v=>{if(!selesai){selesai=true;res(v);}};
+        im.onload=()=>akhiri(im); im.onerror=()=>akhiri(null);
+        setTimeout(()=>akhiri(null),4000); im.src=g.data;
+      });
+      if(img) ctx.drawImage(img,g.x*skala,
+        (kotak.tinggi-g.y-g.tinggi)*skala,
+        g.lebar*skala,g.tinggi*skala);
+    };
+    if(isi.lukisan&&isi.lukisan.length){
+      /* Urutan arus isi dipertahankan: isian sel, garis tabel,
+         gambar, dan teks digambar persis seperti di PDF-nya. */
+      for(const l of isi.lukisan){
+        if(l.jenis==="gambar"){ await gambarKeKanvas(l); continue; }
+        if(l.jenis==="teks"){
+          ctx.fillStyle=l.warna||"#000"; ctx.textBaseline="alphabetic";
+          const ukuran=Math.max(6,(l.tinggi||10)*skala);
+          ctx.font=ukuran+"px 'Times New Roman',Times,serif";
+          ctx.fillText(l.str,l.x*skala,(kotak.tinggi-l.y)*skala);
+          continue;
+        }
+        const X=p=>p[0]*skala, Y=p=>(kotak.tinggi-p[1])*skala;
+        ctx.beginPath();
+        for(const seg of l.jalur){
+          if(seg.t==="m") ctx.moveTo(X(seg.p[0]),Y(seg.p[0]));
+          else if(seg.t==="l") ctx.lineTo(X(seg.p[0]),Y(seg.p[0]));
+          else if(seg.t==="c") ctx.bezierCurveTo(
+            X(seg.p[0]),Y(seg.p[0]),X(seg.p[1]),Y(seg.p[1]),
+            X(seg.p[2]),Y(seg.p[2]));
+          else if(seg.t==="h") ctx.closePath();
+        }
+        if(l.tutup) ctx.closePath();
+        if(l.isi){
+          ctx.fillStyle=l.isi;
+          ctx.fill(l.genap?"evenodd":"nonzero");
+        }
+        if(l.garis){
+          ctx.strokeStyle=l.garis;
+          ctx.lineWidth=Math.max(1,(l.tebal||1)*skala);
+          ctx.lineCap=["butt","round","square"][l.ujung]||"butt";
+          ctx.lineJoin=["miter","round","bevel"][l.sudut]||"miter";
+          if(ctx.setLineDash)
+            ctx.setLineDash((l.dash||[]).map(v=>v*skala));
+          ctx.lineDashOffset=(l.fase||0)*skala;
+          ctx.stroke();
+          if(ctx.setLineDash) ctx.setLineDash([]);
+        }
+      }
+    }else{
+      for(const g of isi.gambar) await gambarKeKanvas(g);
+      ctx.fillStyle="#000"; ctx.textBaseline="alphabetic";
+      for(const it of isi.items){
+        const ukuran=Math.max(6,(it.tinggi||10)*skala);
+        ctx.font=ukuran+"px 'Times New Roman',Times,serif";
+        ctx.fillText(it.str,it.x*skala,(kotak.tinggi-it.y)*skala);
+      }
+    }
+    halaman.push({gambar:await kompresDataUrl(
+      kanvas.toDataURL("image/jpeg",0.82),2000,420000),
+      landscape:kotak.lebar>kotak.tinggi});
+  }
+  if(!adaIsi) throw new Error("isi halaman PDF tidak terbaca");
+  return halaman;
+}
+async function renderHalamanPdfLampiran(bytes){
+  try{ return await halamanPdfJsKeGambar(bytes); }
+  catch(e){ return await halamanPdfBawaanKeGambar(bytes); }
+}
+function siapkanHalamanPdfLampiran(f){
+  if(!f||!f.pdf) return;
+  /* Render lama (sebelum jalur vektor tabel digambar) yang PDF
+     aslinya masih ada dirender ulang; yang aslinya sudah dilepas
+     tidak bisa dipulihkan dari gambarnya, berkasnya perlu
+     diunggah ulang sekali. */
+  if(Array.isArray(f.halaman)&&f.halaman.length
+    &&(f.renderVersi>=2||!String(f.data||"").startsWith("data:application/pdf")))
+    return;
+  if(pdfLampiranProses.has(f)||pdfLampiranGagal.has(f)) return;
+  if(!String(f.data||"").startsWith("data:application/pdf")){
+    pdfLampiranGagal.add(f); return;
+  }
+  pdfLampiranProses.add(f);
+  Promise.resolve().then(()=>renderHalamanPdfLampiran(dataUrlKeBytes(f.data)))
+  .then(halaman=>{
+    f.halaman=halaman; f.renderVersi=2;
+    /* Gambar halaman menggantikan berkas PDF asli di simpanan
+       supaya autosave tidak dobel besar dan cepat menembus kuota. */
+    f.data="";
+    pdfLampiranProses.delete(f);
+    generate(); jadwalSimpanProgres();
+  }).catch(()=>{
+    pdfLampiranProses.delete(f);
+    pdfLampiranGagal.add(f);
+    generate();
+  });
+}
+function htmlLembarPdfLampiran(f,kelasLembar,kepalaHtml,keteranganHtml){
+  siapkanHalamanPdfLampiran(f);
+  if(Array.isArray(f.halaman)&&f.halaman.length){
+    return f.halaman.map((h,j)=>
+      `<div class="${kelasLembar}">`+kepalaHtml+
+      `<img class="th-lampiran-pdf-img" src="${h.gambar}">`+
+      (j===0?keteranganHtml:"")+"</div>").join("");
+  }
+  const catatan=pdfLampiranGagal.has(f)
+    ? "Dokumen PDF terlampir"+(f.nama?(": "+esc(f.nama)):"")+
+      ". Tampilan halamannya tidak dapat dibuat di perangkat ini."
+    : "Menyiapkan tampilan halaman dokumen PDF…";
+  return `<div class="${kelasLembar}">`+kepalaHtml+
+    (f.data?`<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0">`+
+      `<embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p>`:"")+
+    `<p class="th-lampiran-pdf-catatan">${catatan}</p>`+
+    keteranganHtml+"</div>";
 }
 function htmlDokumentasiBulanan(daftar){
   const berkas=daftarFotoLampiran(daftar);
@@ -5348,11 +5748,10 @@ function htmlDokumentasiBulanan(daftar){
       `</div></div>`;
   }
   pdf.forEach(f=>{
-    hasil+=`<div class="dis2-hal lampiran-foto-hal lampiran-foto-pdf-hal">`+
-      `<p style="text-align:center"><b>DOKUMENTASI</b></p>`+
-      `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0">`+
-      `<embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p>`+
-      `<p class="th-keterangan-gambar">Gambar ${nomor.get(f)}. ${esc(f.ket||"")}</p></div>`;
+    hasil+=htmlLembarPdfLampiran(f,
+      "dis2-hal lampiran-foto-hal lampiran-foto-pdf-hal",
+      `<p style="text-align:center"><b>DOKUMENTASI</b></p>`,
+      `<p class="th-keterangan-gambar">Gambar ${nomor.get(f)}. ${esc(f.ket||"")}</p>`);
   });
   return hasil;
 }
@@ -6320,14 +6719,51 @@ const TH_LAMPIRAN=["Lampiran Data Kelembagaan Petani", "Dokumentasi Kegiatan Pen
 let fotoTahunan=[[],[],[],[],[]];
 let tabelTahunan=[];
 let idTabelBerikut=1;
-/* Urutan dokumen tabel tahunan: subbab 3.1, 3.2, 3.3, 3.4 (3.4 hanya
-   bila saklarnya hidup), di dalam subbab urutan buat. Tabel subbab
-   yang saklarnya mati tidak tampil, tidak masuk Daftar, dan tidak
-   memakan nomor. */
+/* Urutan dokumen tabel tahunan mengikuti urutan subbab laporan:
+   2.2, 3.1, 3.2, 3.3, 3.4 (3.4 hanya bila saklarnya hidup), 4.2, V.
+   Di dalam subbab urutan buat. Tabel subbab yang saklarnya mati
+   tidak tampil, tidak masuk Daftar, dan tidak memakan nomor.
+   Preset opsional (adopsi laporan tahunan per indikator): rekap
+   kegiatan di 2.2, capaian triwulan di 3.1, inovasi di 3.3,
+   kendala per lokasi di 4.2, rencana tahun berikutnya di V. */
+const TH_SUB_TABEL=["th22","th31","th32","th33","th34","th42","th5"];
 function tabelTampilTahunan(){
   const tampil=daftarSubTahunan().map(x=>x.id);
-  return ["th31","th32","th33","th34"].filter(sub=>tampil.includes(sub))
+  return TH_SUB_TABEL.filter(sub=>tampil.includes(sub))
     .flatMap(sub=>tabelTahunan.filter(t=>t.sub===sub));
+}
+const PRESET_TABEL_TAHUNAN={
+  kegiatan:{sub:"th22",judul:"Rekap Kegiatan Selama Satu Tahun",
+    sel:[["Tanggal","Materi/Kegiatan","Lokasi","Peserta"],
+      ...["Januari","Februari","Maret","April","Mei","Juni","Juli",
+        "Agustus","September","Oktober","November","Desember"]
+        .map(b=>[b,"","",""])]},
+  triwulan:{sub:"th31",judul:"Target dan Realisasi per Triwulan",
+    sel:[["Periode","Target","Realisasi"],
+      ["Triwulan I","",""],["Triwulan II","",""],
+      ["Triwulan III","",""],["Triwulan IV","",""]],
+    grafik:{aktif:true,judul:"Target dan Realisasi per Triwulan",
+      kolLabel:0,kolAngka:[1,2]}},
+  inovasi:{sub:"th33",judul:"Inovasi Bidang Pertanian",
+    sel:[["Teknologi/Inovasi","Manfaat","Tindak Lanjut"],
+      ["","",""],["","",""],["","",""]]},
+  kendala:{sub:"th42",judul:"Kendala per Lokasi dan Upaya Penyelesaian",
+    sel:[["Lokasi","Kendala","Upaya Penyelesaian"],
+      ["","",""],["","",""],["","",""]]},
+  rtl:{sub:"th5",judul:"Rencana Kegiatan Tahun Berikutnya",
+    sel:[["Kegiatan","Waktu","Indikator Keberhasilan"],
+      ["","",""],["","",""],["","",""]]}
+};
+function tambahPresetTabelTahunan(nama){
+  const p=PRESET_TABEL_TAHUNAN[nama]; if(!p) return;
+  const judul=nama==="rtl"
+    ?"Rencana Kegiatan Tahun "+(tahunTahunan()+1):p.judul;
+  if(tabelTahunan.some(t=>t.sub===p.sub&&t.judul===judul)) return;
+  tabelTahunan.push({id:idTabelBerikut++,sub:p.sub,judul,
+    sel:p.sel.map(r=>[...r]),
+    grafik:p.grafik?{...p.grafik,kolAngka:[...p.grafik.kolAngka]}
+      :{aktif:false,judul:"",kolLabel:0,kolAngka:[1]}});
+  renderEditorTabelTahunan(); generate(); jadwalSimpanProgres();
 }
 function nomorTabel(t){
   const tampil=tabelTampilTahunan(), i=tampil.indexOf(t);
@@ -6471,7 +6907,7 @@ function ubahUkuranTabel(id,aksi){
   renderEditorTabelTahunan(); generate(); jadwalSimpanProgres();
 }
 function renderEditorTabelTahunan(){
-  ["th31","th32","th33","th34"].forEach(sub=>{
+  TH_SUB_TABEL.forEach(sub=>{
     const wadah=$("thTabelEditor-"+sub); if(!wadah) return;
     wadah.innerHTML=tabelTahunan.filter(t=>t.sub===sub).map(t=>{
       const kolom=(t.sel[0]||[]).length;
@@ -6510,7 +6946,7 @@ function renderEditorTabelTahunan(){
   });
 }
 function pasangEditorTabelTahunan(){
-  ["th31","th32","th33","th34"].forEach(sub=>{
+  TH_SUB_TABEL.forEach(sub=>{
     const kolom=$(sub); if(!kolom||$("thTabelBox-"+sub)) return;
     /* Baris Generate milik subbab ini: saudara berikutnya sesudah
        textarea. Mencari di parentElement mengambil baris Generate
@@ -6523,10 +6959,15 @@ function pasangEditorTabelTahunan(){
     }
     const box=document.createElement("div");
     box.className="th-tabel-box"; box.id="thTabelBox-"+sub;
-    box.innerHTML=`<div class="th-tabel-atur"><b>Tabel ${sub.slice(2,3)}.${sub.slice(3)}</b>
+    const preset={th22:["kegiatan","+ Preset Rekap Kegiatan 12 Bulan"],
+      th31:["triwulan","+ Preset Capaian Triwulan"],
+      th33:["inovasi","+ Preset Tabel Inovasi"],
+      th42:["kendala","+ Preset Kendala per Lokasi"],
+      th5:["rtl","+ Preset Rencana Tahun Berikutnya"]}[sub];
+    box.innerHTML=`<div class="th-tabel-atur"><b>Tabel ${sub==="th5"?"V":sub.slice(2,3)+"."+sub.slice(3)}</b>
       <label>Baris <input type="number" class="th-tabel-baris" placeholder="cth: 4" value="4" min="1" max="50"></label>
       <label>Kolom <input type="number" class="th-tabel-kolom" placeholder="cth: 3" value="3" min="1" max="12"></label>
-      <button type="button" class="secondary" onclick="tambahTabelTahunan('${sub}')">+ Tambah Tabel</button></div>
+      <button type="button" class="secondary" onclick="tambahTabelTahunan('${sub}')">+ Tambah Tabel</button>${preset?`<button type="button" class="secondary" onclick="tambahPresetTabelTahunan('${preset[0]}')">${preset[1]}</button>`:""}</div>
       <div id="thTabelEditor-${sub}"></div>`;
     if(barisGen) barisGen.after(box); else kolom.after(box);
   });
@@ -6640,8 +7081,28 @@ function segarkanFormBab3(){
 }
 function tahunTahunan(){ const t=parseInt(($("thTahun")?.value||"").trim(),10); return isNaN(t)?new Date().getFullYear():t; }
 function paragrafTahunan(teks){
-  return rapikanKapitalWilayah(String(teks||"")).split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)
-    .map(s=>`<p style="text-align:justify">${esc(s.replace(/\n/g," "))}</p>`).join("");
+  /* Baris yang diawali nomor urut ("1. ...", "2. ...") dirender
+     sebagai daftar poin bernomor, bukan paragraf: 1.2 Tujuan
+     Penyusunan Laporan wajib berbentuk poin bernomor. Poin boleh
+     dipisah baris kosong atau baris baru biasa; baris lanjutan
+     tanpa nomor menyambung poin sebelumnya. */
+  const blok=rapikanKapitalWilayah(String(teks||""))
+    .replace(/\n(?=\d{1,2}\.\s)/g,"\n\n")
+    .split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  let hasil="",poin=[];
+  const tutupPoin=()=>{
+    if(poin.length) hasil+=`<ol class="th-poin-nomor">`+
+      poin.map(t=>`<li>${esc(t)}</li>`).join("")+"</ol>";
+    poin=[];
+  };
+  blok.forEach(b=>{
+    const m=b.match(/^\d{1,2}\.\s+([\s\S]*)$/);
+    if(m) poin.push(m[1].replace(/\n/g," ").trim());
+    else{ tutupPoin();
+      hasil+=`<p style="text-align:justify">${esc(b.replace(/\n/g," "))}</p>`; }
+  });
+  tutupPoin();
+  return hasil;
 }
 function isiSubTahunan(s){
   return paragrafTahunan(($(s.id)?.value||"").trim());
@@ -6661,7 +7122,9 @@ function daftarIsiTahunan(tahun,sertakan34){
     if(x.id!=="th5") baris.push(entri("di-sub",x.no+" "+esc(x.judul),"sub:"+x.id));
   });
   if(($("thPustaka")?.value||"").trim()) baris.push(entri("di-bab","DAFTAR PUSTAKA","pustaka"));
-  baris.push(entri("di-bab","LAMPIRAN","lampiran"));
+  /* Tanpa halaman daftar lampiran: entri LAMPIRAN hanya ada bila
+     memang ada berkas lampiran, menunjuk lembar lampiran pertama. */
+  if(fotoTahunan.some(d=>(d||[]).length>0)) baris.push(entri("di-bab","LAMPIRAN","lampiran"));
   return baris.join("");
 }
 /* Kata Pengantar default: tampil sejak awal tanpa mengetik, mengikuti Tahun
@@ -6725,16 +7188,21 @@ function generateTahunan(){
     const sub=s.id==="th5"?"":`<p class="th-judul" data-di-tujuan="sub:${s.id}"><b>${s.no} ${esc(s.judul)}</b></p>`;
     return kepala+sub+isiSubTahunan(s)+htmlTabelSubTahunan(s.id);
   }).join("");
+  let lampiranPertama=true;
   const lampiran=TH_LAMPIRAN.map((nama,i)=>{
     const berkas=fotoTahunan[i]||[];
     if(!berkas.length) return "";
+    /* Lampiran langsung mulai tanpa halaman daftar bernomor;
+       lembar pertama menjadi tujuan entri LAMPIRAN daftar isi. */
+    const tandaLampiran=lampiranPertama?' data-di-tujuan="lampiran"':"";
+    lampiranPertama=false;
     /* Foto dan PDF boleh dicampur dalam satu lampiran, tetapi
        halamannya dibedakan: semua foto di halaman lampiran di atas,
        lalu tiap dokumen PDF di laman tersendiri sesudahnya. */
     const foto=berkas.filter(f=>!f.pdf), pdf=berkas.filter(f=>f.pdf);
     const nomorGambar=new Map(); let hitungGambar=jumlahGambarGrafik();
     urutanGambarLampiranTahunan().forEach(f=>nomorGambar.set(f,++hitungGambar));
-    const judul=`<p class="th-judul" style="text-align:center"><b>LAMPIRAN ${i+1}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}</b></p>`;
+    const judul=`<p class="th-judul" style="text-align:center"${tandaLampiran}><b>LAMPIRAN ${i+1}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}</b></p>`;
     let hasil="";
     if(foto.length){
       hasil+=`<div class="dis2-hal th-lampiran">`+judul+
@@ -6742,10 +7210,10 @@ function generateTahunan(){
         foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
         "</div></div>";
     }
-    pdf.forEach((f,j)=>{
-      hasil+=`<div class="dis2-hal th-lampiran th-lampiran-pdf-hal">`+
-        judul+
-        `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0"><embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`;
+    pdf.forEach(f=>{
+      hasil+=htmlLembarPdfLampiran(f,
+        "dis2-hal th-lampiran th-lampiran-pdf-hal",judul,
+        `<p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p>`);
     });
     return hasil;
   }).join("");
@@ -6813,10 +7281,6 @@ function generateTahunan(){
   ${ttdBlok("Januari "+(tahun+1))}
   </div>
   ${($("thPustaka")?.value||"").trim()?`<div class="dis2-hal th-hal-isi th-pustaka"><p class="th-judul" data-di-tujuan="pustaka"><b>DAFTAR PUSTAKA</b></p>`+($("thPustaka").value.trim().split(/\n+/).map(b=>`<p style="text-align:justify;margin-left:24px;text-indent:-24px">${esc(b.trim())}</p>`).join(""))+"</div>":""}
-  <div class="dis2-hal th-hal-isi th-daftar-lampiran-hal">
-  <p class="th-judul" data-di-tujuan="lampiran"><b>LAMPIRAN</b></p>
-  <p>${TH_LAMPIRAN.map((nama,i)=>`${i+1}. ${esc(nama)}`).join("<br>")}</p>
-  </div>
   ${lampiran}`;
 }
 async function generateTahunanAI(id,ulang=false){
@@ -6844,7 +7308,9 @@ ${id==="thKata"
       : `Tulis uraian untuk subbab "${s.no} ${s.judul}" pada bab "${babTeks}".`}`}
 ${kunci?`Kata kunci/isi kolom dari penyuluh (boleh diparafrase dan disusun ulang, konteksnya wajib utuh):\n${kunci}\n`:""}
 Buat JSON persis {"uraian":"..."} tanpa teks lain.
-- "uraian": ${id==="thKata"
+- "uraian": ${id==="th12"
+      ? "tujuan penyusunan laporan berbentuk POIN BERNOMOR, BUKAN paragraf mengalir: awali dengan satu kalimat pembuka singkat yang diakhiri titik dua (mis. \"Penyusunan laporan ini bertujuan untuk:\"), lalu poin-poin tujuan bernomor urut \"1. ...\", \"2. ...\", \"3. ...\" dan seterusnya, tiap poin satu blok tersendiri dipisah baris kosong, tiap poin 1-3 kalimat resmi bahasa Indonesia baku sesuai EYD yang diawali huruf kapital dan diakhiri titik. Jumlah poin menyesuaikan kata kunci (umumnya 4-6 poin: pertanggungjawaban capaian SKP, evaluasi pelaksanaan dan permasalahan, bahan perencanaan/tindak lanjut tahun berikutnya, pemenuhan kewajiban administrasi dan penilaian kinerja, ditambah poin lain hanya bila ada di kata kunci). Jangan menulis uraian paragraf panjang di luar kalimat pembuka dan poin-poin itu."
+      : id==="thKata"
       ? "kata pengantar resmi 3-5 paragraf (pisahkan paragraf dengan baris kosong), dibuka ungkapan syukur dan maksud penyusunan laporan, diakhiri ucapan terima kasih kepada pihak terkait dan harapan laporan ini bermanfaat, bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri titik."
       : "uraian laporan resmi yang panjangnya menyesuaikan isi kata kunci (pisahkan paragraf dengan baris kosong), bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri titik. Aturan jumlah paragraf: kelompokkan kata kunci menurut konteksnya; kata kunci yang konteksnya jauh berbeda masing-masing dibahas dalam paragraf tersendiri, sedangkan kata kunci yang konteksnya masih nyambung dan mirip digabungkan menjadi satu paragraf tetapi dibahas tuntas sampai selesai, tidak sekadar disebut. Jangan memaksakan jumlah paragraf tetap: sedikit kata kunci sekonteks cukup 2-3 paragraf, banyak kata kunci berbeda konteks boleh 4-6 paragraf atau lebih bila memang perlu. Setiap paragraf wajib berisi minimal 5 kalimat yang utuh dan saling menyambung (kira-kira 4-6 baris di halaman laporan), bukan paragraf pendek 2-3 kalimat dan bukan kalimat yang terlalu panjang; sebelum menjawab, hitung kalimat tiap paragraf dan tambahkan kalimat penjelas bila belum mencapai 5; kembangkan pembahasan tiap konteks dengan penjelasan sebab, proses, dan kaitannya, tanpa mengarang fakta, angka, atau capaian baru di luar kata kunci."}
 - Sesuai konteks subbab dan tahun anggaran ${tahun}${s.id==="th5"?`, rencana untuk tahun ${tahun+1}`:""}.
@@ -7348,6 +7814,7 @@ function simpanPdf(){
      berkas dibaca dari title saat itu, jadi title harus tetap
      judul laporan aktif. */
   perbaruiJudulDokumen();
+  if(typeof isiNomorDaftarIsiCetak==="function") isiNomorDaftarIsiCetak();
   if(typeof catatPdfStatistik==="function") catatPdfStatistik();
   const gambar=[...document.querySelectorAll("#laporan img")]
     .filter(im=>String(im.getAttribute("src")||"").startsWith("data:image/"));
@@ -8106,7 +8573,7 @@ function romawiKecil(n){
   for(const [nilai,huruf] of tabel){ while(n>=nilai){ hasil+=huruf; n-=nilai; } }
   return hasil;
 }
-function gambarBatasHalaman(){
+function gambarBatasHalaman(hanyaNomor){
   const lap=document.getElementById("laporan");
   const lapis=document.getElementById("batasHalaman");
   if(!lap||!lapis) return;
@@ -8148,7 +8615,7 @@ function gambarBatasHalaman(){
      tampil utuh di halaman berikutnya, tidak tertimpa/terpotong garis
      batas. Mengembalikan daftar posisi garis batas antarhalaman. */
   const MIN_ISI=42; /* 2 baris awal isi: 14px x 1,5 x 2 */
-  const hitungBatas=(mulai,akhir,daftarJudul,daftarPaksa,daftarBlok)=>{
+  const hitungBatas=(mulai,akhir,daftarJudul,daftarPaksa,daftarBlok,ekstra)=>{
     const batas=[];
     if(akhir<=mulai) return batas;
     const judul=daftarJudul
@@ -8184,6 +8651,23 @@ function gambarBatasHalaman(){
       .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el)}))
       .filter(b=>b.y>mulai+2&&b.bawah<akhir+2&&b.bawah-b.y<tinggiHalaman)
       .sort((a,c)=>a.y-c.y);
+    /* Penyesuaian cetak yang menambah tinggi dibanding layout layar:
+       tabel panjang terpecah antarhalaman dengan kepala tabel
+       berulang di halaman berikutnya dan baris tidak terpotong;
+       paragraf menghormati orphans/widows 2 baris. Tanpa ini
+       pagination layar meremehkan jumlah halaman isi dan nomor
+       Daftar Isi bab berikutnya meleset satu halaman. */
+    const tabelPecah=((ekstra&&ekstra.tabel)||[])
+      .map(el=>{const kepala=el.querySelector("thead");
+        return {el,y:atas(el),bawah:atas(el)+tinggiEl(el),
+          kepala:kepala?tinggiEl(kepala):0};})
+      .filter(t=>t.bawah>mulai&&t.y<akhir);
+    const barisTabel=((ekstra&&ekstra.baris)||[])
+      .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el)}))
+      .filter(r=>r.bawah>mulai&&r.y<akhir);
+    const paragraf=((ekstra&&ekstra.paragraf)||[])
+      .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el)}))
+      .filter(r=>r.bawah>mulai&&r.y<akhir&&r.bawah-r.y>30);
     let awalHal=mulai,penjaga=0;
     const paginasiSampai=batasAkhir=>{
       while(awalHal+tinggiHalaman<batasAkhir&&penjaga++<500){
@@ -8208,8 +8692,31 @@ function gambarBatasHalaman(){
           batas.push(yBatas-6);
           awalHal=yBatas;
         }else{
-          batas.push(calon);
-          awalHal=calon;
+          let yBatas=calon,awalBerikut=calon;
+          const tabel=tabelPecah.find(t=>calon>t.y+2&&calon<t.bawah-2);
+          const baris=barisTabel.find(r=>calon>r.y+2&&calon<r.bawah-2);
+          if(baris&&baris.y>awalHal+2){
+            /* Baris utuh pindah ke halaman berikut; kepala tabel
+               berulang memakan tempat di halaman itu. */
+            yBatas=baris.y-2;
+            awalBerikut=baris.y-(tabel?tabel.kepala:0);
+          }else if(tabel){
+            awalBerikut=calon-tabel.kepala;
+          }else{
+            const par=paragraf.find(r=>calon>r.y+2&&calon<r.bawah-2);
+            if(par){
+              const barisSebelum=Math.floor((calon-par.y)/21);
+              const barisSesudah=Math.ceil((par.bawah-calon)/21);
+              if(barisSebelum<2&&par.y>awalHal+2){
+                yBatas=par.y-2; awalBerikut=par.y;
+              }else if(barisSesudah<2){
+                yBatas=calon-21; awalBerikut=calon-21;
+              }
+            }
+          }
+          if(awalBerikut<=awalHal+2){ yBatas=calon; awalBerikut=calon; }
+          batas.push(yBatas);
+          awalHal=awalBerikut;
         }
       }
     };
@@ -8248,6 +8755,14 @@ function gambarBatasHalaman(){
       akhir:i+1<romawiEls.length?atas(romawiEls[i+1]):atas(isi),gaya:"romawi"}));
     isiEls.forEach((el,i)=>bagian.push({el,mulai:atas(el),
       akhir:i+1<isiEls.length?atas(isiEls[i+1]):atas(lampiran),gaya:"angka"}));
+    /* Lembar lampiran (langsung sesudah isi/pustaka, tanpa halaman
+       daftar bernomor) ikut dihitung urutan halamannya (tanpa nomor
+       tercetak di halamannya sendiri), supaya entri LAMPIRAN dan
+       foto/PDF di Daftar Gambar menunjuk halaman sebenarnya. */
+    const lampiranEls=[...lap.querySelectorAll(".th-lampiran")];
+    lampiranEls.forEach((el,i)=>bagian.push({el,mulai:atas(el),
+      akhir:i+1<lampiranEls.length?atas(lampiranEls[i+1]):total,
+      gaya:"lampiran"}));
     /* Batas antarhalaman tiap bagian, menghormati judul tidak terpisah
        dari isinya; nomor tengah bawah dan nomor Daftar Isi mengikuti
        posisi batas yang sudah digeser ini. */
@@ -8257,7 +8772,14 @@ function gambarBatasHalaman(){
         /* Judul bab tahunan mulai halaman baru; Bab I (.th-bab-awal)
            mengikuti halaman SISTEMATIKA sesudah Daftar Isi. */
         b.el?[...b.el.querySelectorAll(".th-bab:not(.th-bab-awal)")]:[],
-        b.el?[...b.el.querySelectorAll(".th-tabel-data,.th-grafik")]:[]);
+        /* Tabel data TIDAK masuk blok tak terpotong: saat cetak tabel
+           panjang terpecah antarhalaman (baris utuh, kepala berulang)
+           dan judul tabelnya tetap di halaman awal tabel. Grafik,
+           foto, dan gambar PDF lampiran yang tidak boleh terpotong. */
+        b.el?[...b.el.querySelectorAll(".th-grafik,.th-lampiran-foto,.th-lampiran-pdf-img,.ttd")]:[],
+        b.el?{tabel:[...b.el.querySelectorAll(".th-tabel-data")],
+          baris:[...b.el.querySelectorAll(".th-tabel-data tr")],
+          paragraf:[...b.el.querySelectorAll("p")]}:null);
       b.jml=b.akhir>b.mulai?b.batas.length+1:0;
     });
     const halRomawi=bagian.filter(b=>b.gaya==="romawi")
@@ -8279,8 +8801,9 @@ function gambarBatasHalaman(){
       for(let i=0;i<b.jml;i++){
         const bawah=i<b.batas.length?b.batas[i]:b.akhir;
         if(i>0) garisSekali(b.batas[i-1]);
-        hitung[b.gaya]++;
-        html+=nomor(bawah,b.gaya==="romawi"?romawiKecil(hitung.romawi):String(hitung.angka));
+        hitung[b.gaya==="romawi"?"romawi":"angka"]++;
+        if(b.gaya!=="lampiran")
+          html+=nomor(bawah,b.gaya==="romawi"?romawiKecil(hitung.romawi):String(hitung.angka));
       }
     });
     /* Nomor halaman Daftar Isi: dihitung dari posisi judul bab/subbab pada
@@ -8299,7 +8822,7 @@ function gambarBatasHalaman(){
       }
       let nomorAngka=1+halRomawi;
       for(const b of bagian){
-        if(b.gaya!=="angka") continue;
+        if(b.gaya==="romawi") continue;
         if(y<b.akhir) return String(nomorAngka+indeksHalaman(b,y)+1);
         nomorAngka+=b.jml;
       }
@@ -8333,19 +8856,58 @@ function gambarBatasHalaman(){
     });
     hitungBatas(0,total,judulBulanan).forEach(y=>{ html+=garis(y); });
   }
-  if(lapis.innerHTML!==html) lapis.innerHTML=html;
+  if(!hanyaNomor&&lapis.innerHTML!==html) lapis.innerHTML=html;
+}
+/* Nomor halaman Daftar Isi/Tabel/Gambar diisi dari pengukuran pada
+   lebar cetak sebenarnya (180mm, area teks A4 margin 15mm), bukan
+   dari lebar panel pratinjau. Sebelumnya nomor hanya diisi sebagai
+   efek samping gambar batas halaman pratinjau: bila pratinjau tidak
+   ter-layout (panel sempit/tertutup, isi diekstrak script automasi,
+   cetak sebelum frame berikutnya) nomornya kosong di PDF, dan pada
+   lebar panel tertentu nomornya bisa meleset dari halaman cetak.
+   Pengukuran dilakukan sinkron dengan memasang lebar cetak sesaat
+   lalu mengembalikannya sebelum paint, jadi tampilan tidak berubah. */
+let sedangUkurCetak=false;
+function isiNomorDaftarIsiCetak(){
+  const lap=document.getElementById("laporan");
+  if(!lap||sedangUkurCetak||!lap.querySelector(".th-hal-sampul")) return;
+  if(!lap.querySelector("[data-di-nomor]")) return;
+  sedangUkurCetak=true;
+  const lebarAsli=lap.style.width, maksAsli=lap.style.maxWidth;
+  try{
+    lap.classList.add("ukur-cetak");
+    lap.style.width="180mm"; lap.style.maxWidth="none";
+    gambarBatasHalaman(true);
+  }finally{
+    lap.style.width=lebarAsli; lap.style.maxWidth=maksAsli;
+    lap.classList.remove("ukur-cetak");
+    sedangUkurCetak=false;
+  }
 }
 let bhJadwal=null;
 function jadwalBatasHalaman(){
   if(bhJadwal) return;
-  bhJadwal=requestAnimationFrame(()=>{ bhJadwal=null; gambarBatasHalaman(); });
+  bhJadwal=requestAnimationFrame(()=>{ bhJadwal=null;
+    gambarBatasHalaman(); isiNomorDaftarIsiCetak(); });
 }
 gambarBatasHalaman();
+isiNomorDaftarIsiCetak();
 window.addEventListener("resize",jadwalBatasHalaman);
+window.addEventListener("beforeprint",isiNomorDaftarIsiCetak);
 new MutationObserver(jadwalBatasHalaman).observe(document.getElementById("laporan"),
   {childList:true,subtree:true,characterData:true});
-if(window.ResizeObserver) new ResizeObserver(jadwalBatasHalaman)
-  .observe(document.getElementById("laporan"));
+if(window.ResizeObserver){
+  /* Lebar sesaat 180mm saat pengukuran cetak bukan perubahan lebar
+     pratinjau; hanya jadwalkan ulang bila lebar pratinjau yang
+     sebenarnya berubah, supaya tidak berputar tanpa henti. */
+  let lebarPratinjauTerakhir=document.getElementById("laporan").clientWidth;
+  new ResizeObserver(()=>{
+    const lebar=document.getElementById("laporan").clientWidth;
+    if(sedangUkurCetak||lebar===lebarPratinjauTerakhir) return;
+    lebarPratinjauTerakhir=lebar;
+    jadwalBatasHalaman();
+  }).observe(document.getElementById("laporan"));
+}
 /* Kunci Generate global: selama satu Generate berjalan (fetch AI),
    semua tombol Generate/Generate Ulang/Ekstrak dimatikan dan klik
    berikutnya ditolak, termasuk klik programatis pada tombol mati dan
@@ -8403,6 +8965,161 @@ document.addEventListener("click",e=>{
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
   }
 },true);
+
+/* ===== Panel form lipat per bab =====
+   Panel kepanjangan terutama laporan tahunan (Kata Pengantar sampai
+   Lampiran). Tiap judul h2 yang merupakan anak langsung form
+   kategori menjadi kepala bab: judul tetap h2 apa adanya (label
+   pratinjau-ikut-kolom dan konteks Generate membaca judul/label
+   yang sama), ditambah tombol Buka/Tutup, dan semua simpul sesudah
+   judul sampai judul berikutnya dibungkus .bab-isi. Membungkus
+   hanya memindahkan simpul yang sama (appendChild), jadi id,
+   listener, nilai, kotak dinamis, editor tabel preset, dan
+   lampiran tidak berubah; terlipat hanya display:none pada
+   .bab-isi, sehingga generate(), konteks Generate (yang memeriksa
+   display inline leluhur), dan autosave tetap membaca seluruh
+   isian termasuk bab terlipat. Bab pertama tiap form terbuka,
+   bab lain terlipat; keadaan lipat diingat per perangkat.
+   Bagian atas panel dan Tanda Tangan/Simpan PDF tidak dilipat. */
+/* Form panjang yang hanya punya satu judul h2 (CPCL Versi 1, Tugas
+   Fungsi Versi 1/2, Hortikultura, LTT Versi 1, Alsintan Versi 1,
+   Hilirisasi, Surat Pernyataan) dipecah lagi menjadi sub-bab lipat
+   pada label penanda di bawah, supaya panelnya ikut pendek seperti
+   kategori lain. Judul sub-bab dibuat sebagai h2 kepala bab; label
+   penandanya tetap di dalam isi bab baru, jadi label kolom,
+   pratinjau-ikut-kolom, Generate, dan autosave tidak berubah. */
+const SUBBAB_LIPAT={
+  formCpcl:[["Hasil Kegiatan (paragraf","Hasil Kegiatan"],
+            ["Permasalahan CPCL","Permasalahan & Tindak Lanjut"]],
+  formDiseminasi:[["Materi Diseminasi","Materi & Pemantauan Kegiatan"],
+                  ["Hasil Kegiatan ({bulan}","Hasil Kegiatan"]],
+  formDiseminasi2:[["Satu kotak = satu laporan kegiatan","Kegiatan"]],
+  formHortikultura:[["Latar Belakang ({komoditas}","Latar Belakang, Tujuan & Sasaran"],
+                    ["Tempat","Tempat, Kegiatan & Materi"],
+                    ["Hasil Kegiatan","Hasil, Permasalahan & Kesimpulan"]],
+  formLtt:[["Latar Belakang","Latar Belakang, Tujuan & Sasaran"],
+           ["Waktu dan Tempat","Waktu, Komoditas & Data Luas Tanam"],
+           ["Hasil Kegiatan","Hasil & Tabel per Desa"],
+           ["Permasalahan yang Dihadapi","Permasalahan & Kesimpulan"]],
+  formAlsintan:[["Tanggal Kegiatan","Data Kegiatan"],
+                ["Pelaksanaan Kegiatan","Pelaksanaan & Hasil Kegiatan"],
+                ["Kendala yang Dihadapi","Kendala & Kesimpulan"]],
+  formHilirisasi:[["Tujuan (satu baris per poin)","Tujuan & Sasaran"]],
+  formSuratPernyataan:[["Indikator Kinerja SKP","Indikator & Alasan"]]
+};
+const KUNCI_LIPAT_BAB="skp-lipat-bab-v2";
+function keadaanLipatBab(){
+  try{ return JSON.parse(localStorage.getItem(KUNCI_LIPAT_BAB))||{}; }
+  catch(e){ return {}; }
+}
+function simpanKeadaanLipatBab(){
+  const keadaan={};
+  document.querySelectorAll(".panel.form .bab[data-bab]").forEach(bab=>{
+    keadaan[bab.dataset.bab]=bab.classList.contains("terlipat")?1:0;
+  });
+  try{ localStorage.setItem(KUNCI_LIPAT_BAB,JSON.stringify(keadaan)); }
+  catch(e){}
+}
+function aturLipatBab(bab,lipat){
+  bab.classList.toggle("terlipat",!!lipat);
+  const btn=bab.querySelector(":scope > .bab-kepala .bab-tombol");
+  if(btn){ btn.textContent=lipat?"Buka":"Tutup";
+    btn.setAttribute("aria-expanded",lipat?"false":"true"); }
+}
+function kepalaBab(judul){
+  const kepala=document.createElement("div");
+  kepala.className="bab-kepala";
+  const btn=document.createElement("button");
+  btn.type="button"; btn.className="secondary bab-tombol";
+  btn.textContent="Tutup"; btn.setAttribute("aria-expanded","true");
+  btn.setAttribute("aria-label","Buka/tutup bab "+judul.textContent.trim());
+  kepala.appendChild(judul); kepala.appendChild(btn);
+  kepala.addEventListener("click",()=>{
+    const bab=kepala.closest(".bab"); if(!bab) return;
+    const membuka=bab.classList.contains("terlipat");
+    aturLipatBab(bab,!membuka);
+    simpanKeadaanLipatBab();
+    /* Bab yang baru dibuka: pratinjau mengikuti kolom pertamanya,
+       sama seperti kolom itu diklik. */
+    if(membuka&&typeof gulirPratinjauKeKolom==="function"){
+      const kolom=bab.querySelector(
+        ".bab-isi textarea,.bab-isi input:not([type=file]):not([type=hidden]),"+
+        ".bab-isi select,.bab-isi .unggah-btn");
+      if(kolom) gulirPratinjauKeKolom(kolom);
+    }
+  });
+  return kepala;
+}
+function lipatBabDiForm(form,keadaan){
+  let bab=null,isi=null,urutan=0;
+  const mulaiBab=(judul,wadah,patokan)=>{
+    bab=wadah||document.createElement("div");
+    bab.classList.add("bab");
+    bab.dataset.bab=form.id+":"+(urutan++);
+    isi=document.createElement("div"); isi.className="bab-isi";
+    if(wadah){
+      /* Kotak khusus (Ekstrak): judulnya sudah di dalam kotak,
+         isi kotak selain judul dipindah ke .bab-isi. */
+      [...wadah.childNodes].forEach(n=>{ if(n!==judul) isi.appendChild(n); });
+      wadah.appendChild(kepalaBab(judul));
+      wadah.appendChild(isi);
+    }else{
+      /* Bab disisipkan tepat di posisi judul aslinya, bukan di
+         akhir form: kotak Ekstrak yang sudah di tempatnya tidak
+         boleh mendahului bab judul tahunan. Sub-bab lipat
+         disisipkan tepat sebelum label penandanya. */
+      form.insertBefore(bab,patokan||judul);
+      bab.appendChild(kepalaBab(judul));
+      bab.appendChild(isi);
+    }
+    const tersimpan=keadaan[bab.dataset.bab];
+    aturLipatBab(bab,tersimpan!==undefined?!!tersimpan:urutan>1);
+  };
+  const subbab=[...(SUBBAB_LIPAT[form.id]||[])];
+  [...form.childNodes].forEach(node=>{
+    if(node.nodeType===1&&node.tagName==="H2") mulaiBab(node);
+    else if(node.nodeType===1&&node.id==="thEkstrakBox")
+      mulaiBab(node.querySelector(":scope > h2"),node);
+    else{
+      /* Label/keterangan penanda sub-bab: mulai bab lipat baru
+         dengan judul sub-bab, penandanya masuk isi bab baru. */
+      const teks=node.nodeType===1&&(node.tagName==="LABEL"||node.tagName==="P")
+        ?node.textContent.trim():"";
+      const cocok=isi&&teks&&subbab.length&&teks.startsWith(subbab[0][0])
+        ?subbab.shift():null;
+      if(cocok){
+        const judul=document.createElement("h2");
+        judul.textContent=cocok[1];
+        mulaiBab(judul,null,node);
+      }
+      if(isi) isi.appendChild(node);
+    }
+    /* Simpul sebelum judul pertama (mis. textarea tersembunyi)
+       dibiarkan di tempatnya. */
+  });
+}
+function pasangLipatBab(){
+  const panel=document.querySelector(".panel.form");
+  if(!panel||panel.dataset.lipatBab) return;
+  panel.dataset.lipatBab="1";
+  const keadaan=keadaanLipatBab();
+  [...panel.children]
+    .filter(el=>el.id&&el.id.startsWith("form"))
+    .forEach(form=>lipatBabDiForm(form,keadaan));
+}
+/* Kolom di bab terlipat yang menerima fokus (mis. sesudah
+   mengosongkan kolom tahunan) membuka babnya sendiri; handler ini
+   terdaftar sebelum pratinjau-ikut-kolom sehingga pratinjau tetap
+   mengikuti kolom yang sama. Kepala bab dikecualikan: di browser
+   asli tombol Buka menerima fokus (focusin) SEBELUM kliknya, jadi
+   bila fokus tombol ikut membuka bab, klik sesudahnya melipatnya
+   lagi dan tombol Buka tampak rusak (tidak pernah membuka). */
+document.addEventListener("focusin",e=>{
+  if(e.target.closest&&e.target.closest(".bab-kepala")) return;
+  const bab=e.target.closest&&e.target.closest(".bab.terlipat");
+  if(bab){ aturLipatBab(bab,false); simpanKeadaanLipatBab(); }
+});
+pasangLipatBab();
 
 pulihkanProgres();
 
@@ -8697,15 +9414,43 @@ function gulirPratinjauKeKolom(el){
     gulirKe(maks*idx/(kolom.length-1));
 }
 function gulirPratinjauKe(idKolom){ gulirPratinjauKeKolom(document.getElementById(idKolom)); }
-document.addEventListener("focusin",e=>{
-  const el=e.target.closest&&e.target.closest(
+function kontrolPratinjauDari(target){
+  if(!target||!target.closest) return null;
+  let el=target.closest(
     ".form input,.form textarea,.form select,.form .dd-btn,.form .kal-btn,.form .unggah-btn");
-  if(!el||el.type==="hidden") return;
-  const kontrol=el.classList&&(el.classList.contains("dd-btn")||el.classList.contains("kal-btn"))
+  if(!el){
+    /* Klik label kolom (mis. judul subbab tahunan) ikut menggulir
+       ke kolomnya, walau kolom itu sudah terfokus. */
+    const label=target.closest(".form label");
+    if(label){
+      el=label.querySelector("input,textarea,select,.dd-btn,.kal-btn,.unggah-btn")
+        ||(label.htmlFor&&document.getElementById(label.htmlFor));
+      for(let n=label.nextElementSibling;!el&&n;n=n.nextElementSibling){
+        if(n.tagName==="LABEL"||n.tagName==="H2"||
+           n.classList.contains("bab-kepala")) break;
+        el=n.matches&&n.matches("input,textarea,select,.dd-btn,.kal-btn,.unggah-btn")
+          ? n : n.querySelector&&n.querySelector(
+              "input,textarea,select,.dd-btn,.kal-btn,.unggah-btn");
+      }
+    }
+  }
+  if(!el||el.type==="hidden") return null;
+  return el.classList&&(el.classList.contains("dd-btn")||el.classList.contains("kal-btn"))
     ? (el.closest(".dd,.kal")?.querySelector("select,input")||el) : el;
-  gulirPratinjauKeKolom(kontrol);
+}
+document.addEventListener("focusin",e=>{
+  const kontrol=kontrolPratinjauDari(e.target);
+  if(kontrol) gulirPratinjauKeKolom(kontrol);
 });
+/* Klik kolom di bab yang SUDAH terbuka harus menggulir juga:
+   focusin saja tidak cukup karena (1) klik kolom yang sudah
+   terfokus tidak memicu focusin lagi, dan (2) gulir bawaan fokus
+   browser menggeser halaman ke kolom sesudah focusin, menimpa
+   gulir pratinjau. Click tiba paling akhir, jadi gulir di sini
+   yang menang. */
 document.addEventListener("click",e=>{
+  const kontrolKlik=kontrolPratinjauDari(e.target);
+  if(kontrolKlik){ gulirPratinjauKeKolom(kontrolKlik); return; }
   const kotakMateri=e.target.closest&&e.target.closest(".form .lcs-materi,.form .pen-bukti");
   if(kotakMateri&&!e.target.closest(".btn-hapus")){
     const tombolLipat=e.target.closest(".lipat-tombol");
@@ -8735,7 +9480,39 @@ document.addEventListener("click",e=>{
    Percobaan ulang berkala dibatasi +-30 detik. */
 const antreGoatCounter=[];
 let timerGoatCounter=null,percobaanGoatCounter=0;
+/* Statistik TIDAK boleh menahan loading halaman. Script count.js
+   dulu dipasang statis dengan alamat "//gc.zgo.at/count.js":
+   dari file HTML lokal alamat itu menjadi file://gc.zgo.at/...
+   (di Windows ditafsirkan share jaringan) dan tab berputar terus
+   walau form sudah tampil. Sekarang count.js hanya dimuat di
+   http/https, sesudah event load halaman selesai, dengan alamat
+   https penuh; dari file lokal statistik dilewati sama sekali.
+   Bila internet/statistik gagal atau menggantung, antrean
+   dibuang dan webapp tetap selesai loading dan bisa dipakai. */
+let goatCounterGagal=!/^https?:$/.test(location.protocol);
+let goatCounterDimuat=false;
+function hentikanGoatCounter(){
+  goatCounterGagal=true;
+  antreGoatCounter.length=0;
+  if(timerGoatCounter){ clearInterval(timerGoatCounter); timerGoatCounter=null; }
+}
+function muatGoatCounter(){
+  if(goatCounterGagal||goatCounterDimuat) return;
+  if(window.goatcounter&&typeof window.goatcounter.count==="function"){
+    cobaKirimGoatCounter(); return;
+  }
+  goatCounterDimuat=true;
+  const sc=document.createElement("script");
+  sc.async=true;
+  sc.dataset.goatcounter="https://skp.goatcounter.com/count";
+  sc.src="https://gc.zgo.at/count.js";
+  const batas=setTimeout(()=>{ sc.remove(); hentikanGoatCounter(); },8000);
+  sc.onload=()=>{ clearTimeout(batas); cobaKirimGoatCounter(); };
+  sc.onerror=()=>{ clearTimeout(batas); sc.remove(); hentikanGoatCounter(); };
+  document.head.appendChild(sc);
+}
 function cobaKirimGoatCounter(){
+  if(goatCounterGagal){ hentikanGoatCounter(); return; }
   if(window.goatcounter&&typeof window.goatcounter.count==="function"){
     while(antreGoatCounter.length){
       try{ window.goatcounter.count(antreGoatCounter[0]); }
@@ -8756,12 +9533,14 @@ function cobaKirimGoatCounter(){
   },200);
 }
 function kirimGoatCounter(peristiwa,judul){
+  if(goatCounterGagal) return false;
   if(!timerGoatCounter) percobaanGoatCounter=0;
   antreGoatCounter.push({path:peristiwa,title:judul,event:true,no_session:true});
   cobaKirimGoatCounter();
   return true;
 }
-window.addEventListener("load",cobaKirimGoatCounter);
+if(document.readyState==="complete") setTimeout(muatGoatCounter,0);
+else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
 
 /* Tombol unduh aplikasi mengikuti perangkat: HP Android melihat APK,
    desktop melihat ekstensi Chrome + tutorialnya. Perangkat mobile
@@ -8882,6 +9661,5 @@ window.addEventListener("load",cobaKirimGoatCounter);
   catatDaerah();
 })();
 </script>
-<script data-goatcounter="https://skp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
