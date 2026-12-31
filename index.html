@@ -21,7 +21,11 @@
   .preview{flex:2 1 380px;min-width:0}
   /* Desktop: pratinjau menempel dan bergulir sendiri, supaya bisa
      mengikuti bagian yang sedang dikerjakan di form. */
-  @media (min-width:901px){
+  /* Panel sempit pun form+pratinjau sebaris mulai ~700px, jadi
+     pratinjau menempel+bergulir sendiri dari lebar itu; sebelumnya
+     ambang 901px membuat panel sempit tidak punya container gulir
+     pratinjau dan klik kolom tidak menggulir apa pun. */
+  @media (min-width:701px){
     .preview{position:sticky;top:16px;align-self:flex-start;
       max-height:calc(100vh - 32px);overflow-y:auto}
   }
@@ -82,6 +86,17 @@
   button:hover{opacity:.9}
   h2{font-size:16px;margin:18px 0 0;border-bottom:2px solid #2e7d32;padding-bottom:4px}
   .kegiatan{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
+  /* Kotak materi LCS/Penderasan lipat buka-tutup: kepala berisi
+     nomor + judul materi dan tombol Buka/Tutup, isi form di bawahnya.
+     Saat tabel sisipan dipakai kotak otomatis terlipat supaya form
+     tidak memanjang; judul tetap terlihat saat terlipat. */
+  .lipat-kepala{display:flex;align-items:center;gap:8px}
+  .lipat-judul{flex:1;font-weight:bold;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  button.lipat-tombol{margin:0;padding:6px 14px;font-size:13px;flex:0 0 auto}
+  .kegiatan.terlipat{padding:8px 10px}
+  .kegiatan.terlipat .lipat-isi{display:none}
+  #laporan tr.sorot-baris td{background:#e8f5e9}
+  #laporan tr{scroll-margin-top:18px}
   /* Laporan */
   #laporan{font-family:"Times New Roman",Times,serif;font-size:14px;line-height:1.5;color:#000}
   /* Semua paragraf isi laporan rata kiri-kanan (justify) di semua
@@ -189,13 +204,31 @@
   #laporan:has(>.laporan-landscape){overflow-x:auto;-webkit-overflow-scrolling:touch}
   #laporan .laporan-landscape{min-width:980px}
   #laporan .tabel-sisip td{font-size:12.5px}
-  /* Foto bukti di sel tabel mengikuti lebar selnya: tabel bawaan
-     portrait (bagian C) tidak meledak keluar halaman. */
+  /* Foto bukti di sel tabel sisipan dan tabel bukti ukurannya
+     SERAGAM (2.6.1): lebar penuh selnya, tinggi tetap sama untuk
+     semua gambar, object-fit:cover memotong tengah tanpa gepeng.
+     Sebelumnya gambar hanya dibatasi ukuran maksimum sehingga
+     mengikuti ukuran aslinya: ada yang besar, ada yang kecil.
+     Kolom bukti sama lebar lewat colgroup + table-layout:fixed,
+     jadi lebar penuh sel pun sama antar kolom bukti. */
+  #laporan .tabel-sisip,#laporan .tabel-bukti{table-layout:fixed}
+  #laporan .tabel-sisip td,#laporan .tabel-bukti td{overflow-wrap:break-word}
+  #laporan td:has(>img.img-bukti){padding:0;vertical-align:middle}
+  #laporan img.img-bukti{display:block;width:100%!important;
+    height:205px!important;max-width:none!important;
+    max-height:none!important;object-fit:cover;object-position:center;
+    margin:0 auto}
+  #laporan img.img-bukti+img.img-bukti{margin-top:4px}
+  /* Foto lain di sel tabel mengikuti lebar selnya: tabel bawaan
+     portrait tidak meledak keluar halaman. */
   #laporan td img{max-width:100%!important;height:auto}
   @media print{
     #laporan .laporan-landscape{min-width:0;width:auto}
     #laporan .tabel-sisip td{font-size:11.5px;padding:4px 5px}
-    #laporan .tabel-sisip img{max-width:38mm!important;max-height:52mm!important}
+    #laporan td:has(>img.img-bukti){padding:0}
+    #laporan img.img-bukti{width:100%!important;height:50mm!important;
+      max-width:none!important;max-height:none!important;
+      object-fit:cover;object-position:center}
   }
   @media print{
     body{background:#fff}header,.form,.no-print{display:none!important}
@@ -620,7 +653,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.5.8</span>
+    <span class="ua-versi">Versi 2.6.1</span>
   </div>
 </header>
 <div class="wrap">
@@ -2893,7 +2926,7 @@ function generateDiseminasi(bulan){
   const selDokDis=f=>{
     if(!f) return "";
     return f.pdf?`<p style="text-align:center">(dokumen PDF di lembar dokumentasi)</p>`
-      :`<img src="${f.data}" style="max-width:180px;max-height:150px">`;
+      :`<img class="img-bukti" src="${f.data}">`;
   };
   const lembarPdfDis=berkasDis.filter(f=>f&&f.pdf).map(f=>
     `<div class="dis2-hal lampiran-foto-hal lampiran-foto-pdf-hal">`+
@@ -3085,9 +3118,55 @@ ${ulang?"Ini generate ulang: hasilkan materi dan paragraf yang BERBEDA dari sebe
 const DATA_SP={"sp-hilirisasi": ["Pendampingan Hilirisasi Perkebunan (Tebu, Kelapa, Kopi, Kakao, Lada, Pala, Sagu)", "tidak terdapat komoditas dan kegiatan hilirisasi perkebunan tersebut"], "sp-alsintan": ["Pendampingan Pemanfaatan Alat dan Mesin Pertanian", "tidak terdapat bantuan maupun kegiatan pemanfaatan alat dan mesin pertanian pada periode tersebut"], "sp-irigasi": ["Pendampingan Pemanfaatan Irigasi Perpompaan dan Perpipaan", "belum tersedia sarana irigasi perpompaan maupun perpipaan"], "sp-ternak": ["Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak (Sapi/Kerbau, Kambing/Domba, Babi, Unggas)", "tidak terdapat program/kegiatan terkait"], "sp-rdkk": ["Pendampingan RDKK Pupuk Subsidi", "tidak terdapat kios/penyalur pupuk bersubsidi di desa maupun kecamatan, sehingga mekanisme penyusunan RDKK tidak berjalan"], "sp-csr": ["Pendampingan Survey Lokasi Cetak Sawah Rakyat (CSR)", "tidak terdapat kegiatan atau program cetak sawah rakyat pada periode tersebut"], "sp-statistik": ["Jumlah Laporan Data Statistik Perkebunan", "indikator tersebut merupakan indikator kinerja yang bersifat pilihan dan tidak menjadi fokus pelaksanaan tugas pada wilayah binaan saya, sehingga pada periode penilaian ini tidak terdapat pelaksanaan kegiatan maupun penyusunan laporan terkait indikator dimaksud"], "sp-verval": ["Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Subsidi", "tidak terdapat distribusi pupuk bersubsidi akibat tidak adanya kios/penyalur resmi"]};
 
 let tabelSisipLcs={lcs:null,pen:null};
+/* --- Kotak materi lipat buka-tutup (LCS Versi 1 & Penderasan) --- */
+function kepalaLipatHtml(){
+  return `<div class="lipat-kepala"><span class="lipat-judul"></span><button type="button" class="secondary lipat-tombol" onclick="alihLipatKotak(this)" aria-expanded="true">Tutup</button></div>`;
+}
+function lipatKotak(box,lipat){
+  if(!box) return;
+  box.classList.toggle("terlipat",!!lipat);
+  const btn=box.querySelector(".lipat-tombol");
+  if(btn){ btn.textContent=lipat?"Buka":"Tutup";
+    btn.setAttribute("aria-expanded",lipat?"false":"true"); }
+}
+function alihLipatKotak(btn){
+  const box=btn.closest(".kegiatan"); if(!box) return;
+  lipatKotak(box,!box.classList.contains("terlipat"));
+  jadwalSimpanProgres();
+}
+function segarkanKepalaLipat(){
+  [[".lcs-materi",".l-judul","Materi belum diisi"],
+   [".pen-bukti",".p-akun","Bukti belum diisi"]].forEach(([kelas,utama,kosong])=>{
+    document.querySelectorAll(kelas).forEach((box,i)=>{
+      const judul=box.querySelector(".lipat-judul"); if(!judul) return;
+      const nilai=(box.querySelector(utama)?.value||"").trim();
+      judul.textContent=(i+1)+". "+(nilai||kosong);
+      judul.title=nilai||kosong;
+      lipatKotak(box,box.classList.contains("terlipat"));
+    });
+  });
+}
+/* Kotak lama hasil pulihan autosave versi sebelumnya belum punya
+   kepala lipat: bungkus isinya sekarang. Mengembalikan jumlah kotak
+   yang baru dibungkus per jenis. */
+function pasangLipatKotak(box){
+  if(!box||box.querySelector(":scope > .lipat-kepala")) return false;
+  const isi=document.createElement("div"); isi.className="lipat-isi";
+  while(box.firstChild) isi.appendChild(box.firstChild);
+  box.innerHTML=kepalaLipatHtml();
+  box.appendChild(isi);
+  return true;
+}
+function pasangSemuaLipat(){
+  const baru={lcs:0,pen:0};
+  document.querySelectorAll(".lcs-materi").forEach(b=>{ if(pasangLipatKotak(b)) baru.lcs++; });
+  document.querySelectorAll(".pen-bukti").forEach(b=>{ if(pasangLipatKotak(b)) baru.pen++; });
+  segarkanKepalaLipat();
+  return baru;
+}
 function tambahLcs(data={}){
   const div=document.createElement("div"); div.className="kegiatan lcs-materi";
-  div.innerHTML=`
+  div.innerHTML=kepalaLipatHtml()+`<div class="lipat-isi">
     <label>Judul Materi</label><input class="l-judul" value="${esc(data.judul||"")}" placeholder="cth: Gerakan percepatan tanam ketahanan pangan">
     <label>Tanggal Pelaksanaan</label><input class="l-tanggal" type="date" value="${esc(data.tanggal||"")}">
     <label>Upload Bukti Like</label>
@@ -3096,9 +3175,10 @@ function tambahLcs(data={}){
     <input type="file" class="l-foto-komentar" accept="image/*">
     <label>Upload Bukti Share</label>
     <input type="file" class="l-foto-share" accept="image/*">
-    <button type="button" class="btn-hapus secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
+    <button type="button" class="btn-hapus secondary" style="margin:8px 0 0" onclick="this.closest('.kegiatan').remove();segarkanKepalaLipat();generate()">Hapus</button></div>`;
   $("daftarLcs").appendChild(div);
-  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{segarkanKepalaLipat();generate();}));
+  segarkanKepalaLipat();
   buatKalender(div.querySelector(".l-tanggal"));
   [[".l-foto-like","fotoLike"],[".l-foto-komentar","fotoKomentar"],[".l-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
     div.querySelector(sel).addEventListener("change",e=>{
@@ -3113,7 +3193,7 @@ function generateLcs(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
   const materi=[...document.querySelectorAll(".lcs-materi")];
   const daftar=materi.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.querySelector(".l-judul").value)}</td><td>${esc(d.querySelector(".l-tanggal").value?new Date(d.querySelector(".l-tanggal").value+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"")}</td></tr>`).join("");
-  const selFoto=f=>`<td style="text-align:center">${f?`<img src="${f}" style="max-width:180px;max-height:150px">`:""}</td>`;
+  const selFoto=f=>`<td style="text-align:center">${f?`<img class="img-bukti" src="${f}">`:""}</td>`;
   const bukti=materi.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td>${selFoto(d.dataset.fotoLike)}${selFoto(d.dataset.fotoKomentar)}${selFoto(d.dataset.fotoShare)}</tr>`).join("");
   const sisipLcs=tabelSisipLcs.lcs;
   const tabelMateri=sisipLcs?htmlTabelSisip("lcs")
@@ -3123,7 +3203,7 @@ function generateLcs(bulan){
   const bagianC=sisipLcs?"":`
   <p><b>C. Rincian Aktivitas dan Hasil</b></p>
   <p style="text-align:justify">Penderasan materi dilakukan melalui aktivitas Like, Komentar, dan Share pada unggahan media sosial terkait, dengan bukti tangkapan layar sebagai berikut:</p>
-  <table><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>`;
+  <table class="tabel-bukti"><colgroup><col style="width:7%"><col style="width:31%"><col style="width:31%"><col style="width:31%"></colgroup><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>`;
   const isiLcs=`
   <h3>Laporan Penderasan Materi dan Informasi Pembangunan Pertanian</h3>
   <h3>(Diseminasi Informasi dan Klompencapir)</h3>
@@ -3151,7 +3231,7 @@ function generateLcs(bulan){
 
 function tambahPenderasan(){
   const div=document.createElement("div"); div.className="kegiatan pen-bukti";
-  div.innerHTML=`
+  div.innerHTML=kepalaLipatHtml()+`<div class="lipat-isi">
     <label>Tanggal</label><input class="p-tanggal" type="date">
     <label>Akun</label><input class="p-akun" placeholder="cth: Facebook: Pusluhtanri">
     <label>Upload Bukti Lapor</label>
@@ -3162,9 +3242,10 @@ function tambahPenderasan(){
     <input type="file" class="p-foto-komen" accept="image/*">
     <label>Upload Eviden Share</label>
     <input type="file" class="p-foto-share" accept="image/*">
-    <button type="button" class="btn-hapus secondary" style="margin:8px 0 0" onclick="this.parentElement.remove();generate()">Hapus</button>`;
+    <button type="button" class="btn-hapus secondary" style="margin:8px 0 0" onclick="this.closest('.kegiatan').remove();segarkanKepalaLipat();generate()">Hapus</button></div>`;
   $("daftarPenderasan").appendChild(div);
-  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
+  div.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{segarkanKepalaLipat();generate();}));
+  segarkanKepalaLipat();
   buatKalender(div.querySelector(".p-tanggal"));
   [[".p-foto-lapor","fotoLapor"],[".p-foto-like","fotoLike"],[".p-foto-komen","fotoKomen"],[".p-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
     div.querySelector(sel).addEventListener("change",e=>{
@@ -3177,7 +3258,7 @@ function tambahPenderasan(){
 let halamanDokumenPen=[];
 function generatePenderasan(bulan){
   const bukti=[...document.querySelectorAll(".pen-bukti")];
-  const selFoto=f=>`<td style="text-align:center">${f?`<img src="${f}" style="max-width:160px;max-height:140px">`:""}</td>`;
+  const selFoto=f=>`<td style="text-align:center">${f?`<img class="img-bukti" src="${f}">`:""}</td>`;
   const isi=bukti.map((d,i)=>{
     const tgl=d.querySelector(".p-tanggal").value;
     const tglTeks=tgl?new Date(tgl+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"";
@@ -3195,7 +3276,7 @@ function generatePenderasan(bulan){
     <tr><td>Bulan</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   ${tabelSisipLcs.pen?htmlTabelSisip("pen")
-    :`<table><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
+    :`<table class="tabel-bukti"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:15%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:17%"></colgroup><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
   ${isi}</table>`}
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtdTeks())}</td></tr>
@@ -4738,12 +4819,17 @@ function terapkanTabelSisip(daftarTabel,jenis,namaBerkas){
     return {sel,kotakIndeks,kotakBaru,fotoDitambah};
   });
   tabelSisipLcs[jenis]={kepala,baris:barisTampil,nama:namaBerkas||""};
+  /* Tabel sisipan dipakai: kotak materi hasil sisipan otomatis
+     terlipat (judulnya tetap terlihat), form tidak memanjang. */
+  const kotakSisip=[...document.querySelectorAll(kelas)];
+  barisTampil.forEach(r=>lipatKotak(kotakSisip[r.kotakIndeks],true));
+  segarkanKepalaLipat();
   generate(); jadwalSimpanProgres();
   const landscape=kepala.length>=5;
   let pesan=hasil.length+" baris tabel dari "+(namaBerkas||"dokumen")
     +" tersisip di bawah "
     +(jenis==="pen"?"judul laporan":"B. Materi yang Didistribusikan")
-    +" dan sinkron ke kotak form. Foto bukti yang sudah ada tidak tertimpa.";
+    +" dan sinkron ke kotak form (kotaknya terlipat, tekan Buka untuk mengedit). Foto bukti yang sudah ada tidak tertimpa.";
   if(jumlahGambar) pesan+=" "+jumlahGambar
     +" gambar bukti dari dokumen tampil di sel tabelnya.";
   if(landscape) pesan+=" Tabelnya lebar, laporan ini landscape.";
@@ -4825,6 +4911,8 @@ function hapusTabelSisip(jenis){
   if(!document.querySelector(kelas)){
     if(jenis==="pen") tambahPenderasan(); else tambahLcs();
   }
+  document.querySelectorAll(kelas).forEach(b=>lipatKotak(b,false));
+  segarkanKepalaLipat();
   const inp=$(jenis==="pen"?"penSisipTabel":"lcsSisipTabel");
   if(inp) inp.value="";
   if(info) info.textContent="Tabel sisipan dihapus. Tabel bawaan dan "
@@ -4844,6 +4932,20 @@ function htmlTabelSisip(jenis){
   const kelas=jenis==="pen"?".pen-bukti":".lcs-materi";
   const kotak=[...document.querySelectorAll(kelas)];
   const kepalaHtml=tabel.kepala.map(k=>"<th>"+esc(k)+"</th>").join("");
+  /* Lebar kolom tetap (table-layout:fixed): semua kolom Bukti
+     sama lebar, jadi gambar bukti yang lebar penuh sel dan
+     tinggi seragam benar-benar sama ukurannya antar kolom. */
+  const bobotKolom=tabel.kepala.map((k,i)=>{
+    if(/output/i.test(k)) return 1.7;
+    const kunci=kunciKolom[i];
+    return kunci==="no"?.45:kunci==="tanggal"?1.15
+      :(kunci==="judul"||kunci==="akun")?2.3
+      :kunci==="bukti"?1.35:1.2;
+  });
+  const totalBobot=bobotKolom.reduce((a,b)=>a+b,0)||1;
+  const colgroupHtml="<colgroup>"+bobotKolom.map(b=>
+    '<col style="width:'+(b/totalBobot*100).toFixed(2)+'%">').join("")
+    +"</colgroup>";
   const barisHtml=tabel.baris.map((r,i)=>{
     const box=kotak[r.kotakIndeks];
     const selHtml=r.sel.map((sel,kol)=>{
@@ -4860,13 +4962,13 @@ function htmlTabelSisip(jenis){
         if(kunciFoto&&box.dataset[kunciFoto]) gambar=[box.dataset[kunciFoto]];
       }
       const gambarHtml=gambar.map(g=>
-        '<img src="'+g+'" style="max-width:170px;max-height:230px;display:block;margin:0 auto">').join("");
+        '<img class="img-bukti" src="'+g+'">').join("");
       const gaya=k==="no"?' style="text-align:center"':"";
       return "<td"+gaya+">"+esc(teks).replace(/\n/g,"<br>")+gambarHtml+"</td>";
     }).join("");
     return "<tr>"+selHtml+"</tr>";
   }).join("");
-  return '<table class="tabel-sisip"><tr>'+kepalaHtml+"</tr>"+barisHtml+"</table>";
+  return '<table class="tabel-sisip">'+colgroupHtml+"<tr>"+kepalaHtml+"</tr>"+barisHtml+"</table>";
 }
 function tabelSisipLebar(jenis){
   const tabel=tabelSisipLcs[jenis];
@@ -7428,6 +7530,14 @@ function pulihkanProgres(){
           lain=box.querySelector(".d2-metode-lain");
     if(pilih&&lain) lain.style.display=pilih.value==="lainnya"?"":"none";
   });
+  /* Kotak materi pulihan dari autosave lama belum lipat: pasang
+     kepalanya; bila tabel sisipan ikut pulih, kotaknya terlipat. */
+  const lipatBaru=pasangSemuaLipat();
+  if(lipatBaru.lcs&&tabelSisipLcs.lcs)
+    document.querySelectorAll(".lcs-materi").forEach(b=>lipatKotak(b,true));
+  if(lipatBaru.pen&&tabelSisipLcs.pen)
+    document.querySelectorAll(".pen-bukti").forEach(b=>lipatKotak(b,true));
+  segarkanKepalaLipat();
   segarkanLabelUnggahPulihan();
   /* Segarkan label dropdown/kalender custom mengikuti nilai pulihan. */
   ["bulan","alsTanggal","jabatan","thJenjang","hortiJumlahMateri"]
@@ -8319,9 +8429,36 @@ function frasaTujuanPratinjau(el){
   if(label.includes("dokumentasi")) frasa.push("dokumentasi","lampiran");
   return frasa;
 }
+/* Kotak materi LCS/Penderasan: pratinjau menggulir tepat ke baris
+   materi itu di tabel (bukan hanya ke judul bagiannya), termasuk
+   baris tabel sisipan dan tabel bukti foto. */
+function tujuanBarisMateri(el){
+  const lap=document.getElementById("laporan");
+  const box=el.closest&&el.closest(".lcs-materi,.pen-bukti");
+  if(!lap||!box) return null;
+  const jenis=box.classList.contains("pen-bukti")?"pen":"lcs";
+  const kelas=jenis==="pen"?".pen-bukti":".lcs-materi";
+  const idx=[...document.querySelectorAll(kelas)].indexOf(box);
+  if(idx<0) return null;
+  const sisip=tabelSisipLcs[jenis];
+  if(sisip){
+    const pos=(sisip.baris||[]).findIndex(r=>r.kotakIndeks===idx);
+    const tabel=lap.querySelector("table.tabel-sisip");
+    if(pos>=0&&tabel&&tabel.rows[pos+1]) return tabel.rows[pos+1];
+    return null;
+  }
+  const tabel=[...lap.querySelectorAll("table")]
+    .filter(t=>!t.classList.contains("ident")&&!t.classList.contains("ttd"));
+  if(!tabel.length) return null;
+  const foto=/(^|\s)[lp]-foto-/.test(String(el.className||""));
+  const t=(jenis==="lcs"&&foto&&tabel[1])?tabel[1]:tabel[0];
+  return t.rows[idx+1]||null;
+}
 function tujuanPratinjauUntuk(el){
   const lap=document.getElementById("laporan");
   if(!lap||!el) return null;
+  const barisMateri=tujuanBarisMateri(el);
+  if(barisMateri) return barisMateri;
   const frasa=frasaTujuanPratinjau(el);
   if(!frasa) return null;
   for(const f of frasa){
@@ -8372,24 +8509,72 @@ function tujuanPratinjauUntuk(el){
 }
 function gulirPratinjauKeKolom(el){
   const panel=document.querySelector(".preview");
-  if(!panel||innerWidth<=900||!el) return;
+  const form=document.querySelector(".form");
+  if(!panel||!form||!el) return;
+  /* Gulir hanya bila form dan pratinjau sebaris (desktop/panel
+     sempit). Bila bertumpuk (HP) jangan gulir: halaman melompat.
+     Dulu ambangnya innerWidth<=900, padahal panel sempit 700-900px
+     sudah sebaris sehingga klik kotak materi tidak menggulir. */
+  const rf=form.getBoundingClientRect(), rp=panel.getBoundingClientRect();
+  const sebaris=rp.left>rf.left+40&&rp.top<rf.bottom;
+  if(!sebaris) return;
+  /* Container gulir yang benar: panel pratinjau bila isinya lebih
+     tinggi dari panelnya; bila tidak, dokumen/halaman itu sendiri.
+     Gulirnya langsung (auto), bukan smooth: animasi smooth kerap
+     dibatalkan render/fokus berikutnya sehingga pratinjau diam. */
+  /* Panel sungguhan (iframe panel yang tingginya mengikuti isi):
+     pratinjau TIDAK bergulir sendiri di dalamnya dan dokumen di
+     dalam iframe pun tidak bisa digulir, yang bergulir adalah
+     wadah panel di luar iframe. Mengatur scrollTop panel/dokumen
+     saja tidak menggerakkan apa pun di sana (klik Judul Materi
+     kotak 1, pratinjau tetap di baris 4-5). Karena itu: bila
+     panel memang bisa bergulir sendiri, gulir panelnya; bila
+     tidak, pakai scrollIntoView pada baris tujuan, yang
+     menggulir semua wadah leluhur termasuk panel luar iframe.
+     Diulang sesudah frame berikutnya karena gulir bawaan fokus
+     browser dan render ulang bisa menimpa gulir pertama. */
+  const panelBisaGulir=panel.scrollHeight>panel.clientHeight+4;
+  const wadah=panelBisaGulir?panel
+    :(document.scrollingElement||document.documentElement);
+  const gulirKe=top=>{
+    const maks=Math.max(0,wadah.scrollHeight-wadah.clientHeight);
+    const y=Math.max(0,Math.min(maks,top));
+    if(wadah.scrollTo) wadah.scrollTo({top:y,behavior:"auto"});
+    else wadah.scrollTop=y;
+    if(wadah.scrollTop!==y) wadah.scrollTop=y;
+  };
   const tujuan=tujuanPratinjauUntuk(el);
   if(tujuan){
-    const selisih=tujuan.getBoundingClientRect().top-panel.getBoundingClientRect().top;
-    panel.scrollTo({top:panel.scrollTop+selisih-18,behavior:"smooth"});
+    const lakukan=()=>{
+      if(panelBisaGulir){
+        const selisih=tujuan.getBoundingClientRect().top
+          -panel.getBoundingClientRect().top;
+        gulirKe(panel.scrollTop+selisih-18);
+      }else if(tujuan.scrollIntoView){
+        tujuan.scrollIntoView({block:"start",behavior:"auto"});
+      }
+    };
+    lakukan();
+    requestAnimationFrame(()=>requestAnimationFrame(lakukan));
+    setTimeout(lakukan,80);
+    if(tujuan.tagName==="TR"){
+      document.querySelectorAll("#laporan tr.sorot-baris")
+        .forEach(r=>r.classList.remove("sorot-baris"));
+      tujuan.classList.add("sorot-baris");
+      setTimeout(()=>tujuan.classList.remove("sorot-baris"),1800);
+    }
     return;
   }
   if((el.id||"")==="geminiKey") return;
   /* Cadangan proporsional: urutan kolom terlihat di form aktif
      memetakan ke posisi pratinjau, jadi kolom mana pun tetap
      membuat pratinjau mengikuti walau judulnya tidak cocok. */
-  const form=document.querySelector(".form");
   const kolom=[...form.querySelectorAll("input,textarea,select,.dd-btn,.kal-btn,.unggah-btn")]
     .filter(n=>n.offsetParent!==null&&n.type!=="hidden");
   const idx=kolom.indexOf(el);
-  const maks=Math.max(0,panel.scrollHeight-panel.clientHeight);
+  const maks=Math.max(0,wadah.scrollHeight-wadah.clientHeight);
   if(idx>=0&&kolom.length>1&&maks>0)
-    panel.scrollTo({top:maks*idx/(kolom.length-1),behavior:"smooth"});
+    gulirKe(maks*idx/(kolom.length-1));
 }
 function gulirPratinjauKe(idKolom){ gulirPratinjauKeKolom(document.getElementById(idKolom)); }
 document.addEventListener("focusin",e=>{
@@ -8401,6 +8586,12 @@ document.addEventListener("focusin",e=>{
   gulirPratinjauKeKolom(kontrol);
 });
 document.addEventListener("click",e=>{
+  const kotakMateri=e.target.closest&&e.target.closest(".form .lcs-materi,.form .pen-bukti");
+  if(kotakMateri&&!e.target.closest(".btn-hapus")){
+    const tombolLipat=e.target.closest(".lipat-tombol");
+    if(!tombolLipat||!kotakMateri.classList.contains("terlipat"))
+      gulirPratinjauKeKolom(kotakMateri.querySelector(".l-judul,.p-akun")||kotakMateri);
+  }
   const btn=e.target.closest&&e.target.closest(".form button");
   if(!btn) return;
   const cocok=(btn.getAttribute("onclick")||"")
