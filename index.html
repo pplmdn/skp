@@ -605,7 +605,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.9</span>
+    <span class="ua-versi">Versi 2.5.0</span>
   </div>
 </header>
 <div class="wrap">
@@ -2044,6 +2044,19 @@ function rapikanKapitalWilayahPratinjau(){
   });
 }
 function kapitalAwal(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+/* Bagian berbau hasil kegiatan (Hasil/Hasil Kegiatan/Kondisi
+   Lapangan/Hasil dan Kendala) dirender menghormati paragraf:
+   baris kosong memisahkan paragraf, tiap paragraf jadi <p>
+   justify tersendiri. Satu paragraf tampil persis seperti semula. */
+function paragrafHasil(teks){
+  let blok=String(teks||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(blok.length===1){
+    const baris=blok[0].split("\n").map(x=>x.trim()).filter(Boolean);
+    if(baris.length>1&&baris.every(x=>/[.!?]$/.test(x))) blok=baris;
+  }
+  if(!blok.length) return '<p style="text-align:justify"></p>';
+  return blok.map(x=>`<p style="text-align:justify">${esc(x.replace(/\n/g," "))}</p>`).join("");
+}
 function poin(teks){
   const tahun=($("bulan").value||"").split("-")[0]||"";
   return teks.replaceAll("{tahun}",tahun).split("\n").map(s=>s.trim()).filter(Boolean)
@@ -2137,7 +2150,7 @@ function generateCpcl(bulan){
   </table>
   <p><b>A. Kegiatan Pengawalan dan Pendampingan</b></p>
   <p>${poin([...document.querySelectorAll(".cpcl-kegiatan .c-uraian")].map(i=>i.value.trim()).filter(Boolean).join("\n"))}</p>
-  <p><b>B. Hasil Kegiatan</b></p><p style="text-align:justify">${esc(ganti($("cpclHasil").value))}</p>
+  <p><b>B. Hasil Kegiatan</b></p>${paragrafHasil(ganti($("cpclHasil").value))}
   <p><b>C. Permasalahan</b></p><p>${poin(ganti($("cpclMasalah").value))}</p>
   <p><b>D. Tindak Lanjut</b></p><p>${poin(ganti($("cpclTindak").value))}</p>
   <p><b>E. Penutup</b></p>
@@ -2700,7 +2713,7 @@ Konteks kegiatan:
 - Peserta: ${peserta||"kelompok tani"}
 ${keyword?`- Catatan/kata kunci tambahan dari penyuluh: "${keyword}"\n`:""}Buat JSON persis {"hasil":"..."} tanpa teks lain.
 Aturan:
-- "hasil": SATU paragraf Hasil Kegiatan 4-7 kalimat, bahasa laporan resmi yang profesional, diawali "Penyuluh ..." dan nyambung langsung dengan Materi Diseminasi di atas: apa yang dilakukan/didiseminasikan, materi teknis yang disampaikan, respon/keterlibatan peserta, dan hasil pengamatan atau tindak lanjutnya.
+- "hasil": Hasil Kegiatan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat, bahasa laporan resmi yang profesional, diawali "Penyuluh ..." dan nyambung langsung dengan Materi Diseminasi di atas: paragraf pertama apa yang dilakukan/didiseminasikan dan materi teknis yang disampaikan, paragraf kedua respon/keterlibatan peserta serta hasil pengamatan atau tindak lanjutnya. Kembangkan hanya dari konteks di atas, jangan mengarang fakta, angka, atau kejadian baru.
 - Sebutkan kata kunci materi secara alami SATU kali saja; selebihnya uraikan dengan kata-kata sendiri, jangan mengulang frasa materi di setiap kalimat. Kata dan angka penting dari materi serta catatan/kata kunci tambahan WAJIB dipertahankan utuh (termasuk singkatan kapital), hanya susunan kalimatnya yang dirapikan.
 - Jangan mengarang angka, dosis, nama produk/pestisida, atau hasil ukur yang tidak disebut penyuluh.
 - Jangan memakai placeholder seperti {bulan}; tulis bulan ${bulan} langsung bila perlu menyebutnya, tanpa mengulang tahun.
@@ -2731,7 +2744,7 @@ function generateDiseminasi2(bulan){
     <tr><td style="text-align:center">3</td><td>Materi Diseminasi</td><td>:</td><td>${v(".d2-materi")}</td></tr>
     <tr><td style="text-align:center">4</td><td>Pelaksanaan Kegiatan<br>a. Waktu Pelaksanaan<br>b. Tempat Lokasi<br>c. Metode<br>d. Peserta</td><td><br>:<br>:<br>:<br>:</td>
     <td><br>${v(".d2-waktu")||esc(bulan)}<br>${v(".d2-tempat")}<br>${esc(metodeDis2(box))}<br>${v(".d2-peserta")}</td></tr>
-    <tr><td style="text-align:center">5</td><td>Hasil Kegiatan</td><td></td><td style="text-align:justify">${v(".d2-hasil")}</td></tr>
+    <tr><td style="text-align:center">5</td><td>Hasil Kegiatan</td><td></td><td style="text-align:justify">${box?paragrafHasil(box.querySelector(".d2-hasil").value.trim()):""}</td></tr>
   </table>
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtdTeks())}</td></tr>
@@ -2787,7 +2800,7 @@ function generateDiseminasi(bulan){
     ${baris}
   </table>
   <p><b>D. Hasil Kegiatan</b></p>
-  <p style="text-align:justify">${esc(ganti($("disHasil").value))}</p>
+  ${paragrafHasil(ganti($("disHasil").value))}
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
@@ -2810,7 +2823,7 @@ Daftar kegiatan bulan ini:
 ${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
 Buat JSON persis {"pembuka":"...","hasil":"...","masalah":"...","tindak":"..."} tanpa teks lain.
 - "pembuka": satu paragraf pembuka bagian Kegiatan, TANPA awalan "Pada bulan ${bulan}" (sudah ada di template), nyambung dengan daftar kegiatan di atas, diakhiri kalimat "Adapun kegiatan yang dilakukan meliputi:".
-- "hasil": Hasil Kegiatan dalam SATU paragraf utuh 4-7 kalimat, bahasa laporan resmi yang profesional, tanpa nomor dan tanpa poin.
+- "hasil": Hasil Kegiatan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat, bahasa laporan resmi yang profesional, tanpa nomor dan tanpa poin: paragraf pertama pelaksanaan dan capaian kegiatan, paragraf kedua hasil/manfaat dan tindak lanjut yang sudah disebut. Kembangkan hanya dari kegiatan di atas, jangan mengarang fakta, angka, atau kejadian baru.
 - "masalah": poin-poin Permasalahan, satu baris per poin, tanpa nomor.
 - "tindak": poin-poin Tindak Lanjut, satu baris per poin, tanpa nomor.
 Semua harus konsisten dengan kegiatan di atas. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi. Gunakan {bulan} bila menyebut bulan.`;
@@ -2847,7 +2860,7 @@ Kegiatan yang dilakukan:
 ${kegiatan.map((k,i)=>(i+1)+". "+k).join("\n")}
 Buat JSON persis {"materi":"...","hasil":"..."} tanpa teks lain.
 - "materi": Materi Diseminasi, satu baris per poin, TANPA nomor, setiap poin sinkron langsung dengan satu kegiatan di atas (materi yang disampaikan pada kegiatan tersebut).
-- "hasil": Hasil Kegiatan, 1 paragraf resmi 5-8 kalimat yang merangkum kegiatan di atas, hasil/manfaatnya bagi petani, dan harapan tindak lanjutnya.
+- "hasil": Hasil Kegiatan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi yang merangkum kegiatan di atas: paragraf pertama pelaksanaan dan capaian, paragraf kedua hasil/manfaatnya bagi petani dan harapan tindak lanjutnya. Kembangkan hanya dari kegiatan di atas, jangan mengarang fakta, angka, atau kejadian baru.
 Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Gunakan {bulan} bila menyebut bulan. Bahasa Indonesia baku gaya laporan resmi.`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
@@ -2896,7 +2909,7 @@ function generateHortikulturaLaporan(bulan){
   <p><b>2.2. Materi</b></p><p>${poin(ganti($("hortiMateri").value))}</p>
   <p><b>2.3. Metode Pendampingan</b></p><p>${poin(ganti($("hortiMetode").value))}</p>
   <p><b>III. HASIL DAN PEMBAHASAN</b></p>
-  <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">${esc(ganti($("hortiHasil").value))}</p>
+  <p><b>3.1. Hasil Kegiatan</b></p>${paragrafHasil(ganti($("hortiHasil").value))}
   <p><b>3.2. Permasalahan yang Dihadapi</b></p><p style="text-align:justify">${esc(ganti($("hortiMasalah").value))}</p>
   <p><b>3.3. Upaya Pemecahan Masalah</b></p><p style="text-align:justify">${esc(ganti($("hortiUpaya").value))}</p>
   <p><b>IV. PENUTUP</b></p>
@@ -2924,7 +2937,7 @@ Keyword kegiatan bulan ini (umum): "${keyword}"
 Keyword ini HARUS langsung dikaitkan dengan komoditas ${kom}: setiap materi, hasil, permasalahan, upaya, kesimpulan, dan saran harus spesifik menyebut dan membahas komoditas tersebut, bukan generik. Misalnya keyword "budidaya dan perawatan fase vegetatif" dengan komoditas Cabai Keriting berarti seluruh isi tentang budidaya dan perawatan fase vegetatif cabai keriting.
 Jangan menghapus atau mengubah kata apa pun dari keyword; susun ulang kalimatnya saja agar baku, dan tambahkan nama komoditasnya. PENTING: frasa keyword dan angka di dalamnya cukup disebut SATU kali secara wajar di bagian kegiatan; jangan mengulang frasa keyword atau angkanya di setiap poin materi, hasil, permasalahan, upaya, kesimpulan, dan saran — bagian-bagian itu membahas topiknya dengan kata-kata sendiri tanpa menyisipkan frasa keyword berulang-ulang.
 Balas HANYA JSON valid tanpa markdown dengan kunci:
-{"materi":["tepat ${jumlah} poin materi sesuai keyword"],"metode":["3 poin metode pendampingan"],"hasil":"1 paragraf hasil kegiatan","masalah":"1 paragraf permasalahan","upaya":"1 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan","saran":"1 paragraf saran"}
+{"materi":["tepat ${jumlah} poin materi sesuai keyword"],"metode":["3 poin metode pendampingan"],"hasil":"hasil kegiatan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat: paragraf pertama pelaksanaan dan capaian, paragraf kedua hasil/manfaat dan tindak lanjut; kembangkan hanya dari keyword, jangan mengarang fakta atau angka baru","masalah":"1 paragraf permasalahan","upaya":"1 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan","saran":"1 paragraf saran"}
 ${ulang?"Ini generate ulang: hasilkan materi dan paragraf yang BERBEDA dari sebelumnya, sudut pandang dan redaksi baru, jangan mengulang poin yang sama.":""} Bahasa Indonesia baku sesuai EYD: setiap poin dan kalimat diawali huruf kapital dan diakhiri tanda titik. `;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
@@ -3107,7 +3120,7 @@ function generateAlsintan(bulan){
   <p><b>3. Peserta Kegiatan</b></p><p style="text-align:justify">${esc($("alsPeserta").value)}</p>
   <p><b>4. Jenis Alsintan yang Didampingi</b></p><p style="text-align:justify">${esc($("alsJenis").value)}</p>
   <p><b>5. Pelaksanaan Kegiatan</b></p><p>${poin($("alsPelaksanaan").value)}</p>
-  <p><b>6. Hasil Kegiatan</b></p><p style="text-align:justify">${esc($("alsHasil").value)}</p>
+  <p><b>6. Hasil Kegiatan</b></p>${paragrafHasil($("alsHasil").value)}
   <p><b>7. Kendala yang Dihadapi</b></p><p style="text-align:justify">${esc($("alsKendala").value)}</p>
   <p><b>8. Kesimpulan</b></p><p style="text-align:justify">${esc($("alsKesimpulan").value)}</p>
   ${ttdBlok()}`;
@@ -3121,7 +3134,7 @@ Jenis alsintan: ${$("alsJenis").value}
 Pelaksanaan kegiatan:
 ${kegiatan}
 Buat JSON persis {"hasil":"...","kesimpulan":"..."} tanpa teks lain.
-- "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil pendampingan, bahasa laporan profesional.
+- "hasil": hasil pendampingan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi, bahasa laporan profesional: paragraf pertama pelaksanaan dan capaian, paragraf kedua hasil/manfaat dan tindak lanjut yang sudah disebut. Kembangkan hanya dari data di atas, jangan mengarang fakta, angka, atau kejadian baru.
 - "kesimpulan": 1 paragraf resmi 2-4 kalimat.
 Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku.`);
     if(!h) return;
@@ -3169,7 +3182,7 @@ function generateHilirisasi(bulan){
   <p><b>2.2. Materi</b></p><p>${poin($("hilMateri").value)}</p>
   <p><b>2.3. Metode</b></p><p style="text-align:justify">${esc($("hilMetode").value)}</p>
   <p><b>BAB III HASIL DAN PEMBAHASAN</b></p>
-  <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">${esc($("hilHasil").value)}</p>
+  <p><b>3.1. Hasil Kegiatan</b></p>${paragrafHasil($("hilHasil").value)}
   <p><b>3.2. Kendala</b></p><p style="text-align:justify">${esc($("hilKendala").value)}</p>
   <p><b>3.3. Upaya Tindak Lanjut</b></p><p style="text-align:justify">${esc($("hilUpaya").value)}</p>
   ${ttdBlok()}`;
@@ -3186,7 +3199,7 @@ Kata kunci kendala: ${$("hilKendala").value}
 Buat JSON persis {"kegiatan":"...","materi":"...","hasil":"...","kendala":"...","upaya":"..."} tanpa teks lain.
 - "kegiatan": nama-nama kegiatan di atas dirapikan jadi resmi, satu baris per kegiatan dengan urutan yang sama persis, singkat, huruf kapital di awal tiap kata penting, tanpa titik di akhir, tanpa nomor.
 - "materi": poin-poin materi pendampingan, satu baris per poin, tanpa nomor, tiap poin satu kalimat resmi diakhiri titik, spesifik pada komoditas di atas. BUKAN paragraf.
-- "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil kegiatan.
+- "hasil": hasil kegiatan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi: paragraf pertama pelaksanaan dan capaian, paragraf kedua hasil/manfaat dan tindak lanjut yang sudah disebut. Kembangkan hanya dari kata kunci di atas, jangan mengarang fakta, angka, atau kejadian baru.
 - "kendala": 1 paragraf resmi 2-4 kalimat tentang kendala yang dihadapi, sesuai kata kunci kendala bila ada.
 - "upaya": 1 paragraf resmi 3-5 kalimat upaya tindak lanjut untuk mengatasi kendala tersebut.
 Semua kalimat diawali huruf kapital dan diakhiri titik. Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku gaya laporan resmi yang profesional.`);
@@ -3276,7 +3289,7 @@ function generateRdkk(bulan){
   <table><tr><th>No</th><th>Desa</th><th>Komoditas</th><th>Luas Tanam (Ha)</th><th>Kebutuhan Pupuk (Ton)</th><th>Kebutuhan Benih (Kg)</th><th>Status</th></tr>
   ${isi}
   <tr><td colspan="3" style="text-align:center"><b>Total</b></td><td style="text-align:center"><b>${fmt(tLuas)}</b></td><td style="text-align:center"><b>${fmt(tPupuk)}</b></td><td style="text-align:center"><b>${fmt(tBenih)}</b></td><td></td></tr></table>
-  <p><b>C. Hasil Kegiatan</b></p><p style="text-align:justify">${esc($("rdkkHasil").value)}</p>
+  <p><b>C. Hasil Kegiatan</b></p>${paragrafHasil($("rdkkHasil").value)}
   <p><b>D. Kendala</b></p><p style="text-align:justify">${esc($("rdkkKendala").value)}</p>
   ${ttdBlok()}`;
 }
@@ -3289,7 +3302,7 @@ Uraian kegiatan:
 ${$("rdkkUraian").value}
 Desa: ${desa.map(rapiNama).join(", ")||"wilayah binaan"}.
 Buat JSON persis {"hasil":"..."} tanpa teks lain.
-- "hasil": 1 paragraf resmi 4-6 kalimat tentang hasil pendampingan penyusunan RDK/RDKK, bahasa laporan profesional.
+- "hasil": hasil pendampingan penyusunan RDK/RDKK MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi, bahasa laporan profesional: paragraf pertama pelaksanaan dan capaian, paragraf kedua hasil/manfaat dan tindak lanjut yang sudah disebut. Kembangkan hanya dari data di atas, jangan mengarang fakta, angka, atau kejadian baru.
 Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahankan utuh di hasil (termasuk angka, satuan, dan singkatan kapital seperti HST, OPT, Ha); hanya susunan kalimatnya yang dirapikan, boleh ditambah kata penghubung/penjelas di sekitarnya. Bahasa Indonesia baku.`);
     if(!h) return;
     if(h.hasil) $("rdkkHasil").value=h.hasil;
@@ -3544,7 +3557,12 @@ function generateRdkk2(bulan){
     return `<tr>${selDesa}<td>${esc(d.komoditas)}</td><td style="text-align:center">${esc(d.luas)}</td><td style="text-align:center">Urea: ${esc(d.urea)} ; NPK: ${esc(d.npk)}</td><td style="text-align:center">${esc(d.benih)}</td><td>${esc(d.status)}</td></tr>`;
   }).join("");
   const poktan=$("rdkk2Poktan").value.trim(), statusTotal=$("rdkk2StatusTotal").value.trim();
-  const baris=(label,isi)=>isi?`<p style="text-align:justify"><b>${label}:</b> ${esc(kapitalAwal(isi.trim()))}</p>`:"";
+  const baris=(label,isi)=>{
+    if(!isi||!isi.trim()) return "";
+    if(label!=="Hasil") return `<p style="text-align:justify"><b>${label}:</b> ${esc(kapitalAwal(isi.trim()))}</p>`;
+    const blok=isi.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+    return blok.map((x,i)=>`<p style="text-align:justify">${i===0?"<b>Hasil:</b> ":""}${esc(kapitalAwal(x.replace(/\n/g," ")))}</p>`).join("");
+  };
   $("laporan").innerHTML=`
   <h3>Laporan Pendampingan Penyusunan RDK/RDKK Pupuk Bersubsidi</h3>
   <table class="ident">
@@ -3596,7 +3614,7 @@ Uraian kegiatan:
 ${$("rdkk2Uraian").value}
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"hasil":"...","kendala":"...","rencana":"..."} tanpa teks lain.
-- "hasil": 1 paragraf resmi 3-5 kalimat tentang hasil pendampingan, memakai angka total di atas apa adanya, jangan mengarang angka lain.
+- "hasil": hasil pendampingan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi, memakai angka total di atas apa adanya: paragraf pertama pelaksanaan dan capaian beserta angka total, paragraf kedua hasil/manfaat dan tindak lanjut yang sudah disebut. Jangan mengarang fakta, angka lain, atau kejadian baru.
 - "kendala": 1-2 kalimat kendala yang dihadapi.
 - "rencana": 1-2 kalimat rencana tindak lanjut.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Singkatan ditulis kapital sesuai kaidah: Poktan, RDK, RDKK, e-RDKK, KTP, Dukcapil. Apabila kebutuhan benih 0 kg, jangan menyebutkannya. Bahasa Indonesia baku sesuai EYD.`);
@@ -3663,7 +3681,7 @@ function generateLtt2(bulan){
     <tr><td>Realisasi LTT jagung</td><td>:</td><td>${fmtAngka(t.jagung)} Ha</td></tr>
   </table>
   <p><b>Kondisi Lapangan:</b></p>
-  <p style="text-align:justify">${esc($("ltt2Kondisi").value)}</p>
+  ${paragrafHasil($("ltt2Kondisi").value)}
   <p><b>Upaya Tindak Lanjut:</b></p>
   <p style="text-align:justify">${upaya}</p>
   ${ttdBlok()}
@@ -3682,7 +3700,7 @@ Wilayah binaan ${desa.length} desa: ${desa.map(rapiNama).join(", ")||"wilayah bi
 Realisasi LTT padi ${fmtAngka(t.padi)} Ha, jagung ${fmtAngka(t.jagung)} Ha, total pertanaman ${fmtAngka(t.total)} Ha${ket.length?`, keterangan lapangan: ${ket.join(", ")}`:""}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kondisi":"...","upaya":"..."} tanpa teks lain.
-- "kondisi": 1 paragraf resmi 3-5 kalimat tentang kondisi lapangan berdasarkan angka di atas apa adanya, jangan mengarang angka, umur tanaman, atau tanggal yang tidak diberikan.
+- "kondisi": kondisi lapangan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi berdasarkan angka di atas apa adanya: paragraf pertama kondisi dan capaian berdasarkan angka tersebut, paragraf kedua makna kondisi itu dan tindak lanjut yang sudah disebut. Jangan mengarang fakta, angka, umur tanaman, tanggal, atau kejadian yang tidak diberikan.
 - "upaya": poin-poin upaya tindak lanjut, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Singkatan ditulis kapital sesuai kaidah: LTT, Ha, Poktan. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
@@ -3740,7 +3758,7 @@ function generateAlsintan2(bulan){
   ${isi}
   <tr><td><b>Total</b></td><td style="text-align:center"><b>${fmtAngka(t.unit)}</b></td><td style="text-align:center"><b>${fmtAngka(t.pra)}</b></td><td style="text-align:center"><b>${fmtAngka(t.pasca)}</b></td><td></td></tr></table>
   <p><b>Kondisi Lapangan:</b></p>
-  <p style="text-align:justify">${esc($("als2Kondisi").value)}</p>
+  ${paragrafHasil($("als2Kondisi").value)}
   <p><b>Upaya Tindak Lanjut:</b></p>
   <p style="text-align:justify">${esc($("als2Upaya").value)}</p>
   ${ttdBlok()}
@@ -3775,7 +3793,7 @@ Uraian kegiatan:
 ${$("als2Uraian").value}
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kondisi":"...","upaya":"..."} tanpa teks lain.
-- "kondisi": 1 paragraf resmi 3-5 kalimat tentang kondisi lapangan pemanfaatan alsintan berdasarkan data di atas apa adanya, jangan mengarang angka atau umur tanaman.
+- "kondisi": kondisi lapangan pemanfaatan alsintan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi berdasarkan data di atas apa adanya: paragraf pertama kondisi dan pemanfaatan berdasarkan data tersebut, paragraf kedua makna kondisi itu dan tindak lanjut yang sudah disebut. Jangan mengarang fakta, angka, umur tanaman, atau kejadian baru.
 - "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut perawatan dan kesiapan alsintan.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Singkatan ditulis kapital sesuai kaidah: OPT, Ha, Poktan. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
@@ -3914,7 +3932,7 @@ function generateIrigasi(bulan){
   ${isi}
   <tr><td colspan="2"><b>Total</b></td><td style="text-align:center"><b>${fmt(totalPompa)}</b></td><td style="text-align:center"><b>${fmt(totalLuas)}</b></td><td></td></tr></table>
   <p><b>Hasil dan Kendala</b></p>
-  <p style="text-align:justify">${esc($("iriHasil").value)}</p>
+  ${paragrafHasil($("iriHasil").value)}
   ${ttdBlok()}
   ${htmlDokumentasiBulanan(fotoIrigasi)}`;
 }
@@ -3929,7 +3947,7 @@ Data realisasi: ${data.map(d=>`${rapiNama(d.desa)} jumlah pompa ${d.pompa}, luas
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","hasil":"..."} tanpa teks lain.
 - "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
-- "hasil": 1 paragraf resmi 3-5 kalimat hasil dan kendala pemanfaatan irigasi perpompaan/perpipaan, sinkron dengan data realisasi di atas.
+- "hasil": hasil dan kendala pemanfaatan irigasi perpompaan/perpipaan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi, sinkron dengan data realisasi di atas: paragraf pertama hasil pemanfaatan, paragraf kedua kendala dan tindak lanjut yang sudah disebut. Kembangkan hanya dari data di atas, jangan mengarang fakta, angka, atau kejadian baru.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
     if(h.kegiatan) $("iriKegiatan").value=h.kegiatan;
@@ -4118,7 +4136,7 @@ Data CPCL: ${data.map(d=>`${d.poktan||"-"} ketua ${d.ketua||"-"} desa ${rapiNama
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","hasil":"...","upaya":"..."} tanpa teks lain.
 - "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi, TANPA tanda strip dan TANPA nomor di awal poin (penomoran ditambahkan otomatis oleh aplikasi).
-- "hasil": hasil/kondisi lapangan dalam bentuk 1 paragraf utuh 2-3 kalimat resmi yang saling menyambung, BUKAN poin-poin, tanpa tanda strip, tanpa nomor, dan tanpa baris baru.
+- "hasil": hasil/kondisi lapangan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat resmi yang saling menyambung, BUKAN poin-poin, tanpa tanda strip dan tanpa nomor: paragraf pertama hasil/kondisi berdasarkan data dan kata kunci, paragraf kedua makna kondisi itu dan tindak lanjut yang sudah disebut. Kembangkan hanya dari data di atas, jangan mengarang fakta, angka, nama, atau kejadian baru.
 - "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Singkatan ditulis kapital: CPCL, OPT, Poktan. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
@@ -4237,7 +4255,7 @@ function generateLttLaporan(bulan){
   <p><b>2.1. Waktu dan Tempat</b></p><p style="text-align:justify">Kegiatan monitoring Luas Tambah Tanam (LTT) dilaksanakan selama bulan ${esc(bulan)} di wilayah kerja penyuluh pertanian yang meliputi ${esc(rapiNama(wkpp))}, Kecamatan ${esc(rapiNama($("lttKecamatan").value))}.</p>
   <p><b>2.2. Komoditas yang Didampingi</b></p><p style="text-align:justify">Pendampingan dan monitoring LTT dilakukan pada komoditas ${esc(ringkasanTabelLtt().perKom?ringkasanTabelLtt().perKom.replace(/[0-9,.]+ ha /g,""):"padi sawah reguler, padi sawah oplah, padi gogo, dan jagung")}. Kegiatan yang dilakukan meliputi pengamatan fase pertumbuhan tanaman, identifikasi potensi tanam baru, serta evaluasi kesiapan lahan untuk musim tanam berikutnya. Selain itu, penyuluh juga melakukan komunikasi aktif dengan petani terkait rencana tanam, pola tanam, kondisi lahan, serta kendala yang dihadapi dalam pelaksanaan budidaya.</p>
   <p><b>III. HASIL DAN PEMBAHASAN</b></p>
-  <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">Berdasarkan hasil pendampingan dan monitoring LTT yang dilakukan di wilayah binaan pada bulan ${esc(bulan)}, terdapat tambahan luas tanam sebesar ${ringkasanTabelLtt().total} ha${ringkasanTabelLtt().perKom?`, yang terdiri dari ${ringkasanTabelLtt().perKom}`:""}${ringkasanTabelLtt().rincian?`, dengan rincian per desa: ${ringkasanTabelLtt().rincian}`:""}, sebagaimana tercantum pada tabel luas tambah tanam per desa dan per komoditas di lampiran. Tambahan LTT tersebut diperoleh melalui pemantauan kondisi lahan, koordinasi dengan petani, serta identifikasi potensi lahan yang siap ditanami. Kegiatan pendampingan juga dilakukan untuk memastikan pelaksanaan tanam berjalan sesuai dengan rencana dan mendukung peningkatan luas tanam di wilayah binaan.</p>
+  <p><b>3.1. Hasil Kegiatan</b></p><p style="text-align:justify">Berdasarkan hasil pendampingan dan monitoring LTT yang dilakukan di wilayah binaan pada bulan ${esc(bulan)}, terdapat tambahan luas tanam sebesar ${ringkasanTabelLtt().total} ha${ringkasanTabelLtt().perKom?`, yang terdiri dari ${ringkasanTabelLtt().perKom}`:""}${ringkasanTabelLtt().rincian?`, dengan rincian per desa: ${ringkasanTabelLtt().rincian}`:""}, sebagaimana tercantum pada tabel luas tambah tanam per desa dan per komoditas di lampiran.</p><p style="text-align:justify">Tambahan LTT tersebut diperoleh melalui pemantauan kondisi lahan, koordinasi dengan petani, serta identifikasi potensi lahan yang siap ditanami. Kegiatan pendampingan juga dilakukan untuk memastikan pelaksanaan tanam berjalan sesuai dengan rencana dan mendukung peningkatan luas tanam di wilayah binaan.</p>
   <p><b>3.2. Permasalahan yang Dihadapi</b></p><p style="text-align:justify">${esc(ganti($("lttMasalah").value))}</p>
   <p><b>3.3. Upaya Pemecahan Masalah</b></p><p style="text-align:justify">${esc(ganti($("lttUpaya").value))}</p>
   <p><b>IV. PENUTUP</b></p>
@@ -4264,7 +4282,7 @@ async function generateLtt(ulang=false){
 Data tambahan luas tanam bulan ini: "${keyword}". Tabel per desa: total ${ringkasanTabelLtt().total} ha (${ringkasanTabelLtt().perKom}; rincian: ${ringkasanTabelLtt().rincian}). Paragraf hasil WAJIB sinkron dengan angka tabel tersebut.
 Jangan menghapus atau mengubah angka dan kata dari data tersebut.
 Balas HANYA JSON valid tanpa markdown dengan kunci:
-{"hasil":"1 paragraf hasil kegiatan menyebut angka tambahan luas tanam","masalah":"1 paragraf permasalahan","upaya":"1-2 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan"}
+{"hasil":"hasil kegiatan MINIMAL 2 paragraf (pisahkan paragraf dengan baris kosong \\n\\n di dalam string JSON), tiap paragraf 3-4 kalimat, menyebut angka tambahan luas tanam apa adanya: paragraf pertama capaian dan rincian angka, paragraf kedua makna capaian dan tindak lanjut yang sudah disebut; jangan mengarang fakta atau angka baru","masalah":"1 paragraf permasalahan","upaya":"1-2 paragraf upaya pemecahan masalah","kesimpulan":"1 paragraf kesimpulan, gunakan {bulan} untuk bulan"}
 Bahasa Indonesia baku sesuai EYD, setiap kalimat diawali huruf kapital dan diakhiri tanda titik. ${ulang?"Ini generate ulang: hasilkan redaksi yang BERBEDA dari sebelumnya.":""}`;
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
@@ -6390,32 +6408,191 @@ function pasangRefreshGenerateBulanan(){
 }
 pasangRefreshGenerateBulanan();
 
-/* Pratinjau mengikuti kolom tahunan yang sedang dikerjakan: saat
-   kolom subbab difokuskan atau tombol Generate-nya diklik, pratinjau
-   bergulir ke judul subbab itu. Di desktop pratinjau bergulir di
-   panelnya sendiri; di HP halaman bergulir ke bagian itu. */
-function gulirPratinjauKe(idKolom){
+/* Pratinjau mengikuti kolom yang sedang dikerjakan di SEMUA
+   kategori dan versi: saat kolom form difokuskan/diklik (termasuk
+   dropdown/kalender custom, kotak dinamis, sel grid, unggah foto,
+   dan tombol Generate), pratinjau desktop bergulir ke bagian
+   laporan yang berkaitan. Pencocokan memakai label kolom melawan
+   judul bagian pratinjau; bila tidak ada judul yang cocok, gulir
+   proporsional menurut urutan kolom di form aktif supaya pratinjau
+   tetap mengikuti. Di HP (<=900px) form dan pratinjau bertumpuk:
+   menggulir saat kolom diklik membuat halaman melompat lalu
+   kembali saat keyboard muncul, jadi di HP tidak digulir. */
+function normalPratinjau(teks){
+  return String(teks||"").toLowerCase()
+    .replace(/\([^)]*\)/g," ").replace(/\{[^}]*\}/g," ")
+    .replace(/[^a-z0-9]+/g," ").trim()
+    .replace(/^(?:bab\s+)?(?:[a-z]|\d+(?:\s+\d+)?|[ivx]+)\s+/,"")
+    .replace(/\s+/g," ");
+}
+function labelKolomPratinjau(el){
+  const form=document.querySelector(".form");
+  if(!form) return "";
+  const selGrid=el.closest&&el.closest("td");
+  const tabelForm=selGrid&&selGrid.closest("table");
+  const acuan=(tabelForm&&form.contains(tabelForm))?tabelForm:el;
+  let label="";
+  form.querySelectorAll("label,h2").forEach(n=>{
+    if(n===el||n.contains(el)){ label=n.textContent; return; }
+    if(n.compareDocumentPosition(acuan)&Node.DOCUMENT_POSITION_FOLLOWING)
+      label=n.textContent;
+  });
+  return label.replace(/\s+/g," ").trim();
+}
+function frasaTujuanPratinjau(el){
+  const id=el.id||"", kelas=String(el.className||"");
+  if(id==="geminiKey") return null;
+  if(/^(thKata|thRingkasan|th\d+|thPustaka)$/.test(id)) return ["__tahunan__:"+id];
+  const kotakTabel=el.closest&&el.closest("[id^='thTabelBox-'],[id^='thTabelEditor-']");
+  if(kotakTabel) return ["__tahunan__:"+kotakTabel.id.replace(/^thTabel(?:Box|Editor)-/,"")];
+  if(/^thLamp\d$/.test(id)||el.closest&&el.closest(".th-lampiran-daftar")&&
+     document.getElementById("kategori").value==="tahunan") return ["lampiran"];
+  if(/^(ttdTempat|namaBpp|koordinator|nipKoordinator|ttdKoordinatorFile|ttdPenyuluhFile)$/.test(id))
+    return ["__ttd__"];
+  if(/^(kategori|versiLaporan|bulan|profil|nama|nip|jabatan|wilayah|profilKecamatan|profilKabupaten|profilProvinsi|thTahun|thJenjang|thProvinsi)$/.test(id))
+    return ["__atas__"];
+  if(/^(spUnit|spKecamatan|spKabupaten|spIndikator|spAlasan)$/.test(id))
+    return ["surat pernyataan"];
+  if(/(^|\s)(d-foto|d-foto-daftar)(\s|$)/.test(kelas)||el.closest&&el.closest(".d-foto-daftar"))
+    return ["pemantauan pelaksanaan kegiatan"];
+  if(/(^|\s)l-foto-/.test(kelas)) return ["materi yang didistribusikan","rincian aktivitas"];
+  if(/(^|\s)p-foto-/.test(kelas)) return ["penderasan informasi"];
+  if(/(^|\s)d2-foto(\s|$)/.test(kelas)||el.closest&&el.closest(".d2-foto-daftar"))
+    return ["dokumentasi"];
+  if(/(^|\s)d2-/.test(kelas)) return ["__atas__"];
+  if(/(^|\s)c-uraian(\s|$)/.test(kelas)) return ["kegiatan pengawalan dan pendampingan"];
+  if(/(^|\s)k-(uraian|lokasi|hasil)(\s|$)/.test(kelas)) return ["kinerja pendampingan"];
+  if(/(^|\s)d-(uraian|lokasi)(\s|$)/.test(kelas)) return ["pemantauan pelaksanaan kegiatan"];
+  if(/(^|\s)h-(kegiatan|tanggal|tempat)(\s|$)/.test(kelas)) return ["waktu dan tempat"];
+  if(/(^|\s)l-(judul|tanggal)(\s|$)/.test(kelas)) return ["materi yang didistribusikan"];
+  if(/(^|\s)p-(akun|tanggal)(\s|$)/.test(kelas)) return ["penderasan informasi"];
+  if(/foto|dokumen/i.test(id)||el.closest&&el.closest(".lampiran-foto-daftar,.th-lampiran-daftar"))
+    return ["dokumentasi","lampiran"];
+  const peta={
+    bpNama:["hasil kegiatan"],bpDesa:["hasil kegiatan"],bpKomoditi:["hasil kegiatan"],
+    bpLuas:["hasil kegiatan"],bpAnggota:["hasil kegiatan"],bpStatus:["hasil kegiatan"],
+    disPangkat:["penyuluh pertanian"],dis2Pangkat:["__atas__"],
+    hortiKomoditas:["__atas__"],hortiWkpp:["__atas__"],hortiKecamatan:["__atas__"],
+    hortiTempat:["waktu dan tempat"],hortiKeyword:["materi"],hortiJumlahMateri:["materi"],
+    lttKabupaten:["__atas__"],lttWkpp:["__atas__"],lttKecamatan:["__atas__"],
+    hilKomoditas:["__atas__"],alsTanggal:["waktu dan tempat"],alsDesa:["waktu dan tempat"],
+    rdkk2Uraian:["kegiatan pendampingan"],rdkk2Poktan:["data realisasi"],
+    rdkk2StatusTotal:["data realisasi"],rdkk2Rencana:["hasil dan kendala"],
+    thSertakan34:["__tahunan__:th33"],
+    alsKecamatan:["waktu dan tempat"]
+  };
+  if(peta[id]) return peta[id];
+  if(/wkpp|kecamatan|kabupaten|komoditi|komoditas/i.test(id)&&
+     !/^(horti|ltt)/.test(id)) return ["__atas__"];
+  let label=normalPratinjau(labelKolomPratinjau(el));
+  label=label.replace(/\b(satu baris per poin|satu kotak per kegiatan|satu baris per desa|keyword lalu generate|keyword|bentuk paragraf|opsional|tampil bila diisi|foto dokumen tampil di lembar terpisah|tampil di lembar terpisah|pisahkan dengan koma kalau lebih dari satu|desa binaan pisahkan koma)\b/g," ")
+    .replace(/\s+/g," ").trim();
+  if(!label) return [];
+  const frasa=[label];
+  if(label.includes("hasil")&&label.includes("kendala")) frasa.push("hasil dan kendala","hasil");
+  if(label.includes("permasalahan")&&label.includes("tindak lanjut"))
+    frasa.push("permasalahan","tindak lanjut");
+  if(label.startsWith("tabel ")) frasa.push(label.slice(6));
+  if(label.includes("dokumentasi")) frasa.push("dokumentasi","lampiran");
+  return frasa;
+}
+function tujuanPratinjauUntuk(el){
   const lap=document.getElementById("laporan");
-  const tujuan=lap&&lap.querySelector('[data-di-tujuan="sub:'+idKolom+'"],[data-di-tujuan-sub="sub:'+idKolom+'"]');
-  if(!tujuan) return;
+  if(!lap||!el) return null;
+  const frasa=frasaTujuanPratinjau(el);
+  if(!frasa) return null;
+  for(const f of frasa){
+    if(f==="__atas__") return lap.querySelector("h3")||lap.firstElementChild;
+    if(f==="__ttd__") return lap.querySelector(".ttd")||lap.lastElementChild;
+    if(f.startsWith("__tahunan__:")){
+      const sub=f.slice(12);
+      const t=lap.querySelector('[data-di-tujuan="sub:'+sub+'"],[data-di-tujuan-sub="sub:'+sub+'"]')
+        ||(sub==="thRingkasan"?lap.querySelector('[data-di-tujuan="ringkasan"]'):null)
+        ||(sub==="thPustaka"?lap.querySelector('[data-di-tujuan="pustaka"]')
+          ||lap.querySelector('[data-di-tujuan="lampiran"]'):null)
+        ||(sub==="thRingkasan"?lap.querySelector('[data-di-tujuan="sub:thKata"]'):null);
+      if(t) return t;
+    }
+  }
+  const kandidat=[...lap.querySelectorAll("h3,p,th,td")].filter(n=>{
+    if(n.tagName==="P"&&n.textContent.trim().length>110&&
+       !n.querySelector("b,strong")) return false;
+    return true;
+  });
+  let terbaik=null,skorTerbaik=0;
+  for(const f of frasa){
+    const nf=normalPratinjau(f); if(!nf) continue;
+    const kata=nf.split(" ").filter(k=>k.length>2);
+    for(const n of kandidat){
+      const nt=normalPratinjau(n.textContent);
+      if(!nt||nt.length>160) continue;
+      let skor=0;
+      if(nt===nf) skor=100;
+      else if(nt.includes(nf)) skor=80;
+      else if(nf.includes(nt)&&nt.length>=5) skor=70;
+      else{
+        const cocok=kata.filter(k=>nt.split(" ").includes(k)).length;
+        if(kata.length&&cocok===kata.length) skor=60;
+        else if(cocok>=2) skor=30+cocok;
+      }
+      if(n.tagName==="H3"||n.querySelector&&n.querySelector("b,strong")) skor+=5;
+      if(skor>skorTerbaik){ skorTerbaik=skor; terbaik=n; }
+    }
+    if(skorTerbaik>=70) break;
+  }
+  if(frasa.some(f=>f==="dokumentasi"||f==="lampiran")&&skorTerbaik<35)
+    return lap.lastElementChild;
+  if(terbaik&&skorTerbaik>=35)
+    return terbaik.closest("table")&&terbaik.tagName!=="P"&&terbaik.tagName!=="H3"
+      ? terbaik.closest("table") : terbaik;
+  return null;
+}
+function gulirPratinjauKeKolom(el){
   const panel=document.querySelector(".preview");
-  if(panel&&innerWidth>900){
+  if(!panel||innerWidth<=900||!el) return;
+  const tujuan=tujuanPratinjauUntuk(el);
+  if(tujuan){
     const selisih=tujuan.getBoundingClientRect().top-panel.getBoundingClientRect().top;
     panel.scrollTo({top:panel.scrollTop+selisih-18,behavior:"smooth"});
+    return;
   }
-  /* Di HP form dan pratinjau bertumpuk: menggulir ke pratinjau saat
-     kolom diklik membuat halaman melompat lalu kembali ke form saat
-     keyboard muncul, jadi di HP tidak digulir. */
+  if((el.id||"")==="geminiKey") return;
+  /* Cadangan proporsional: urutan kolom terlihat di form aktif
+     memetakan ke posisi pratinjau, jadi kolom mana pun tetap
+     membuat pratinjau mengikuti walau judulnya tidak cocok. */
+  const form=document.querySelector(".form");
+  const kolom=[...form.querySelectorAll("input,textarea,select,.dd-btn,.kal-btn,.unggah-btn")]
+    .filter(n=>n.offsetParent!==null&&n.type!=="hidden");
+  const idx=kolom.indexOf(el);
+  const maks=Math.max(0,panel.scrollHeight-panel.clientHeight);
+  if(idx>=0&&kolom.length>1&&maks>0)
+    panel.scrollTo({top:maks*idx/(kolom.length-1),behavior:"smooth"});
 }
+function gulirPratinjauKe(idKolom){ gulirPratinjauKeKolom(document.getElementById(idKolom)); }
 document.addEventListener("focusin",e=>{
-  const id=e.target&&e.target.id;
-  if(id&&/^th(?:\d+|Kata)$/.test(id)) gulirPratinjauKe(id);
+  const el=e.target.closest&&e.target.closest(
+    ".form input,.form textarea,.form select,.form .dd-btn,.form .kal-btn,.form .unggah-btn");
+  if(!el||el.type==="hidden") return;
+  const kontrol=el.classList&&(el.classList.contains("dd-btn")||el.classList.contains("kal-btn"))
+    ? (el.closest(".dd,.kal")?.querySelector("select,input")||el) : el;
+  gulirPratinjauKeKolom(kontrol);
 });
 document.addEventListener("click",e=>{
-  const btn=e.target.closest&&e.target.closest("button");
+  const btn=e.target.closest&&e.target.closest(".form button");
   if(!btn) return;
-  const cocok=(btn.getAttribute("onclick")||"").match(/generateTahunanAI\('(th(?:\d+|Kata))'\)/);
-  if(cocok) setTimeout(()=>gulirPratinjauKe(cocok[1]),350);
+  const cocok=(btn.getAttribute("onclick")||"")
+    .match(/generateTahunanAI\('(th(?:\d+|Kata|Ringkasan))'\)/);
+  if(cocok){ setTimeout(()=>gulirPratinjauKe(cocok[1]),350); return; }
+  if(btn.closest(".baris-generate")||/generate/i.test(btn.getAttribute("onclick")||"")){
+    let n=btn.closest(".baris-generate")||btn;
+    for(let p=n.previousElementSibling;p;p=p.previousElementSibling){
+      const kolom=p.matches&&p.matches("input,textarea,select")?p
+        :p.querySelector&&p.querySelector("input,textarea,select");
+      if(kolom){ setTimeout(()=>gulirPratinjauKeKolom(kolom),350); return; }
+      if(p.tagName==="H2") break;
+    }
+    setTimeout(()=>gulirPratinjauKeKolom(btn),350);
+  }
 });
 
 /* Peristiwa GoatCounter diantre sampai count.js (async) siap, lalu
