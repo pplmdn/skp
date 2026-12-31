@@ -58,7 +58,7 @@
      layar dengan gulir internal. */
   @media (min-width:561px) and (min-height:1700px){
     .preview{position:static;align-self:stretch;height:auto;
-      max-height:none;overflow-y:visible;overflow-x:hidden}
+      max-height:none;overflow-y:hidden;overflow-x:hidden}
   }
   label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px}
   input,select,textarea{width:100%;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:14px;font-family:inherit}
@@ -323,7 +323,7 @@
     .pratinjau-kertas{position:static!important;height:auto!important;
       max-height:none!important;overflow:visible!important}
     #laporan{overflow:visible!important;height:auto!important;
-      max-height:none!important}
+      max-height:none!important;transform:none!important}
     #laporan:has(>.laporan-landscape){overflow:visible!important}
     #laporan .laporan-landscape{min-width:0!important;width:auto!important;
       height:auto!important;max-height:none!important;
@@ -713,6 +713,50 @@ button:disabled{opacity:.65;cursor:wait}
   }
   @media print{ .popup-latar{display:none!important} }
 
+  /* Notifikasi update di dalam webapp (2.6.6): kartu kecil melayang
+     di kanan bawah, sekali tampil per update, bisa ditutup, tidak
+     menggeser layout/layar dan tidak merebut fokus. Di bawah popup
+     (z 200) dan di bawah dropdown/kalender (z 60/70) supaya opsi
+     dropdown terbawah di HP tidak tertutup banner. Tidak tercetak. */
+  .info-update{position:fixed;right:16px;bottom:16px;z-index:50;
+    width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 32px);
+    overflow-y:auto;background:#fff;border:1px solid #a5d6a7;
+    border-left:6px solid #2e7d32;border-radius:14px;
+    box-shadow:0 14px 40px rgba(27,94,32,.30);padding:14px 16px 12px;
+    opacity:0;transform:translateY(14px);pointer-events:none;
+    transition:opacity .25s ease,transform .25s ease}
+  .info-update.tampil{opacity:1;transform:none;pointer-events:auto}
+  .iu-kepala{display:flex;align-items:flex-start;gap:8px}
+  .iu-judul{flex:1;font-weight:bold;font-size:15px;color:#1b5e20;line-height:1.35}
+  button.iu-tutup{margin:-4px -6px 0 0;padding:4px 9px;background:none;
+    color:#555;font-size:17px;line-height:1;border-radius:8px;flex:0 0 auto}
+  button.iu-tutup:hover{background:#e8f5e9;opacity:1}
+  .iu-poin{margin:8px 0 0;padding:0;list-style:none}
+  .iu-poin li{font-size:13.5px;line-height:1.5;color:#222;margin:0 0 7px;
+    padding-left:16px;position:relative}
+  .iu-poin li::before{content:"";position:absolute;left:2px;top:8px;
+    width:7px;height:7px;border-radius:50%;background:#43a047}
+  .iu-poin b{color:#1b5e20}
+  .iu-tombol{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    margin-top:10px}
+  .iu-tombol button,.iu-tombol a{margin:0;padding:9px 16px;border-radius:8px;
+    font-size:13.5px;font-weight:bold;text-decoration:none;line-height:1.3}
+  .iu-tombol button{background:#2e7d32;color:#fff;border:0;cursor:pointer}
+  .iu-tombol a{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;
+    display:inline-flex;align-items:center}
+  .iu-tombol a:hover{background:#dcedc8}
+  @media (max-width:640px){
+    .info-update{left:12px;right:12px;bottom:12px;width:auto;
+      max-height:55dvh}
+    .iu-poin li{font-size:14px}
+    .iu-tombol button,.iu-tombol a{flex:1 1 auto;text-align:center;
+      justify-content:center;min-height:44px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .info-update{transition:none;transform:none}
+  }
+  @media print{ .info-update{display:none!important} }
+
   /* Tombol unduh aplikasi di sisi kanan header: APK di HP,
      ekstensi Chrome + tutorial di desktop. Ringkas, tidak makan tempat. */
   .unduh-aplikasi{margin-left:auto;display:flex;flex-direction:column;
@@ -805,6 +849,8 @@ button:disabled{opacity:.65;cursor:wait}
     </div>
   </div>
 </div>
+<div id="infoUpdate" class="info-update no-print" role="status"
+     aria-live="polite" aria-label="Notifikasi update" hidden></div>
 <header>
   <div class="logo"><svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M24 40V24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M24 26C24 16 17 10 6 9c0 12 7 18 18 17z" fill="#c8e6c9"/><path d="M24 22c0-10 7-16 18-17 0 12-7 18-18 17z" fill="#ffca28"/><path d="M13 43h22" stroke="#ffe082" stroke-width="3.2" stroke-linecap="round"/></svg></div>
   <div>
@@ -816,7 +862,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.5</span>
+    <span class="ua-versi">Versi 2.6.6</span>
   </div>
 </header>
 <div class="wrap">
@@ -2294,6 +2340,17 @@ function simpanSpKategori(k){
   spPerKategori[k]={indikator:$("spIndikator").value,alasan:$("spAlasan").value};
 }
 function gantiKategori(){
+  /* Ganti kategori/versi TIDAK boleh menggeser layar: posisi gulir
+     halaman dijaga apa adanya (render ulang form/pratinjau dan
+     scroll anchoring browser bisa menggesernya), pratinjau yang
+     bergulir sendiri saja yang kembali ke atas laporan baru. Di HP
+     posisi yang dijaga sama dengan posisi saat memilih, jadi
+     perilaku HP tidak berubah. */
+  const gulirX=window.scrollX, gulirY=window.scrollY;
+  const jagaGulir=()=>{
+    if(Math.abs(window.scrollY-gulirY)>1||Math.abs(window.scrollX-gulirX)>1)
+      window.scrollTo(gulirX,gulirY);
+  };
   const k=$("kategori").value;
   /* Simpan edit kategori sebelumnya sebelum kolom ditimpa. Pada muat
      pertama (belum ada kategori terakhir) isi kolom dari data lama
@@ -2342,6 +2399,12 @@ function gantiKategori(){
   segarkanLabelDropdown($("kategori"));
   segarkanLabelDropdown($("versiLaporan"));
   generate();
+  const panelPratinjau=document.querySelector(".preview");
+  if(panelPratinjau) panelPratinjau.scrollTop=0;
+  const lapAwal=document.getElementById("laporan");
+  if(lapAwal){ lapAwal.style.transform=""; lapAwal.dataset.geserY="0"; }
+  jagaGulir();
+  requestAnimationFrame(jagaGulir);
 }
 ["spIndikator","spAlasan"].forEach(id=>$(id).addEventListener("input",()=>{
   simpanSpKategori($("kategori").value);
@@ -9219,7 +9282,14 @@ function frasaTujuanPratinjau(el){
      document.getElementById("kategori").value==="tahunan") return ["lampiran"];
   if(/^(ttdTempat|namaBpp|koordinator|nipKoordinator|ttdKoordinatorFile|ttdPenyuluhFile)$/.test(id))
     return ["__ttd__"];
-  if(/^(kategori|versiLaporan|bulan|profil|nama|nip|jabatan|wilayah|profilKecamatan|profilKabupaten|profilProvinsi|thTahun|thJenjang|thProvinsi)$/.test(id))
+  /* Kategori/versi: membuka dropdown-nya saja dulu menggeser layar
+     (pratinjau digulir ke judul laporan, dan bila pratinjau tidak
+     bisa bergulir sendiri scrollIntoView menggeser jendela/panel).
+     Keduanya bukan kolom isi, jadi tidak memicu gulir pratinjau;
+     sesudah memilih, gantiKategori() yang mengembalikan pratinjau
+     internal ke atas tanpa menggeser layar. */
+  if(/^(kategori|versiLaporan)$/.test(id)) return null;
+  if(/^(bulan|profil|nama|nip|jabatan|wilayah|profilKecamatan|profilKabupaten|profilProvinsi|thTahun|thJenjang|thProvinsi)$/.test(id))
     return ["__atas__"];
   if(/^(spUnit|spKecamatan|spKabupaten|spIndikator|spAlasan)$/.test(id))
     return ["surat pernyataan"];
@@ -9344,6 +9414,30 @@ function tujuanPratinjauUntuk(el){
       ? terbaik.closest("table") : terbaik;
   return null;
 }
+/* Panel tinggi (iframe Muse yang tingginya mengikuti isi): pratinjau
+   tidak punya gulir internal dan scrollIntoView tujuan menggeser
+   wadah panel luar sehingga panel form ikut bergeser/hilang dari
+   layar. Karena itu isi laporan digeser DI DALAM kotak pratinjau
+   (transform, terklip overflow hidden) sampai bagian tujuan sejajar
+   kolom yang diklik; panel form tidak bergerak sama sekali. */
+function panelTinggiPratinjau(panel){
+  return window.innerHeight>=1700
+    &&getComputedStyle(panel).position==="static";
+}
+function aturGeserLaporan(panel,ty){
+  const lap=document.getElementById("laporan");
+  if(!lap) return;
+  const min=-(Math.max(0,lap.offsetHeight-160));
+  const maks=Math.max(0,panel.clientHeight-160);
+  ty=Math.max(min,Math.min(maks,ty));
+  lap.dataset.geserY=String(Math.round(ty));
+  lap.style.transform=ty?"translateY("+Math.round(ty)+"px)":"";
+}
+function geserLaporanKe(panel,delta){
+  const lap=document.getElementById("laporan");
+  if(!lap) return;
+  aturGeserLaporan(panel,(parseFloat(lap.dataset.geserY)||0)-delta);
+}
 function gulirPratinjauKeKolom(el){
   const panel=document.querySelector(".preview");
   const form=document.querySelector(".form");
@@ -9359,20 +9453,69 @@ function gulirPratinjauKeKolom(el){
      tinggi dari panelnya; bila tidak, dokumen/halaman itu sendiri.
      Gulirnya langsung (auto), bukan smooth: animasi smooth kerap
      dibatalkan render/fokus berikutnya sehingga pratinjau diam. */
-  /* Panel sungguhan (iframe panel yang tingginya mengikuti isi):
-     pratinjau TIDAK bergulir sendiri di dalamnya dan dokumen di
-     dalam iframe pun tidak bisa digulir, yang bergulir adalah
-     wadah panel di luar iframe. Mengatur scrollTop panel/dokumen
-     saja tidak menggerakkan apa pun di sana (klik Judul Materi
-     kotak 1, pratinjau tetap di baris 4-5). Karena itu: bila
-     panel memang bisa bergulir sendiri, gulir panelnya; bila
-     tidak, pakai scrollIntoView pada baris tujuan, yang
-     menggulir semua wadah leluhur termasuk panel luar iframe.
-     Diulang sesudah frame berikutnya karena gulir bawaan fokus
-     browser dan render ulang bisa menimpa gulir pertama. */
+  /* Klik kolom HANYA menggulir pratinjau, panel form tidak boleh
+     bergeser: desktop biasa menggulir internal pratinjau sticky,
+     panel tinggi menggeser isi laporan di dalam kotaknya (lihat
+     panelTinggiPratinjau). Diulang sesudah frame berikutnya karena
+     gulir bawaan fokus browser dan render ulang bisa menimpa
+     gulir pertama; posisi jendela dijaga apa adanya. */
   const panelBisaGulir=panel.scrollHeight>panel.clientHeight+4;
-  const wadah=panelBisaGulir?panel
-    :(document.scrollingElement||document.documentElement);
+  const panelTinggi=panelTinggiPratinjau(panel);
+  /* Kolom bagian atas (bulan/profil/nama/dll): cukup kembalikan
+     pratinjau ke atas. Jangan scrollIntoView judul laporan: itu
+     menggeser jendela/panel luar (layar geser sendiri) padahal
+     kolomnya sendiri di bagian atas form. */
+  const frasaAwal=frasaTujuanPratinjau(el);
+  if(frasaAwal&&frasaAwal.includes("__atas__")){
+    if(panelTinggi) aturGeserLaporan(panel,0);
+    else if(panelBisaGulir) panel.scrollTop=0;
+    return;
+  }
+  /* Panel tinggi: geser isi laporan di dalam kotak pratinjau sampai
+     tujuan sejajar kolom; panel form tidak bergeser. */
+  if(panelTinggi){
+    const tujuanTinggi=tujuanPratinjauUntuk(el);
+    const sejajarkan=()=>{
+      if(tujuanTinggi){
+        geserLaporanKe(panel,tujuanTinggi.getBoundingClientRect().top
+          -el.getBoundingClientRect().top);
+      }else if((el.id||"")==="geminiKey"){
+        return;
+      }else{
+        const lap=document.getElementById("laporan");
+        const kolom=[...form.querySelectorAll("input,textarea,select,.dd-btn,.kal-btn,.unggah-btn")]
+          .filter(n=>n.offsetParent!==null&&n.type!=="hidden");
+        const idx=kolom.indexOf(el);
+        if(lap&&idx>=0&&kolom.length>1){
+          const virtual=lap.getBoundingClientRect().top
+            +lap.offsetHeight*idx/(kolom.length-1);
+          geserLaporanKe(panel,virtual-el.getBoundingClientRect().top);
+        }
+      }
+    };
+    sejajarkan();
+    requestAnimationFrame(()=>requestAnimationFrame(sejajarkan));
+    setTimeout(sejajarkan,80);
+    if(tujuanTinggi&&tujuanTinggi.tagName==="TR"){
+      document.querySelectorAll("#laporan tr.sorot-baris")
+        .forEach(r=>r.classList.remove("sorot-baris"));
+      tujuanTinggi.classList.add("sorot-baris");
+      setTimeout(()=>tujuanTinggi.classList.remove("sorot-baris"),1800);
+    }
+    return;
+  }
+  /* Desktop/panel biasa: pratinjau sticky setinggi layar. Bila isinya
+     pendek sehingga tidak bisa bergulir sendiri, seluruh laporan
+     sudah terlihat; jangan gulir jendela karena itu menggeser form
+     yang sedang dikerjakan. Klik kolom hanya menggulir pratinjau. */
+  if(!panelBisaGulir) return;
+  const wadah=panel;
+  const gulirJendelaX=window.scrollX, gulirJendelaY=window.scrollY;
+  const jagaJendela=()=>{
+    if(Math.abs(window.scrollY-gulirJendelaY)>1
+       ||Math.abs(window.scrollX-gulirJendelaX)>1)
+      window.scrollTo(gulirJendelaX,gulirJendelaY);
+  };
   const gulirKe=top=>{
     const maks=Math.max(0,wadah.scrollHeight-wadah.clientHeight);
     const y=Math.max(0,Math.min(maks,top));
@@ -9383,13 +9526,10 @@ function gulirPratinjauKeKolom(el){
   const tujuan=tujuanPratinjauUntuk(el);
   if(tujuan){
     const lakukan=()=>{
-      if(panelBisaGulir){
-        const selisih=tujuan.getBoundingClientRect().top
-          -panel.getBoundingClientRect().top;
-        gulirKe(panel.scrollTop+selisih-18);
-      }else if(tujuan.scrollIntoView){
-        tujuan.scrollIntoView({block:"start",behavior:"auto"});
-      }
+      const selisih=tujuan.getBoundingClientRect().top
+        -panel.getBoundingClientRect().top;
+      gulirKe(panel.scrollTop+selisih-18);
+      jagaJendela();
     };
     lakukan();
     requestAnimationFrame(()=>requestAnimationFrame(lakukan));
@@ -9435,9 +9575,44 @@ function kontrolPratinjauDari(target){
     }
   }
   if(!el||el.type==="hidden") return null;
-  return el.classList&&(el.classList.contains("dd-btn")||el.classList.contains("kal-btn"))
+  const kontrol=el.classList&&(el.classList.contains("dd-btn")||el.classList.contains("kal-btn"))
     ? (el.closest(".dd,.kal")?.querySelector("select,input")||el) : el;
+  /* Dropdown kategori/versi (termasuk klik labelnya) tidak menggulir
+     pratinjau/layar; lihat frasaTujuanPratinjau. */
+  if(kontrol.id==="kategori"||kontrol.id==="versiLaporan") return null;
+  return kontrol;
 }
+/* Klik kolom di desktop tidak boleh menggeser panel form: gulir
+   bawaan fokus browser (kolom di tepi layar) ditahan dengan
+   mengembalikan posisi jendela sesudah klik. Hanya klik/ketuk
+   penunjuk di layar sebaris (>560px); navigasi keyboard tetap
+   menggulir ke kolom terfokus, dan HP tidak diubah (keyboard
+   tetap menggeser kolom ke tengah seperti sebelumnya). */
+document.addEventListener("pointerdown",e=>{
+  if(window.innerWidth<=560) return;
+  if(!e.target.closest||!e.target.closest(
+    ".form input,.form textarea,.form select,.form button,.form label"))
+    return;
+  const x=window.scrollX, y=window.scrollY;
+  const jaga=()=>{
+    if(Math.abs(window.scrollY-y)>1||Math.abs(window.scrollX-x)>1)
+      window.scrollTo(x,y);
+  };
+  requestAnimationFrame(jaga);
+  setTimeout(jaga,80);
+},true);
+/* Roda tetikus di atas pratinjau panel tinggi menggeser isi laporan
+   di dalam kotaknya saja, panel form tidak ikut bergeser. */
+(function(){
+  const panel=document.querySelector(".preview");
+  if(!panel) return;
+  panel.addEventListener("wheel",e=>{
+    if(!panelTinggiPratinjau(panel)) return;
+    e.preventDefault();
+    const delta=e.deltaY*(e.deltaMode===1?16:1);
+    geserLaporanKe(panel,delta);
+  },{passive:false});
+})();
 document.addEventListener("focusin",e=>{
   const kontrol=kontrolPratinjauDari(e.target);
   if(kontrol) gulirPratinjauKeKolom(kontrol);
@@ -9659,6 +9834,120 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   const th=el("thProvinsi");
   if(th) th.addEventListener("input",()=>{el("profilProvinsi").value=th.value;});
   catatDaerah();
+})();
+</script>
+<script>
+/* Notifikasi update di dalam webapp: banner kecil kanan bawah,
+   sekali tampil per update per perangkat, bisa ditutup (tombol X
+   atau Mengerti), tidak menggeser layar dan tidak merebut fokus.
+   Untuk mengumumkan update berikutnya (APK terbaru, kategori/versi
+   laporan terbaru, atau update lain) cukup tambah satu entri BARU
+   di paling atas INFO_UPDATE dengan id yang belum pernah dipakai;
+   entri lama boleh dibiarkan (yang sudah dilihat tidak tampil lagi,
+   yang belum dilihat tampil satu per satu pada kunjungan berikutnya).
+   Poin dengan apk:true menampilkan tombol Download APK hanya di
+   Android di luar aplikasi; alamatnya mengikuti tombol header
+   (naikkan ?v= di header bila APK berubah). */
+(function(){
+  const INFO_UPDATE=[
+    {id:"update-2.6.6",
+     judul:"Ada yang baru \u2014 Versi 2.6.6",
+     poin:[
+       {label:"APK terbaru 1.5",
+        teks:"Pengguna APK tidak perlu install ulang untuk update ini; APK terbaru tetap versi 1.5.",
+        apk:true},
+       {label:"Kategori & versi laporan",
+        teks:"Semua kategori kini panel lipat per bab. Laporan tahunan punya preset tabel: rekap kegiatan 12 bulan, capaian triwulan + grafik, inovasi, kendala per lokasi, dan rencana tahun berikutnya."},
+       {label:"Update lain",
+        teks:"Layar tidak lagi geser sendiri saat ganti kategori/versi laporan, lampiran PDF tampil utuh sebagai gambar, dan nomor halaman daftar isi terisi."}
+     ]}
+  ];
+  const KUNCI="skp-info-update-dilihat";
+  function bacaDilihat(){
+    try{
+      const v=JSON.parse(localStorage.getItem(KUNCI)||"[]");
+      return Array.isArray(v)?v:[];
+    }catch(e){
+      try{
+        const v=JSON.parse(sessionStorage.getItem(KUNCI)||"[]");
+        return Array.isArray(v)?v:[];
+      }catch(e2){ return []; }
+    }
+  }
+  function tandaiDilihat(id){
+    const daftar=bacaDilihat();
+    if(!daftar.includes(id)) daftar.push(id);
+    try{ localStorage.setItem(KUNCI,JSON.stringify(daftar)); }
+    catch(e){ try{ sessionStorage.setItem(KUNCI,JSON.stringify(daftar)); }catch(e2){} }
+  }
+  const kotak=document.getElementById("infoUpdate");
+  if(!kotak) return;
+  const update=INFO_UPDATE.find(u=>!bacaDilihat().includes(u.id));
+  if(!update) return;
+  const ua=navigator.userAgent||"";
+  const diAplikasi=/SKPGeneratorApp/i.test(ua);
+  const kasar=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+  const android=!diAplikasi&&(/Android/i.test(ua)
+    ||(kasar&&/Linux|X11/i.test(ua)&&!/Windows|Macintosh|Mac OS/i.test(ua)));
+  function tutup(){
+    tandaiDilihat(update.id);
+    kotak.classList.remove("tampil");
+    setTimeout(()=>{ kotak.hidden=true; kotak.innerHTML=""; },300);
+  }
+  const kepala=document.createElement("div"); kepala.className="iu-kepala";
+  const judul=document.createElement("div"); judul.className="iu-judul";
+  judul.textContent=update.judul;
+  const btnTutup=document.createElement("button");
+  btnTutup.type="button"; btnTutup.className="iu-tutup";
+  btnTutup.textContent="\u00d7";
+  btnTutup.setAttribute("aria-label","Tutup notifikasi update");
+  btnTutup.addEventListener("click",tutup);
+  kepala.append(judul,btnTutup);
+  const daftar=document.createElement("ul"); daftar.className="iu-poin";
+  let adaApk=false;
+  (update.poin||[]).forEach(poin=>{
+    const li=document.createElement("li");
+    if(poin.label){
+      const b=document.createElement("b"); b.textContent=poin.label+": ";
+      li.appendChild(b);
+    }
+    li.appendChild(document.createTextNode(poin.teks||""));
+    daftar.appendChild(li);
+    if(poin.apk) adaApk=true;
+  });
+  const barisTombol=document.createElement("div"); barisTombol.className="iu-tombol";
+  if(adaApk&&android){
+    const tautanApk=document.getElementById("uaApk");
+    const a=document.createElement("a");
+    a.id="infoUpdateApk";
+    a.href=tautanApk?tautanApk.getAttribute("href"):"generator-laporan-skp.apk";
+    a.setAttribute("download","");
+    a.textContent="Download APK";
+    a.addEventListener("click",()=>{
+      try{ if(typeof kirimGoatCounter==="function")
+        kirimGoatCounter("download-apk","Download APK SKP Generator"); }catch(e){}
+    });
+    barisTombol.appendChild(a);
+  }
+  const btnMengerti=document.createElement("button");
+  btnMengerti.type="button"; btnMengerti.id="infoUpdateMengerti";
+  btnMengerti.textContent="Mengerti";
+  btnMengerti.addEventListener("click",tutup);
+  barisTombol.appendChild(btnMengerti);
+  kotak.append(kepala,daftar,barisTombol);
+  /* Tampil sesudah halaman tenang; bila popup pemberitahuan sedang
+     terbuka, tunggu sampai tertutup supaya tidak bertumpuk. */
+  let percobaan=0;
+  function tampilkan(){
+    const popup=document.getElementById("popupNotif");
+    if(popup&&popup.classList.contains("tampil")&&percobaan<30){
+      percobaan++; setTimeout(tampilkan,1000); return;
+    }
+    kotak.hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(
+      ()=>kotak.classList.add("tampil")));
+  }
+  setTimeout(tampilkan,900);
 })();
 </script>
 </body>
