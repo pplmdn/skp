@@ -84,6 +84,17 @@
   .kegiatan{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
   /* Laporan */
   #laporan{font-family:"Times New Roman",Times,serif;font-size:14px;line-height:1.5;color:#000}
+  /* Semua paragraf isi laporan rata kiri-kanan (justify) di semua
+     kategori, termasuk poin bernomor Permasalahan/Tindak Lanjut yang
+     sebelumnya tampil rata kiri. Pengecualian: judul halaman/tabel/
+     keterangan gambar (tengah, aturan kelasnya lebih spesifik),
+     entri daftar isi/tabel/gambar dan daftar lampiran (kiri),
+     paragraf di dalam tabel dan blok tanda tangan (mengikuti selnya),
+     serta gaya inline text-align yang memang disengaja. */
+  #laporan p{text-align:justify}
+  #laporan .di-bab,#laporan .di-sub{text-align:left}
+  #laporan .th-daftar-lampiran-hal p{text-align:left}
+  #laporan table p{text-align:inherit}
   #laporan h3{text-align:center;margin:2px 0;font-size:16px;text-transform:uppercase}
   #laporan table{border-collapse:collapse;width:100%;margin:8px 0}
   #laporan th,#laporan td{border:1px solid #000;padding:5px 7px;vertical-align:top;font-size:13.5px}
@@ -592,7 +603,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.3</span>
+    <span class="ua-versi">Versi 2.4.4</span>
   </div>
 </header>
 <div class="wrap">
