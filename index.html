@@ -605,7 +605,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.7</span>
+    <span class="ua-versi">Versi 2.4.8</span>
   </div>
 </header>
 <div class="wrap">
@@ -2552,7 +2552,7 @@ function tambahDiseminasi(data={}){
     <label>Lokasi</label><input class="d-lokasi" value="${esc(data.lokasi||"")}" placeholder="misal: Sukasari">
     <label>Kegiatan (ketik kata kunci, lalu tekan Enter)</label>
     <input class="d-uraian" value="${esc(data.uraian||"")}" placeholder="cth: penyuluhan pengendalian hama wereng di Sukasari">
-    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <label>Dokumentasi Kegiatan (foto tampil di tabel, dokumen PDF di lembar terpisah)</label>
     <input type="file" class="d-foto" accept="image/*,application/pdf">
     <div class="d-foto-daftar th-lampiran-daftar lampiran-foto-daftar"></div>
     <div class="baris-generate baris-generate-rapat">
@@ -2749,11 +2749,28 @@ function generateDiseminasi(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
   const kotakDis=[...document.querySelectorAll(".dis-kegiatan")];
   const berkasDis=kotakDis.map(fotoDis1DariBox);
-  const urutDis=[...berkasDis.filter(f=>f&&!f.pdf),...berkasDis.filter(f=>f&&f.pdf)];
+  /* Foto dokumentasi tampil di dalam sel tabel (seperti semula),
+     bukan hanya rujukan Gambar N ke lembar terpisah. Dokumen PDF
+     tetap di lembar dokumentasi sesudah tanda tangan dengan nomor
+     Gambar yang sama dengan rujukan di selnya. */
+  const nomorDis=new Map(); let nDis=0;
+  berkasDis.forEach(f=>{ if(f) nomorDis.set(f,++nDis); });
+  const selDokDis=f=>{
+    if(!f) return "";
+    const ket=`<p class="th-keterangan-gambar">Gambar ${nomorDis.get(f)}. ${esc(f.ket||"")}</p>`;
+    return f.pdf?ket+`<p style="text-align:center">(dokumen PDF di lembar dokumentasi)</p>`
+      :`<img src="${f.data}" style="max-width:180px;max-height:150px">`+ket;
+  };
+  const lembarPdfDis=berkasDis.filter(f=>f&&f.pdf).map(f=>
+    `<div class="dis2-hal lampiran-foto-hal lampiran-foto-pdf-hal">`+
+    `<p style="text-align:center"><b>DOKUMENTASI</b></p>`+
+    `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0">`+
+    `<embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p>`+
+    `<p class="th-keterangan-gambar">Gambar ${nomorDis.get(f)}. ${esc(f.ket||"")}</p></div>`).join("");
   const baris=kotakDis.map((d,i)=>`<tr>
     <td style="text-align:center">${i+1}</td><td>${esc(bulan)}</td>
     <td>${esc(d.querySelector(".d-lokasi").value)}</td>
-    <td>${esc(d.querySelector(".d-uraian").value)}</td><td>${berkasDis[i]?"Gambar "+(urutDis.indexOf(berkasDis[i])+1):""}</td></tr>`).join("");
+    <td>${esc(d.querySelector(".d-uraian").value)}</td><td style="text-align:center">${selDokDis(berkasDis[i])}</td></tr>`).join("");
   $("laporan").innerHTML=`
   <h3>Laporan Kegiatan Tugas dan Fungsi Penyuluh Pertanian</h3>
   <p><b>A. Penyuluh Pertanian</b></p>
@@ -2777,7 +2794,7 @@ function generateDiseminasi(bulan){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>${htmlDokumentasiBulanan(berkasDis.filter(Boolean))}`;
+  </table>${lembarPdfDis}`;
 }
 
 async function sesuaikanCpcl(){
@@ -3427,8 +3444,10 @@ function hapusFotoDis2(btn){
   renderDaftarFotoDis2(box);
   generate();
 }
-/* Diseminasi Versi 1: satu berkas per kegiatan, tampil di lembar
-   dokumentasi grid sesudah tanda tangan, sel tabel merujuk Gambar N. */
+/* Diseminasi Versi 1 (Tugas dan Fungsi Versi 1): satu berkas per
+   kegiatan, foto tampil di dalam sel tabel Dokumentasi dengan
+   caption Gambar N; dokumen PDF di lembar terpisah sesudah tanda
+   tangan dengan nomor yang sama. */
 function fotoDis1DariBox(box){
   if(!box||!box.dataset.foto) return null;
   const f=normalFotoLampiran(box.dataset.foto);
