@@ -201,7 +201,12 @@
      landscape di pratinjau dan PDF. Kategori lain tetap portrait. */
   @page laporan-landscape{size:A4 landscape;margin:15mm}
   #laporan .laporan-landscape{page:laporan-landscape}
-  #laporan:has(>.laporan-landscape){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* Wadah #laporan ikut halaman bernama landscape: leluhur berhalaman
+     auto sebelum isi bernama bisa melahirkan halaman kosong pertama
+     di Chrome (2.6.2). Lampiran Klompencapir sesudahnya tetap memakai
+     halaman bernama lampirannya sendiri. */
+  #laporan:has(>.laporan-landscape){page:laporan-landscape;
+    overflow-x:auto;-webkit-overflow-scrolling:touch}
   #laporan .laporan-landscape{min-width:980px}
   #laporan .tabel-sisip td{font-size:12.5px}
   /* Foto bukti di sel tabel sisipan dan tabel bukti ukurannya
@@ -232,7 +237,35 @@
   }
   @media print{
     body{background:#fff}header,.form,.no-print{display:none!important}
-    .wrap{padding:0}.preview{box-shadow:none;padding:0}
+    /* Reset wadah layar (2.6.2): pratinjau sticky + max-height +
+       overflow-y:auto dan #laporan overflow-x:auto adalah aturan
+       LAYAR. Tanpa reset, Chrome memotong isi cetak sebatas wadah
+       gulirnya: laporan LCS landscape bertabel sisipan + lampiran
+       Klompencapir tercetak hanya 1 halaman kosong landscape.
+       Semua leluhur isi laporan dibuat statis, tinggi bebas, dan
+       overflow visible supaya isi mengalir ke semua halaman. */
+    html,body{height:auto!important;overflow:visible!important}
+    .wrap{display:block!important;padding:0!important}
+    .preview{position:static!important;top:auto!important;
+      align-self:auto!important;flex:none!important;width:auto!important;
+      max-width:none!important;height:auto!important;
+      max-height:none!important;overflow:visible!important;
+      box-shadow:none;padding:0}
+    .pratinjau-kertas{position:static!important;height:auto!important;
+      max-height:none!important;overflow:visible!important}
+    #laporan{overflow:visible!important;height:auto!important;
+      max-height:none!important}
+    #laporan:has(>.laporan-landscape){overflow:visible!important}
+    #laporan .laporan-landscape{min-width:0!important;width:auto!important;
+      height:auto!important;max-height:none!important;
+      overflow:visible!important}
+    #laporan table{min-width:0!important}
+    /* Kepala tabel sisipan/bukti berulang di tiap halaman cetak dan
+       baris bergambar bukti tidak terpotong di tengah halaman. */
+    #laporan .tabel-sisip thead,#laporan .tabel-bukti thead{
+      display:table-header-group}
+    #laporan .tabel-sisip tr,#laporan .tabel-bukti tr{
+      break-inside:avoid;page-break-inside:avoid}
     #laporan .lampiran-dok{margin:0;border:0;padding:0;page-break-inside:avoid;break-inside:avoid;
       page:lampiran-portrait}
     #laporan .lampiran-dok.lampiran-landscape{page:lampiran-landscape}
@@ -653,7 +686,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.1</span>
+    <span class="ua-versi">Versi 2.6.2</span>
   </div>
 </header>
 <div class="wrap">
@@ -3203,7 +3236,7 @@ function generateLcs(bulan){
   const bagianC=sisipLcs?"":`
   <p><b>C. Rincian Aktivitas dan Hasil</b></p>
   <p style="text-align:justify">Penderasan materi dilakukan melalui aktivitas Like, Komentar, dan Share pada unggahan media sosial terkait, dengan bukti tangkapan layar sebagai berikut:</p>
-  <table class="tabel-bukti"><colgroup><col style="width:7%"><col style="width:31%"><col style="width:31%"><col style="width:31%"></colgroup><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>`;
+  <table class="tabel-bukti"><colgroup><col style="width:7%"><col style="width:31%"><col style="width:31%"><col style="width:31%"></colgroup><thead><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr></thead><tbody>${bukti}</tbody></table>`;
   const isiLcs=`
   <h3>Laporan Penderasan Materi dan Informasi Pembangunan Pertanian</h3>
   <h3>(Diseminasi Informasi dan Klompencapir)</h3>
@@ -3276,8 +3309,8 @@ function generatePenderasan(bulan){
     <tr><td>Bulan</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
   ${tabelSisipLcs.pen?htmlTabelSisip("pen")
-    :`<table class="tabel-bukti"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:15%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:17%"></colgroup><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
-  ${isi}</table>`}
+    :`<table class="tabel-bukti"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:15%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:17%"></colgroup><thead><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr></thead><tbody>
+  ${isi}</tbody></table>`}
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
@@ -4968,7 +5001,9 @@ function htmlTabelSisip(jenis){
     }).join("");
     return "<tr>"+selHtml+"</tr>";
   }).join("");
-  return '<table class="tabel-sisip">'+colgroupHtml+"<tr>"+kepalaHtml+"</tr>"+barisHtml+"</table>";
+  return '<table class="tabel-sisip">'+colgroupHtml
+    +"<thead><tr>"+kepalaHtml+"</tr></thead><tbody>"+barisHtml
+    +"</tbody></table>";
 }
 function tabelSisipLebar(jenis){
   const tabel=tabelSisipLcs[jenis];
