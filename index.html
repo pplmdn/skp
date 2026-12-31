@@ -576,6 +576,8 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .th-legenda-item{display:inline-flex;align-items:center;gap:6px;
     max-width:100%;text-align:left;overflow-wrap:anywhere}
   #laporan .th-legenda-warna{flex:0 0 auto;width:12px;height:12px}
+  .lampiran-foto-daftar{width:100%;max-width:100%}
+  .lampiran-foto-daftar .th-lampiran-baris{flex:1 1 260px;max-width:100%}
   #laporan .th-lampiran-foto{display:flex;flex-direction:column}
   #laporan .th-lampiran-foto img{flex:1 1 auto;min-height:0;height:auto}
   #laporan .th-lampiran-foto .th-keterangan-gambar{margin:4px 0 8px}
@@ -603,7 +605,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.4</span>
+    <span class="ua-versi">Versi 2.4.5</span>
   </div>
 </header>
 <div class="wrap">
@@ -896,8 +898,9 @@ Mendukung program swasembada pangan.</textarea>
     <button type="button" onclick="generateLtt2AI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateLtt2AI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="ltt2Foto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="ltt2Foto" accept="image/*,application/pdf" multiple>
+    <div id="ltt2FotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
 
     <div id="formLcs" style="display:none">
@@ -982,8 +985,9 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <button type="button" onclick="generateAlsintan2AI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateAlsintan2AI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="als2Foto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="als2Foto" accept="image/*,application/pdf" multiple>
+    <div id="als2FotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
 
     <div id="formTernak" style="display:none">
@@ -1008,8 +1012,9 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <button type="button" onclick="generateTernakAI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateTernakAI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="terFoto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="terFoto" accept="image/*,application/pdf" multiple>
+    <div id="terFotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
 
     <div id="formIrigasi" style="display:none">
@@ -1031,8 +1036,9 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <button type="button" onclick="generateIrigasiAI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateIrigasiAI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="iriFoto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="iriFoto" accept="image/*,application/pdf" multiple>
+    <div id="iriFotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
 
     <div id="formVerval" style="display:none">
@@ -1057,8 +1063,9 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <button type="button" onclick="generateVervalAI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateVervalAI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="verFoto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="verFoto" accept="image/*,application/pdf" multiple>
+    <div id="verFotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
 
     <div id="formCpcl2" style="display:none">
@@ -1082,8 +1089,9 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <button type="button" onclick="generateCpcl2AI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateCpcl2AI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="cp2Foto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="cp2Foto" accept="image/*,application/pdf" multiple>
+    <div id="cp2FotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
 
     <div id="formHilirisasi" style="display:none">
@@ -1170,8 +1178,9 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <button type="button" onclick="generateRdkk2AI()">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateRdkk2AI()" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Dokumentasi Kegiatan (foto, tampil di lembar terpisah)</label>
-    <input type="file" id="rdkk2Foto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" id="rdkk2Foto" accept="image/*,application/pdf" multiple>
+    <div id="rdkk2FotoDaftar" class="th-lampiran-daftar lampiran-foto-daftar"></div>
     </div>
     <div id="formTahunan" style="display:none">
     <h2>Laporan Kinerja Akhir Tahun Penyuluh Pertanian</h2>
@@ -2543,8 +2552,9 @@ function tambahDiseminasi(data={}){
     <label>Lokasi</label><input class="d-lokasi" value="${esc(data.lokasi||"")}" placeholder="misal: Sukasari">
     <label>Kegiatan (ketik kata kunci, lalu tekan Enter)</label>
     <input class="d-uraian" value="${esc(data.uraian||"")}" placeholder="cth: penyuluhan pengendalian hama wereng di Sukasari">
-    <label>Upload Foto Dokumentasi</label>
-    <input type="file" class="d-foto" accept="image/*">
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" class="d-foto" accept="image/*,application/pdf">
+    <div class="d-foto-daftar th-lampiran-daftar lampiran-foto-daftar"></div>
     <div class="baris-generate baris-generate-rapat">
     <button type="button" onclick="susunDiseminasi(this)">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="susunDiseminasi(this)" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
@@ -2552,12 +2562,6 @@ function tambahDiseminasi(data={}){
     <button type="button" class="btn-hapus secondary" onclick="this.parentElement.remove();generate()">Hapus</button>`;
   $("daftarDiseminasi").appendChild(div);
   div.querySelectorAll("input").forEach(el=>el.addEventListener("input",generate));
-  div.querySelector(".d-foto").addEventListener("change",e=>{
-    const f=e.target.files[0]; if(!f) return;
-    const r=new FileReader();
-    r.onload=()=>{div.dataset.foto=r.result;generate();};
-    r.readAsDataURL(f);
-  });
   div.querySelector(".d-uraian").addEventListener("keydown",e=>{
     if(e.key==="Enter"){e.preventDefault();e.stopPropagation();susunDiseminasi(e.target);}
   });
@@ -2635,8 +2639,9 @@ function tambahDiseminasi2(data={}){
     <button type="button" onclick="generateHasilDis2(this)">✨ Generate</button>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateHasilDis2(this.previousElementSibling)" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
-    <label>Upload Foto Dokumentasi</label>
-    <input type="file" class="d2-foto" accept="image/*" multiple>
+    <label>Dokumentasi Kegiatan (foto/dokumen, tampil di lembar terpisah)</label>
+    <input type="file" class="d2-foto" accept="image/*,application/pdf" multiple>
+    <div class="d2-foto-daftar th-lampiran-daftar lampiran-foto-daftar"></div>
     <button type="button" class="btn-hapus secondary" onclick="this.parentElement.remove();generate()">Hapus Kegiatan Ini</button>`;
   $("daftarDiseminasi2").appendChild(div);
   const pilihMetode=div.querySelector(".d2-metode-pilih"), lainMetode=div.querySelector(".d2-metode-lain");
@@ -2649,13 +2654,6 @@ function tambahDiseminasi2(data={}){
   div.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",generate));
   buatDropdown(pilihMetode);
   div.dataset.foto="[]";
-  div.querySelector(".d2-foto").addEventListener("change",async e=>{
-    const arr=[];
-    for(const f of e.target.files){
-      arr.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-    }
-    div.dataset.foto=JSON.stringify(arr); generate();
-  });
   generate();
 }
 async function parafraseMateriDis2(btn){
@@ -2723,7 +2721,7 @@ function generateDiseminasi2(bulan){
   const kotak=[...document.querySelectorAll(".dis2-kegiatan")];
   const halaman=(kotak.length?kotak:[null]).map(box=>{
     const v=sel=>box?esc(box.querySelector(sel).value.trim()):"";
-    let foto=[]; try{foto=JSON.parse(box?box.dataset.foto||"[]":"[]");}catch(e){}
+    const foto=fotoDis2DariBox(box);
     return `<div class="dis2-hal">
   <h3>Laporan Kegiatan Diseminasi Informasi Pertanian</h3>
   <table>
@@ -2742,17 +2740,20 @@ function generateDiseminasi2(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${nama}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${foto.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>`+foto.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")+`</div>`:""}
+  ${htmlDokumentasiBulanan(foto)}
   </div>`;
   }).join("");
   $("laporan").innerHTML=halaman;
 }
 function generateDiseminasi(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
-  const baris=[...document.querySelectorAll(".dis-kegiatan")].map((d,i)=>`<tr>
+  const kotakDis=[...document.querySelectorAll(".dis-kegiatan")];
+  const berkasDis=kotakDis.map(fotoDis1DariBox);
+  const urutDis=[...berkasDis.filter(f=>f&&!f.pdf),...berkasDis.filter(f=>f&&f.pdf)];
+  const baris=kotakDis.map((d,i)=>`<tr>
     <td style="text-align:center">${i+1}</td><td>${esc(bulan)}</td>
     <td>${esc(d.querySelector(".d-lokasi").value)}</td>
-    <td>${esc(d.querySelector(".d-uraian").value)}</td><td>${d.dataset.foto?`<img src="${d.dataset.foto}" style="max-width:160px;max-height:120px">`:""}</td></tr>`).join("");
+    <td>${esc(d.querySelector(".d-uraian").value)}</td><td>${berkasDis[i]?"Gambar "+(urutDis.indexOf(berkasDis[i])+1):""}</td></tr>`).join("");
   $("laporan").innerHTML=`
   <h3>Laporan Kegiatan Tugas dan Fungsi Penyuluh Pertanian</h3>
   <p><b>A. Penyuluh Pertanian</b></p>
@@ -2776,7 +2777,7 @@ function generateDiseminasi(bulan){
     <tr><td style="height:90px">${imgTtd("koordinator")}</td><td>${imgTtd("penyuluh")}</td></tr>
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
-  </table>`;
+  </table>${htmlDokumentasiBulanan(berkasDis.filter(Boolean))}`;
 }
 
 async function sesuaikanCpcl(){
@@ -3280,6 +3281,179 @@ Kata dan angka penting dari kata kunci/uraian penyuluh di atas WAJIB dipertahank
   }catch(e){ notifWebapp("AI Gemini gagal: "+e.message); }
 }
 
+
+/* ===== Dokumentasi/lampiran foto bulanan seperti laporan tahunan =====
+   Semua varian bulanan yang punya unggah dokumentasi memakai bentuk
+   yang sama dengan lampiran tahunan: grid 2 foto per baris, kotak
+   cetak 8,8x8,8 cm object-fit cover tanpa border, caption
+   "Gambar N. ..." yang bisa diisi per berkas, foto dulu lalu PDF
+   di lembar terpisah. Data lama berupa string data URL dinormalkan
+   jadi objek {data,pdf,nama,ket} supaya caption ikut autosave. */
+function normalFotoLampiran(x){
+  if(!x) return null;
+  if(typeof x==="string")
+    return {data:x,pdf:x.startsWith("data:application/pdf"),nama:"",ket:""};
+  if(!x.data) return null;
+  return {data:x.data,pdf:!!x.pdf,nama:x.nama||"",ket:x.ket||""};
+}
+function daftarFotoLampiran(daftar){
+  return (daftar||[]).map(normalFotoLampiran).filter(Boolean);
+}
+async function bacaBerkasLampiran(f){
+  if(f.type==="application/pdf"){
+    const data=await new Promise(res=>{const r=new FileReader();
+      r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f);});
+    return data?{data,pdf:true,nama:f.name,ket:""}:null;
+  }
+  if(!String(f.type||"").startsWith("image/")) return null;
+  const data=await kecilkanFotoLampiran(f);
+  return data?{data,pdf:false,nama:f.name,ket:""}:null;
+}
+function htmlDokumentasiBulanan(daftar){
+  const berkas=daftarFotoLampiran(daftar);
+  if(!berkas.length) return "";
+  const foto=berkas.filter(f=>!f.pdf), pdf=berkas.filter(f=>f.pdf);
+  const nomor=new Map(); let n=0;
+  [...foto,...pdf].forEach(f=>nomor.set(f,++n));
+  let hasil="";
+  if(foto.length){
+    hasil+=`<div class="dis2-hal lampiran-foto-hal">`+
+      `<p style="text-align:center"><b>DOKUMENTASI</b></p>`+
+      `<div class="th-lampiran-foto-grid">`+
+      foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}">`+
+        `<p class="th-keterangan-gambar">Gambar ${nomor.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
+      `</div></div>`;
+  }
+  pdf.forEach(f=>{
+    hasil+=`<div class="dis2-hal lampiran-foto-hal lampiran-foto-pdf-hal">`+
+      `<p style="text-align:center"><b>DOKUMENTASI</b></p>`+
+      `<p class="th-lampiran-pdf" style="text-align:center;margin:10px 0">`+
+      `<embed src="${f.data}" type="application/pdf" style="width:100%;height:1050px"></p>`+
+      `<p class="th-keterangan-gambar">Gambar ${nomor.get(f)}. ${esc(f.ket||"")}</p></div>`;
+  });
+  return hasil;
+}
+function chipFotoLampiran(f,j,ketAttr,hapusAttr){
+  let nImg=0,nPdf=0;
+  return f.map((x,k)=>{
+    const label=x.pdf?("pdf"+(++nPdf)):("img"+(++nImg));
+    return `<div class="th-lampiran-baris" title="${esc(x.nama||label)}">`+
+    (x.pdf?`<span class="th-lampiran-ikon">${IKON_UNGGAH_BERKAS}</span>`
+          :`<img src="${x.data}" alt="">`)+
+    `<span class="th-lampiran-nama">${label}</span>`+
+    `<input class="th-ket-input" data-j="${k}" value="${esc(x.ket||"")}" `+
+    `placeholder="cth: keterangan gambar/kegiatan" oninput="${ketAttr}">`+
+    `<button type="button" class="btn-hapus th-lampiran-hapus" title="Hapus berkas" `+
+    `aria-label="Hapus berkas" data-j="${k}" onclick="${hapusAttr}">\u2715</button></div>`;
+  }).join("");
+}
+const FOTO_BULANAN={
+  cp2Foto:{ambil:()=>fotoCpcl2,simpan:v=>{fotoCpcl2=v;}},
+  verFoto:{ambil:()=>fotoVerval,simpan:v=>{fotoVerval=v;}},
+  iriFoto:{ambil:()=>fotoIrigasi,simpan:v=>{fotoIrigasi=v;}},
+  terFoto:{ambil:()=>fotoTernak,simpan:v=>{fotoTernak=v;}},
+  als2Foto:{ambil:()=>fotoAls2,simpan:v=>{fotoAls2=v;}},
+  ltt2Foto:{ambil:()=>fotoLtt2,simpan:v=>{fotoLtt2=v;}},
+  rdkk2Foto:{ambil:()=>fotoRdkk2,simpan:v=>{fotoRdkk2=v;}}
+};
+function segarkanLabelFotoBulanan(id,jumlah){
+  const inp=$(id);
+  const nama=inp&&inp.closest(".unggah")?inp.closest(".unggah").querySelector(".unggah-nama"):null;
+  if(!nama) return;
+  if(!jumlah){ nama.textContent="Belum ada file dipilih"; nama.classList.remove("ada"); }
+  else { nama.textContent="\u2713 "+jumlah+" file"; nama.classList.add("ada"); }
+}
+function renderDaftarFotoBulanan(id){
+  const reg=FOTO_BULANAN[id]; if(!reg) return;
+  const daftar=daftarFotoLampiran(reg.ambil());
+  reg.simpan(daftar);
+  const wadah=$(id+"Daftar");
+  if(wadah) wadah.innerHTML=chipFotoLampiran(daftar,0,
+    `ubahKetFotoBulanan('${id}',+this.dataset.j,this.value)`,
+    `hapusFotoBulanan('${id}',+this.dataset.j)`);
+  segarkanLabelFotoBulanan(id,daftar.length);
+}
+function ubahKetFotoBulanan(id,j,nilai){
+  const reg=FOTO_BULANAN[id]; if(!reg) return;
+  const daftar=daftarFotoLampiran(reg.ambil());
+  if(daftar[j]) daftar[j].ket=nilai;
+  reg.simpan(daftar);
+  generate(); jadwalSimpanProgres();
+}
+function hapusFotoBulanan(id,j){
+  const reg=FOTO_BULANAN[id]; if(!reg) return;
+  const daftar=daftarFotoLampiran(reg.ambil());
+  daftar.splice(j,1);
+  reg.simpan(daftar);
+  renderDaftarFotoBulanan(id);
+  generate();
+}
+async function unggahFotoBulanan(id,files){
+  const reg=FOTO_BULANAN[id]; if(!reg) return;
+  const daftar=daftarFotoLampiran(reg.ambil());
+  for(const f of files){
+    const berkas=await bacaBerkasLampiran(f);
+    if(berkas) daftar.push(berkas);
+  }
+  reg.simpan(daftar);
+  renderDaftarFotoBulanan(id);
+  generate();
+}
+/* Diseminasi Versi 2: dokumentasi per kotak kegiatan. */
+function fotoDis2DariBox(box){
+  let foto=[]; try{foto=JSON.parse(box?box.dataset.foto||"[]":"[]");}catch(e){}
+  return daftarFotoLampiran(foto);
+}
+function renderDaftarFotoDis2(box){
+  if(!box) return;
+  const daftar=fotoDis2DariBox(box);
+  box.dataset.foto=JSON.stringify(daftar);
+  const wadah=box.querySelector(".d2-foto-daftar");
+  if(wadah) wadah.innerHTML=chipFotoLampiran(daftar,0,
+    "ubahKetFotoDis2(this)","hapusFotoDis2(this)");
+}
+function ubahKetFotoDis2(inp){
+  const box=inp.closest(".dis2-kegiatan"); if(!box) return;
+  const daftar=fotoDis2DariBox(box);
+  if(daftar[+inp.dataset.j]) daftar[+inp.dataset.j].ket=inp.value;
+  box.dataset.foto=JSON.stringify(daftar);
+  generate(); jadwalSimpanProgres();
+}
+function hapusFotoDis2(btn){
+  const box=btn.closest(".dis2-kegiatan"); if(!box) return;
+  const daftar=fotoDis2DariBox(box);
+  daftar.splice(+btn.dataset.j,1);
+  box.dataset.foto=JSON.stringify(daftar);
+  renderDaftarFotoDis2(box);
+  generate();
+}
+/* Diseminasi Versi 1: satu berkas per kegiatan, tampil di lembar
+   dokumentasi grid sesudah tanda tangan, sel tabel merujuk Gambar N. */
+function fotoDis1DariBox(box){
+  if(!box||!box.dataset.foto) return null;
+  const f=normalFotoLampiran(box.dataset.foto);
+  if(f){ f.ket=box.dataset.ketFoto||""; f.nama=box.dataset.namaFoto||""; }
+  return f;
+}
+function renderDaftarFotoDis1(box){
+  if(!box) return;
+  const wadah=box.querySelector(".d-foto-daftar"); if(!wadah) return;
+  const f=fotoDis1DariBox(box);
+  wadah.innerHTML=f?chipFotoLampiran([f],0,
+    "ubahKetFotoDis1(this)","hapusFotoDis1(this)"):"";
+}
+function ubahKetFotoDis1(inp){
+  const box=inp.closest(".dis-kegiatan"); if(!box) return;
+  box.dataset.ketFoto=inp.value;
+  generate(); jadwalSimpanProgres();
+}
+function hapusFotoDis1(btn){
+  const box=btn.closest(".dis-kegiatan"); if(!box) return;
+  box.dataset.foto=""; box.dataset.ketFoto="";
+  renderDaftarFotoDis1(box);
+  generate();
+}
+
 let fotoRdkk2=[];
 function barisKomoditasRdkk2(komoditas=""){
   const tr=document.createElement("tr");
@@ -3369,7 +3543,7 @@ function generateRdkk2(bulan){
   <p><b>Hasil dan Kendala</b></p>
   ${baris("Hasil",$("rdkk2Hasil").value)}${baris("Kendala",$("rdkk2Kendala").value)}${baris("Rencana lanjut",$("rdkk2Rencana").value)}
   ${ttdBlok()}
-  ${fotoRdkk2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoRdkk2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoRdkk2)}`;
 }
 async function generateRdkk2Uraian(){
   try{
@@ -3472,7 +3646,7 @@ function generateLtt2(bulan){
   <p><b>Upaya Tindak Lanjut:</b></p>
   <p style="text-align:justify">${upaya}</p>
   ${ttdBlok()}
-  ${fotoLtt2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoLtt2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoLtt2)}`;
 }
 async function generateLtt2AI(){
   if(!adaIsiKolom("ltt2Kondisi","ltt2Upaya")){notifWebapp("Isi kata kunci Kondisi/Upayanya dulu");return;}
@@ -3549,7 +3723,7 @@ function generateAlsintan2(bulan){
   <p><b>Upaya Tindak Lanjut:</b></p>
   <p style="text-align:justify">${esc($("als2Upaya").value)}</p>
   ${ttdBlok()}
-  ${fotoAls2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoAls2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoAls2)}`;
 }
 async function generateAlsintan2Uraian(){
   try{
@@ -3643,7 +3817,7 @@ function generateTernak(bulan){
   <p><b>D. Upaya Tindak Lanjut</b></p>
   <p style="text-align:justify">${esc($("terUpaya").value)}</p>
   ${ttdBlok()}
-  ${fotoTernak.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoTernak.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoTernak)}`;
 }
 async function generateTernakAI(){
   if(!adaIsiKolom("terKegiatan","terKendala","terUpaya")){notifWebapp("Isi kata kunci Kegiatan/Kendala/Upayanya dulu");return;}
@@ -3713,7 +3887,7 @@ function generateIrigasi(bulan){
   <p><b>Hasil dan Kendala</b></p>
   <p style="text-align:justify">${esc($("iriHasil").value)}</p>
   ${ttdBlok()}
-  ${fotoIrigasi.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoIrigasi.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoIrigasi)}`;
 }
 async function generateIrigasiAI(){
   if(!adaIsiKolom("iriKegiatan","iriHasil")){notifWebapp("Isi kata kunci Kegiatan/Hasilnya dulu");return;}
@@ -3835,7 +4009,7 @@ function generateVerval(bulan){
   <p><b>Permasalahan dan Tindak Lanjut</b></p>
   <p>${poinStrip($("verMasalah").value)}</p>
   ${ttdBlok()}
-  ${fotoVerval.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoVerval.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoVerval)}`;
 }
 async function generateVervalAI(){
   try{
@@ -3902,7 +4076,7 @@ function generateCpcl2(bulan){
   <p><b>Upaya Tindak Lanjut</b></p>
   <p style="text-align:justify">${esc($("cp2Upaya").value)}</p>
   ${ttdBlok()}
-  ${fotoCpcl2.length?`<div class="dis2-hal"><p style="text-align:center"><b>DOKUMENTASI</b></p>${fotoCpcl2.map(f=>`<p style="text-align:center;margin:10px 0"><img src="${f}" style="max-width:62%;max-height:190mm"></p>`).join("")}</div>`:""}`;
+  ${htmlDokumentasiBulanan(fotoCpcl2)}`;
 }
 async function generateCpcl2AI(){
   if(!adaIsiKolom("cp2Kegiatan","cp2Hasil","cp2Upaya")){notifWebapp("Isi kata kunci Kegiatan/Hasil/Upayanya dulu");return;}
@@ -5171,6 +5345,11 @@ function htmlWadahDinamis(wadah,daftarBerkas){
     if(el.readOnly) c.setAttribute("readonly",""); else c.removeAttribute("readonly");
     if(el.disabled) c.setAttribute("disabled",""); else c.removeAttribute("disabled");
   });
+  /* Chip dokumentasi dinamis dibangun ulang dari data berkas saat
+     pulih; thumbnail-nya tidak boleh ikut HTML progres (foto besar
+     tersimpan dobel dan cepat menembus kuota). */
+  klon.querySelectorAll(".d2-foto-daftar,.d-foto-daftar")
+    .forEach(w=>{w.innerHTML="";});
   /* Lepas pembungkus unggah/dropdown/kalender: dibangun ulang saat pulih. */
   klon.querySelectorAll(".unggah,.dd,.kal").forEach(bungkus=>{
     const kontrol=bungkus.querySelector("input,select,textarea");
@@ -5279,9 +5458,8 @@ function segarkanLabelUnggahPulihan(){
     nama.textContent="\u2713 "+jumlah+" "+satuan+" dipilih";
     nama.classList.add("ada");
   };
-  [["cp2Foto",fotoCpcl2],["verFoto",fotoVerval],["iriFoto",fotoIrigasi],
-   ["terFoto",fotoTernak],["als2Foto",fotoAls2],["ltt2Foto",fotoLtt2],
-   ["rdkk2Foto",fotoRdkk2]].forEach(([id,daftar])=>atur($(id),(daftar||[]).length,"foto"));
+  Object.keys(FOTO_BULANAN).forEach(id=>
+    atur($(id),daftarFotoLampiran(FOTO_BULANAN[id].ambil()).length,"file"));
   atur($("lcsDokumen"),halamanDokumenLcs.length,"file");
   atur($("penDokumen"),halamanDokumenPen.length,"file");
   atur($("ttdKoordinatorFile"),TTD.koordinator?1:0,"foto");
@@ -5302,7 +5480,7 @@ function segarkanLabelUnggahPulihan(){
       let jumlah=0;
       if(banyak){ try{ jumlah=JSON.parse(nilai||"[]").length; }catch(e){} }
       else if(nilai) jumlah=1;
-      atur(inp,jumlah,"foto");
+      atur(inp,jumlah,(kunci==="d-foto"||kunci==="d2-foto")?"file":"foto");
     });
   });
 }
@@ -5366,6 +5544,9 @@ function pulihkanProgres(){
       if(el) el.setAttribute(b.atribut,b.nilai);
     });
     renderDokumenLcs(); renderDokumenPen();
+    Object.keys(FOTO_BULANAN).forEach(id=>renderDaftarFotoBulanan(id));
+    document.querySelectorAll(".dis2-kegiatan").forEach(renderDaftarFotoDis2);
+    document.querySelectorAll(".dis-kegiatan").forEach(renderDaftarFotoDis1);
     TH_LAMPIRAN.forEach((_,i)=>renderDaftarLampiranTahunan(i));
   }
   if(!data&&diingat){ $("profil").value="terkunci"; terapkanProfil(); }
@@ -5433,7 +5614,32 @@ document.addEventListener("change",e=>{
     const kunci=Object.keys(peta).find(k=>el.classList.contains(k));
     if(box&&kunci&&el.files.length){
       const [nama,banyak]=peta[kunci];
-      if(banyak){
+      if(kunci==="d2-foto"){
+        const files=[...el.files];
+        (async()=>{
+          const daftar=fotoDis2DariBox(box);
+          for(const f of files){
+            const berkas=await bacaBerkasLampiran(f);
+            if(berkas) daftar.push(berkas);
+          }
+          box.dataset.foto=JSON.stringify(daftar);
+          renderDaftarFotoDis2(box);
+          el.value="";
+          generate(); jadwalSimpanProgres();
+        })();
+      }else if(kunci==="d-foto"){
+        const f=el.files[0];
+        (async()=>{
+          const berkas=await bacaBerkasLampiran(f);
+          if(berkas){
+            box.dataset.foto=berkas.data;
+            if(berkas.nama) box.dataset.namaFoto=berkas.nama;
+            renderDaftarFotoDis1(box);
+          }
+          el.value="";
+          generate(); jadwalSimpanProgres();
+        })();
+      }else if(banyak){
         Promise.all([...el.files].map(f=>new Promise(res=>{
           const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f);
         }))).then(arr=>{ box.dataset[nama]=JSON.stringify(arr); generate(); });
@@ -5596,54 +5802,48 @@ tambahBarisVervalHasil(); tambahBarisVervalHasil(); tambahBarisVervalHasil();
 tambahBarisCpcl2(); tambahBarisCpcl2(); tambahBarisCpcl2();
 tambahPenderasan();
 $("cp2Foto").addEventListener("change",async e=>{
-  fotoCpcl2=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoCpcl2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("cp2Foto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("cp2Foto",daftarFotoLampiran(FOTO_BULANAN["cp2Foto"].ambil()).length);
 });
 $("verFoto").addEventListener("change",async e=>{
-  fotoVerval=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoVerval.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("verFoto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("verFoto",daftarFotoLampiran(FOTO_BULANAN["verFoto"].ambil()).length);
 });
 $("iriFoto").addEventListener("change",async e=>{
-  fotoIrigasi=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoIrigasi.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("iriFoto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("iriFoto",daftarFotoLampiran(FOTO_BULANAN["iriFoto"].ambil()).length);
 });
 $("terFoto").addEventListener("change",async e=>{
-  fotoTernak=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoTernak.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("terFoto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("terFoto",daftarFotoLampiran(FOTO_BULANAN["terFoto"].ambil()).length);
 });
 $("als2Foto").addEventListener("change",async e=>{
-  fotoAls2=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoAls2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("als2Foto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("als2Foto",daftarFotoLampiran(FOTO_BULANAN["als2Foto"].ambil()).length);
 });
 $("ltt2Foto").addEventListener("change",async e=>{
-  fotoLtt2=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoLtt2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("ltt2Foto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("ltt2Foto",daftarFotoLampiran(FOTO_BULANAN["ltt2Foto"].ambil()).length);
 });
 $("rdkk2Foto").addEventListener("change",async e=>{
-  fotoRdkk2=[];
-  for(const f of e.target.files){
-    if(f.type.startsWith("image/")) fotoRdkk2.push(await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);}));
-  }
-  generate();
+  const files=[...e.target.files];
+  await unggahFotoBulanan("rdkk2Foto",files);
+  e.target.value="";
+  segarkanLabelFotoBulanan("rdkk2Foto",daftarFotoLampiran(FOTO_BULANAN["rdkk2Foto"].ambil()).length);
 });
+Object.keys(FOTO_BULANAN).forEach(id=>renderDaftarFotoBulanan(id));
 tambahDiseminasi2();
 tambahHilKegiatan();
 /* Kategori tahunan: tahun bawaan tahun berjalan, saklar 3.4, upload lampiran. */
@@ -5687,11 +5887,14 @@ function hapusBerkasLampiranTahunan(i,j){
   renderDaftarLampiranTahunan(i);
   generate();
 }
-/* Foto lampiran tahunan diperkecil sebelum disimpan: sisi terpanjang
-   maks 1400px, JPEG kualitas 0,82. Foto HP asli beberapa MB per lembar;
-   4 foto x 5 lampiran membuat pratinjau/PDF berat dan autosave
-   melampaui kuota. 1400px tetap tajam untuk kotak cetak 8,8 cm.
-   Bila gagal dibaca sebagai gambar, berkas asli dipakai apa adanya. */
+/* Foto lampiran semua kategori (bulanan + tahunan) dikompres kuat
+   saat unggah supaya dokumen tidak bengkak: sisi terpanjang maks
+   1000px, JPEG kualitas 0,72. Di kotak cetak 8,8 cm itu sekitar
+   289 dpi, tetap tajam, tetapi ukuran berkas jauh lebih kecil dari
+   foto HP asli beberapa MB. Foto yang sudah kecil dipertahankan
+   apa adanya, dan hasil kompres hanya dipakai bila memang lebih
+   kecil dari aslinya. Bila gagal dibaca sebagai gambar, berkas
+   asli dipakai apa adanya. */
 async function kecilkanFotoLampiran(f){
   /* Batas waktu: FileReader/Image yang tidak pernah memanggil
      onload/onerror tidak boleh menggantung unggahan selamanya;
@@ -5708,13 +5911,13 @@ async function kecilkanFotoLampiran(f){
       im.onload=()=>akhiri(res,im);im.onerror=e=>akhiri(rej,e);
       setTimeout(()=>akhiri(rej,new Error("batas waktu membaca foto")),10000);
       im.src=asli;});
-    const maks=1400, skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
-    if(skala>=1&&asli.length<600000) return asli;
+    const maks=1000, skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+    if(skala>=1&&asli.length<180000) return asli;
     const kanvas=document.createElement("canvas");
     kanvas.width=Math.max(1,Math.round(img.naturalWidth*skala));
     kanvas.height=Math.max(1,Math.round(img.naturalHeight*skala));
     kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
-    const kecil=kanvas.toDataURL("image/jpeg",0.82);
+    const kecil=kanvas.toDataURL("image/jpeg",0.72);
     return kecil.length<asli.length?kecil:asli;
   }catch(e){ return asli; }
 }
