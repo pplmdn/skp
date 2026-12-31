@@ -605,7 +605,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.8</span>
+    <span class="ua-versi">Versi 2.4.9</span>
   </div>
 </header>
 <div class="wrap">
@@ -2749,17 +2749,17 @@ function generateDiseminasi(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
   const kotakDis=[...document.querySelectorAll(".dis-kegiatan")];
   const berkasDis=kotakDis.map(fotoDis1DariBox);
-  /* Foto dokumentasi tampil di dalam sel tabel (seperti semula),
-     bukan hanya rujukan Gambar N ke lembar terpisah. Dokumen PDF
-     tetap di lembar dokumentasi sesudah tanda tangan dengan nomor
-     Gambar yang sama dengan rujukan di selnya. */
+  /* Foto dokumentasi tampil di dalam sel tabel TANPA keterangan
+     "Gambar N" (permintaan Yang Mulia). Dokumen PDF tetap di lembar
+     dokumentasi sesudah tanda tangan; hanya PDF itu yang diberi
+     caption Gambar bernomor di lembarnya, sel tabel cukup merujuk
+     ke lembar dokumentasi tanpa nomor. */
   const nomorDis=new Map(); let nDis=0;
-  berkasDis.forEach(f=>{ if(f) nomorDis.set(f,++nDis); });
+  berkasDis.forEach(f=>{ if(f&&f.pdf) nomorDis.set(f,++nDis); });
   const selDokDis=f=>{
     if(!f) return "";
-    const ket=`<p class="th-keterangan-gambar">Gambar ${nomorDis.get(f)}. ${esc(f.ket||"")}</p>`;
-    return f.pdf?ket+`<p style="text-align:center">(dokumen PDF di lembar dokumentasi)</p>`
-      :`<img src="${f.data}" style="max-width:180px;max-height:150px">`+ket;
+    return f.pdf?`<p style="text-align:center">(dokumen PDF di lembar dokumentasi)</p>`
+      :`<img src="${f.data}" style="max-width:180px;max-height:150px">`;
   };
   const lembarPdfDis=berkasDis.filter(f=>f&&f.pdf).map(f=>
     `<div class="dis2-hal lampiran-foto-hal lampiran-foto-pdf-hal">`+
@@ -3350,7 +3350,7 @@ function htmlDokumentasiBulanan(daftar){
   });
   return hasil;
 }
-function chipFotoLampiran(f,j,ketAttr,hapusAttr){
+function chipFotoLampiran(f,j,ketAttr,hapusAttr,ketPdfSaja){
   let nImg=0,nPdf=0;
   return f.map((x,k)=>{
     const label=x.pdf?("pdf"+(++nPdf)):("img"+(++nImg));
@@ -3358,8 +3358,9 @@ function chipFotoLampiran(f,j,ketAttr,hapusAttr){
     (x.pdf?`<span class="th-lampiran-ikon">${IKON_UNGGAH_BERKAS}</span>`
           :`<img src="${x.data}" alt="">`)+
     `<span class="th-lampiran-nama">${label}</span>`+
+    ((ketPdfSaja&&!x.pdf)?"":
     `<input class="th-ket-input" data-j="${k}" value="${esc(x.ket||"")}" `+
-    `placeholder="cth: keterangan gambar/kegiatan" oninput="${ketAttr}">`+
+    `placeholder="cth: keterangan gambar/kegiatan" oninput="${ketAttr}">`)+
     `<button type="button" class="btn-hapus th-lampiran-hapus" title="Hapus berkas" `+
     `aria-label="Hapus berkas" data-j="${k}" onclick="${hapusAttr}">\u2715</button></div>`;
   }).join("");
@@ -3445,9 +3446,10 @@ function hapusFotoDis2(btn){
   generate();
 }
 /* Diseminasi Versi 1 (Tugas dan Fungsi Versi 1): satu berkas per
-   kegiatan, foto tampil di dalam sel tabel Dokumentasi dengan
-   caption Gambar N; dokumen PDF di lembar terpisah sesudah tanda
-   tangan dengan nomor yang sama. */
+   kegiatan, foto tampil di dalam sel tabel Dokumentasi TANPA
+   caption Gambar (kolom keterangan hanya untuk dokumen PDF);
+   dokumen PDF di lembar terpisah sesudah tanda tangan dengan
+   caption Gambar bernomor di lembarnya. */
 function fotoDis1DariBox(box){
   if(!box||!box.dataset.foto) return null;
   const f=normalFotoLampiran(box.dataset.foto);
@@ -3459,7 +3461,7 @@ function renderDaftarFotoDis1(box){
   const wadah=box.querySelector(".d-foto-daftar"); if(!wadah) return;
   const f=fotoDis1DariBox(box);
   wadah.innerHTML=f?chipFotoLampiran([f],0,
-    "ubahKetFotoDis1(this)","hapusFotoDis1(this)"):"";
+    "ubahKetFotoDis1(this)","hapusFotoDis1(this)",true):"";
 }
 function ubahKetFotoDis1(inp){
   const box=inp.closest(".dis-kegiatan"); if(!box) return;
