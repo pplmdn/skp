@@ -605,7 +605,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.5.0</span>
+    <span class="ua-versi">Versi 2.5.1</span>
   </div>
 </header>
 <div class="wrap">
@@ -776,14 +776,9 @@ Rencana Kerja Penyuluh Pertanian Tahun {tahun}.</textarea>
     <h2>Pendampingan Hortikultura</h2>
     <label>Komoditas (pisahkan dengan koma kalau lebih dari satu)</label><input id="hortiKomoditas" value="Cabai Keriting" placeholder="cth: Cabai Keriting, Tomat, Bawang Merah">
     <label>WKPP (satu baris per desa)</label>
-    <textarea id="hortiWkpp">Desa Sukamaju
+    <textarea id="hortiWkpp" placeholder="cth: Desa Sukamaju
 Desa Sukamakmur
-Desa Sukasari
-Desa Sukamulya
-Desa Sukajaya
-Desa Sukaresmi
-Desa Sukahati
-Desa Sukabumi</textarea>
+Desa Sukasari"></textarea>
     <label>Kecamatan</label><input id="hortiKecamatan" value="">
     <label>Latar Belakang ({komoditas} = komoditas)</label>
     <textarea id="hortiLatar">Sektor pertanian khususnya hortikultura memiliki peran penting dalam meningkatkan pendapatan petani dan memenuhi kebutuhan pangan masyarakat. Salah satu komoditas hortikultura yang memiliki nilai ekonomi tinggi adalah {komoditas}. Namun, dalam pelaksanaannya petani masih menghadapi berbagai kendala seperti teknik budidaya yang belum optimal serta belum adanya pengolahan hasil yang dapat meningkatkan nilai tambah. Oleh karena itu, diperlukan kegiatan pendampingan untuk meningkatkan pengetahuan dan keterampilan petani dalam budidaya serta pengolahan {komoditas}.</textarea>
@@ -792,8 +787,8 @@ Desa Sukabumi</textarea>
 Meningkatkan pengetahuan dan keterampilan petani
 Mendorong pengolahan hasil cabai
 Meningkatkan pendapatan petani</textarea>
-    <label>Sasaran</label>
-    <textarea id="hortiSasaran">Sasaran kegiatan adalah kelompok tani pada wilayah binaan yang meliputi Desa Sukamaju, Desa Sukamakmur, Desa Sukasari, Desa Sukamulya, Desa Sukajaya, Desa Sukaresmi, Desa Sukahati, Desa Sukabumi, Kecamatan Sukamukti.</textarea>
+    <label>Sasaran (otomatis mengikuti WKPP, bisa diedit manual)</label>
+    <textarea id="hortiSasaran" placeholder="Otomatis mengikuti WKPP dan kecamatan profil. Kosongkan lalu keluar kolom untuk kembali otomatis."></textarea>
     <label>Tempat</label><input id="hortiTempat" value="Desa binaan">
     <label>Kegiatan (keyword, lalu Generate)</label>
     <input id="hortiKeyword" placeholder="cth: budidaya dan perawatan fase vegetatif (komoditas otomatis ikut)">
@@ -832,14 +827,9 @@ Meningkatkan pendapatan petani</textarea>
     <h2>Luas Tambah Tanam (LTT)</h2>
     <label>Kabupaten</label><input id="lttKabupaten" value="">
     <label>WKPP (satu baris per desa)</label>
-    <textarea id="lttWkpp">Desa Sukamaju
+    <textarea id="lttWkpp" placeholder="cth: Desa Sukamaju
 Desa Sukamakmur
-Desa Sukasari
-Desa Sukamulya
-Desa Sukajaya
-Desa Sukaresmi
-Desa Sukahati
-Desa Sukabumi</textarea>
+Desa Sukasari"></textarea>
     <label>Kecamatan</label><input id="lttKecamatan" value="">
     <label>Latar Belakang</label>
     <textarea id="lttLatar">Pembangunan sektor pertanian, khususnya tanaman pangan, merupakan bagian penting dalam mendukung ketahanan pangan nasional. Komoditas padi dan jagung menjadi fokus utama karena berperan sebagai sumber pangan masyarakat sekaligus penopang ekonomi petani. Kegiatan Luas Tambah Tanam (LTT) menjadi salah satu indikator dalam mengukur peningkatan intensitas tanam dan optimalisasi lahan pertanian. Dalam hal ini, penyuluh pertanian berperan aktif dalam melakukan pendampingan, pengawalan budidaya, serta monitoring perkembangan luas tanam di wilayah binaan.</textarea>
@@ -848,10 +838,10 @@ Desa Sukabumi</textarea>
 Mendorong peningkatan luas tanam petani.
 Memantau perkembangan luas tambah tanam di wilayah binaan.
 Mendukung program swasembada pangan.</textarea>
-    <label>Sasaran</label>
-    <textarea id="lttSasaran">Sasaran kegiatan ini adalah petani, kelompok tani (poktan), dan gabungan kelompok tani (gapoktan) di wilayah binaan.</textarea>
+    <label>Sasaran (otomatis mengikuti WKPP, bisa diedit manual)</label>
+    <textarea id="lttSasaran" placeholder="Otomatis mengikuti WKPP dan kecamatan profil. Kosongkan lalu keluar kolom untuk kembali otomatis."></textarea>
     <label style="display:none">Waktu dan Tempat</label>
-    <textarea id="lttWaktu" style="display:none">Kegiatan monitoring Luas Tambah Tanam (LTT) dilaksanakan selama bulan {bulan} di wilayah kerja penyuluh pertanian yang meliputi 8 desa binaan, antara lain Desa Sukamaju, Desa Sukamakmur, Desa Sukasari, Desa Sukamulya, Desa Sukajaya, Desa Sukaresmi, Desa Sukahati, dan Desa Sukabumi.</textarea>
+    <textarea id="lttWaktu" style="display:none"></textarea>
     <label style="display:none">Komoditas yang Didampingi</label>
     <textarea id="lttKomoditas" style="display:none">Pendampingan dan monitoring LTT dilakukan pada komoditas utama yaitu padi sawah dan padi gogo. Kegiatan yang dilakukan meliputi pengamatan fase pertumbuhan tanaman, identifikasi potensi tanam baru, serta evaluasi kesiapan lahan untuk musim tanam berikutnya. Selain itu, penyuluh juga melakukan komunikasi aktif dengan petani terkait rencana tanam, pola tanam, kondisi lahan, serta kendala yang dihadapi dalam pelaksanaan budidaya padi sawah dan padi gogo.</textarea>
     <label style="display:none">Data Tambahan Luas Tanam</label>
@@ -861,7 +851,7 @@ Mendukung program swasembada pangan.</textarea>
     <button type="button" class="secondary btn-generate-ulang" onclick="generateLtt(true)" title="Generate Ulang" aria-label="Generate Ulang"><svg class="ikon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
     </div>
     <label style="display:none">Hasil Kegiatan</label>
-    <textarea id="lttHasil" style="display:none">Berdasarkan hasil pendampingan dan monitoring LTT yang dilakukan di wilayah binaan, terdapat tambahan luas tanam komoditas padi sebesar 32,5 ha, yang terdiri dari 8 ha padi sawah (oplah) dan 24,5 ha padi sawah (reguler). Tambahan LTT tersebut diperoleh melalui pemantauan kondisi lahan, koordinasi dengan petani, serta identifikasi potensi lahan yang siap ditanami. Kegiatan pendampingan juga dilakukan untuk memastikan pelaksanaan tanam berjalan sesuai dengan rencana dan mendukung peningkatan luas tanam padi di wilayah binaan.</textarea>
+    <textarea id="lttHasil" style="display:none"></textarea>
     <label>Tabel Luas Tambah Tanam per Desa (Ha)</label>
     <div id="lttGrid"></div>
     <textarea id="lttTabelDesa" style="display:none"></textarea>
@@ -1104,8 +1094,8 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
 Meningkatkan keterampilan petani dalam pengolahan hasil
 Mengembangkan agribisnis dan hilirisasi perkebunan
 Meningkatkan pendapatan petani</textarea>
-    <label>Sasaran</label>
-    <textarea id="hilSasaran">Sasaran kegiatan adalah kelompok tani perkebunan pada wilayah binaan Kecamatan Sukamukti.</textarea>
+    <label>Sasaran (otomatis mengikuti kecamatan profil, bisa diedit manual)</label>
+    <textarea id="hilSasaran" placeholder="Otomatis mengikuti kecamatan profil. Kosongkan lalu keluar kolom untuk kembali otomatis."></textarea>
     <h2>Waktu dan Tempat (satu kotak per kegiatan)</h2>
     <div id="daftarHilKegiatan"></div>
     <button type="button" class="secondary" onclick="tambahHilKegiatan()">+ Tambah Kegiatan</button>
@@ -2412,6 +2402,112 @@ function sinkronWilayahProfil(paksaTempat=false){
   if($("ttdTempat")&&(paksaTempat||!ttdTempatManual)) $("ttdTempat").value=kec;
 }
 ["profilKecamatan","profilKabupaten","namaBpp"].forEach(id=>$(id).addEventListener("input",()=>{sinkronWilayahProfil();generate();}));
+/* Sasaran mengikuti WKPP/profil otomatis (Hortikultura, LTT,
+   Hilirisasi). Contoh fiktif lama (Desa Sukamaju dst, Kecamatan
+   Sukamukti) bukan isi: nilai bawaan lama dan teks otomatis pola
+   lama diganti mengikuti WKPP/kecamatan yang sebenarnya. Edit
+   manual dihormati: mengetik di kolom Sasaran menandainya manual
+   (tersimpan di autosave), mengosongkan lalu keluar kolom
+   mengembalikannya otomatis. */
+const DESA_CONTOH_FIKTIF=["Sukamaju","Sukamakmur","Sukasari","Sukamulya",
+  "Sukajaya","Sukaresmi","Sukahati","Sukabumi"];
+let sasaranManual={hortiSasaran:false,lttSasaran:false,hilSasaran:false};
+let sasaranOtomatisTerakhir={};
+function daftarDesaWkpp(teks){
+  return String(teks||"").split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+}
+function namaDesaSasaran(nama){
+  const rapi=rapiNama(nama);
+  return /^(desa|kelurahan)\s/i.test(rapi)?rapi:"Desa "+rapi;
+}
+function gabungDaftarNama(daftar){
+  if(daftar.length<2) return daftar.join("");
+  return daftar.slice(0,-1).join(", ")+", dan "+daftar[daftar.length-1];
+}
+function teksSasaranOtomatis(id){
+  const kec=kecProfil();
+  if(id==="hilSasaran")
+    return "Sasaran kegiatan adalah kelompok tani perkebunan pada wilayah binaan"
+      +(kec?" Kecamatan "+kec:"")+".";
+  const wkppId=id==="hortiSasaran"?"hortiWkpp":"lttWkpp";
+  const desa=daftarDesaWkpp($(wkppId)?.value).map(namaDesaSasaran);
+  const wilayah=rapiNama($("wilayah")?.value.trim()||"");
+  const tempat=desa.length?"yang meliputi "+gabungDaftarNama(desa)
+    +(kec?", Kecamatan "+kec:"")
+    :(wilayah?wilayah+(kec?", Kecamatan "+kec:"")
+      :(kec?"Kecamatan "+kec:""));
+  if(id==="hortiSasaran")
+    return "Sasaran kegiatan adalah kelompok tani pada wilayah binaan"
+      +(tempat?" "+tempat:"")+".";
+  return "Sasaran kegiatan ini adalah petani, kelompok tani (poktan), dan "
+    +"gabungan kelompok tani (gapoktan) di wilayah binaan"
+    +(tempat?" "+tempat:"")+".";
+}
+const SASARAN_BAWAAN_LAMA={
+  hortiSasaran:["Sasaran kegiatan adalah kelompok tani pada wilayah binaan yang meliputi Desa Sukamaju, Desa Sukamakmur, Desa Sukasari, Desa Sukamulya, Desa Sukajaya, Desa Sukaresmi, Desa Sukahati, Desa Sukabumi, Kecamatan Sukamukti."],
+  lttSasaran:["Sasaran kegiatan ini adalah petani, kelompok tani (poktan), dan gabungan kelompok tani (gapoktan) di wilayah binaan."],
+  hilSasaran:["Sasaran kegiatan adalah kelompok tani perkebunan pada wilayah binaan Kecamatan Sukamukti."]
+};
+const POLA_SASARAN_OTOMATIS={
+  hortiSasaran:/^Sasaran kegiatan adalah kelompok tani pada wilayah binaan( yang meliputi .+, Kecamatan .+| .+)?\.$/,
+  lttSasaran:/^Sasaran kegiatan ini adalah petani, kelompok tani \(poktan\), dan gabungan kelompok tani \(gapoktan\) di wilayah binaan( .+)?\.$/,
+  hilSasaran:/^Sasaran kegiatan adalah kelompok tani perkebunan pada wilayah binaan( Kecamatan .+)?\.$/
+};
+function sinkronSasaranWilayah(){
+  Object.keys(sasaranManual).forEach(id=>{
+    const el=$(id); if(!el||sasaranManual[id]) return;
+    const kini=el.value.trim(), otomatis=teksSasaranOtomatis(id);
+    if(!kini||kini===sasaranOtomatisTerakhir[id]
+      ||SASARAN_BAWAAN_LAMA[id].includes(kini)
+      ||POLA_SASARAN_OTOMATIS[id].test(kini)){
+      el.value=otomatis; sasaranOtomatisTerakhir[id]=otomatis;
+    }
+  });
+}
+Object.keys(sasaranManual).forEach(id=>{
+  const el=$(id); if(!el) return;
+  el.addEventListener("input",()=>{ sasaranManual[id]=!!el.value.trim(); });
+  el.addEventListener("blur",()=>{
+    if(!el.value.trim()){ sasaranManual[id]=false; generate(); }
+  });
+});
+/* Data lama tersimpan: WKPP/grid yang isinya persis contoh fiktif
+   dan belum ada data lain di barisnya dibersihkan jadi kosong
+   (placeholder), bukan tampil sebagai isi laporan. Baris yang
+   sudah ada isian lain dihormati apa adanya. */
+function bersihkanContohFiktif(){
+  ["hortiWkpp","lttWkpp"].forEach(id=>{
+    const el=$(id); if(!el) return;
+    const desa=daftarDesaWkpp(el.value)
+      .map(x=>x.replace(/^(desa|kelurahan)\s+/i,""));
+    if(desa.length&&desa.every(d=>DESA_CONTOH_FIKTIF.includes(rapiNama(d))))
+      el.value="";
+  });
+  if($("lttWaktu")&&/Sukamaju/.test($("lttWaktu").value)) $("lttWaktu").value="";
+  document.querySelectorAll(
+    ".r-desa,.r2-desa,.lt2-desa,.te-desa,.ir-desa,.ve-desa,.ltt-desa")
+  .forEach(inp=>{
+    if(!DESA_CONTOH_FIKTIF.includes(rapiNama(inp.value.trim()))) return;
+    const tr=inp.closest("tr"); if(!tr) return;
+    const lain=[...tr.querySelectorAll("input,textarea,select")]
+      .filter(x=>x!==inp&&x.type!=="file")
+      .some(x=>{const v=String(x.value||"").trim();
+        return v&&v!=="0"&&v!=="-";});
+    /* Baris komoditas/poktan pendamping di grid bertingkat: bila
+       grupnya ada isian, nama desa contoh pun dihormati. */
+    let grupAdaIsi=false, n=tr.nextElementSibling;
+    while(inp.matches(".r-desa,.r2-desa,.ve-desa")&&n
+      &&!n.querySelector(".r-desa,.r2-desa,.ve-desa")
+      &&!n.classList.contains("r-tambah")&&!n.classList.contains("ve-tambah")){
+      if([...n.querySelectorAll("input,textarea,select")]
+        .some(x=>{const v=String(x.value||"").trim();
+          return v&&v!=="0"&&v!=="-";})) grupAdaIsi=true;
+      n=n.nextElementSibling;
+    }
+    if(!lain&&!grupAdaIsi) inp.value="";
+  });
+  if(typeof sinkronGridLtt==="function") sinkronGridLtt();
+}
 ["namaBpp","koordinator","nipKoordinator"].forEach(id=>$(id).addEventListener("input",()=>{
   if($("profil").value==="terkunci"&&profilTerbuka){
     profilTerbuka[id]=$(id).value;
@@ -2885,7 +2981,7 @@ function generateHortikulturaLaporan(bulan){
   const daftarKom=kom.split(",").map(x=>x.trim()).filter(Boolean);
   const teksKom=(daftarKom.length>1?daftarKom.slice(0,-1).join(", ")+" dan "+daftarKom[daftarKom.length-1]:kom).toLowerCase();
   const ganti=s=>s.replaceAll("{bulan}",bulan).replaceAll("{komoditas}",teksKom);
-  const wkpp=$("hortiWkpp").value.split("\n").map(s=>s.trim()).filter(Boolean).join(", ");
+  const wkpp=daftarDesaWkpp($("hortiWkpp").value).join(", ");
   $("laporan").innerHTML=`
   <h3>Laporan Kegiatan</h3>
   <h3>Pendampingan Peningkatan Produksi Hortikultura</h3>
@@ -4180,12 +4276,12 @@ function tabelLampiranLtt(teks,bulan){
 }
 
 
-const DESA_LTT=["Sukamaju","Sukamakmur","Sukasari","Sukamulya","Sukajaya","Sukaresmi","Sukahati","Sukabumi"];
+const DESA_LTT=["","",""];
 function bangunGridLtt(){
   const awal={}; ($("lttTabelDesa").value||"").split("\n").forEach(s=>{const c=s.split(";"); if(c[0]) awal[c[0].trim()]=c.slice(1);});
   const daftar=Object.keys(awal).length?Object.keys(awal):DESA_LTT;
   $("lttGrid").innerHTML=`<table class="ltt-grid"><tr><th>Desa</th><th>Sawah Reguler</th><th>Sawah Oplah</th><th>Padi Gogo</th><th>Jagung</th><th></th></tr>${
-    daftar.map(d=>`<tr><td><input class="ltt-desa" value="${d}" style="text-align:left"></td>${[0,1,2,3].map(j=>`<td><input data-kol="${j}" inputmode="decimal" value="${(awal[d]?.[j]||"0").trim()}"></td>`).join("")}<td><button type="button" class="btn-hapus secondary" onclick="this.closest('tr').remove();sinkronGridLtt();generate()">✕</button></td></tr>`).join("")
+    daftar.map(d=>`<tr><td><input class="ltt-desa" value="${esc(d)}" placeholder="Nama desa" style="text-align:left"></td>${[0,1,2,3].map(j=>`<td><input data-kol="${j}" inputmode="decimal" value="${(awal[d]?.[j]||"0").trim()}"></td>`).join("")}<td><button type="button" class="btn-hapus secondary" onclick="this.closest('tr').remove();sinkronGridLtt();generate()">✕</button></td></tr>`).join("")
   }</table><button type="button" class="secondary" onclick="tambahDesaLtt()">+ Tambah Desa</button>`;
   $("lttGrid").querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{sinkronGridLtt();generate();}));
   sinkronGridLtt();
@@ -4236,7 +4332,7 @@ function ringkasanTabelLtt(){
 }
 function generateLttLaporan(bulan){
   const ganti=s=>s.replaceAll("{bulan}",bulan);
-  const wkpp=$("lttWkpp").value.split("\n").map(s=>s.trim()).filter(Boolean).join(", ");
+  const wkpp=daftarDesaWkpp($("lttWkpp").value).join(", ");
   $("laporan").innerHTML=`
   <h3>Laporan Kegiatan</h3>
   <h3>Luas Tambah Tanam (LTT) Padi dan Jagung Bulan ${esc(bulan)}</h3>
@@ -5121,7 +5217,7 @@ async function ekstrakBulananAI(){
 }
 renderBarisEkstrak();
 
-function generate(){ generateIsi(); rapikanKapitalWilayahPratinjau(); perbaruiJudulDokumen(); }
+function generate(){ sinkronSasaranWilayah(); generateIsi(); rapikanKapitalWilayahPratinjau(); perbaruiJudulDokumen(); }
 /* Nama berkas PDF diambil browser dari document.title. Judul tab
    selalu mengikuti kategori/versi/bulan/tahun/komoditas aktif agar
    nama berkas otomatis sesuai laporan yang sedang dibuat, termasuk
@@ -5466,7 +5562,7 @@ function simpanProgres(){
   WADAH_DINAMIS.forEach(id=>{
     const w=$(id); if(w) dinamis[id]=htmlWadahDinamis(w,daftarBerkas);
   });
-  const data={v:1,waktu:Date.now(),statis,dinamis,spPerKategori,
+  const data={v:1,waktu:Date.now(),statis,dinamis,spPerKategori,sasaranManual,
     ekstrakBulan:barisEkstrak.map(b=>b.bulan),tabelTahunan,idTabelBerikut};
   try{
     localStorage.setItem(PROGRES_KEY,JSON.stringify(data));
@@ -5572,6 +5668,10 @@ function pulihkanProgres(){
       renderBarisEkstrak();
     }
     if(Array.isArray(data.tabelTahunan)){ tabelTahunan=data.tabelTahunan; idTabelBerikut=data.idTabelBerikut||(Math.max(0,...tabelTahunan.map(t=>t.id||0))+1); }
+    if(data.sasaranManual&&typeof data.sasaranManual==="object")
+      Object.keys(sasaranManual).forEach(id=>{
+        if(typeof data.sasaranManual[id]==="boolean")
+          sasaranManual[id]=data.sasaranManual[id];});
     segarkanFormBab3();
     sinkronJabatanJenjang(false);
     ringkasKartu();
@@ -5620,6 +5720,7 @@ function pulihkanProgres(){
   ["kategori","versiLaporan","profil","jabatan","thJenjang","hortiJumlahMateri"]
     .forEach(id=>segarkanLabelDropdown($(id)));
   pasangEditorTabelTahunan(); renderEditorTabelTahunan();
+  bersihkanContohFiktif();
   generate();
   progresSiap=true;
   simpanProgres();
@@ -5763,6 +5864,7 @@ function muat(){
   }
   sinkronJabatanJenjang(false);
   sinkronWilayahProfil(true);
+  bersihkanContohFiktif();
   FIELD.forEach(id=>{if(!$(id))return;$(id).addEventListener("input",()=>{
     generate();
   });});
@@ -5838,13 +5940,13 @@ document.querySelectorAll(".panel input, .panel textarea, .panel select").forEac
 });
 $("versiLaporan").addEventListener("change",gantiKategori);
 bangunGridLtt();
-["Sukamaju","Sukamakmur","Sukasari"].forEach(d=>tambahBarisRdkk(d));
-["Sukamaju","Sukamakmur","Sukasari"].forEach(d=>tambahBarisRdkk2(d));
-["Sukamaju","Sukamakmur","Sukasari"].forEach(d=>tambahBarisLtt2(d));
+["","",""].forEach(d=>tambahBarisRdkk(d));
+["","",""].forEach(d=>tambahBarisRdkk2(d));
+["","",""].forEach(d=>tambahBarisLtt2(d));
 tambahBarisAls2(); tambahBarisAls2();
-["Sukamaju","Sukamakmur","Sukasari"].forEach(d=>tambahBarisTernak(d));
-["Sukamaju","Sukamakmur","Sukasari"].forEach(d=>tambahBarisIrigasi(d));
-["Sukamaju","Sukamakmur","Sukasari"].forEach(d=>tambahBarisVerval(d));
+["","",""].forEach(d=>tambahBarisTernak(d));
+["","",""].forEach(d=>tambahBarisIrigasi(d));
+["","",""].forEach(d=>tambahBarisVerval(d));
 tambahBarisVervalHasil(); tambahBarisVervalHasil(); tambahBarisVervalHasil();
 tambahBarisCpcl2(); tambahBarisCpcl2(); tambahBarisCpcl2();
 tambahPenderasan();
