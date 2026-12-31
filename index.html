@@ -187,7 +187,12 @@
     #laporan table{min-width:480px}
     #laporan .ident,#laporan .ttd{min-width:0}
   }
-  @page{margin:18mm 15mm}
+  /* Ukuran+orientasi halaman bawaan dikunci A4 portrait (2.6.3):
+     tanpa size, pilihan orientasi di dialog cetak Chrome membalik
+     laporan portrait/tahunan jadi landscape (atau sebaliknya) dan
+     isi yang dirancang portrait meluber/kosong. Halaman bernama
+     landscape (LCS, lampiran Klompencapir) tetap landscape. */
+  @page{size:A4 portrait;margin:18mm 15mm}
   /* Lampiran Klompencapir mengikuti orientasi aslinya per halaman:
      yang asli landscape dicetak di halaman A4 landscape sungguhan,
      yang asli portrait tetap A4 portrait, tanpa diputar. Laporan
@@ -264,6 +269,16 @@
        baris bergambar bukti tidak terpotong di tengah halaman. */
     #laporan .tabel-sisip thead,#laporan .tabel-bukti thead{
       display:table-header-group}
+    /* Lembar dokumentasi PDF bulanan/tahunan (2.6.3): tinggi inline
+       embed 1050px = 278mm melampaui area cetak portrait 261mm,
+       lembarnya terpotong/meluber jadi halaman sisa kosong. Tinggi
+       cetak dibatasi 235mm supaya judul+embed+keterangan muat
+       satu halaman portrait. */
+    #laporan .th-lampiran-pdf{margin:0!important}
+    #laporan .th-lampiran-pdf embed{width:100%!important;
+      height:235mm!important}
+    /* Popup PIN tidak ikut tercetak. */
+    #popupPinLatar{display:none!important}
     #laporan .tabel-sisip tr,#laporan .tabel-bukti tr{
       break-inside:avoid;page-break-inside:avoid}
     #laporan .lampiran-dok{margin:0;border:0;padding:0;page-break-inside:avoid;break-inside:avoid;
@@ -394,7 +409,12 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .st-jeda td{height:26px}
   #laporan .st-kaki{margin-top:auto;padding-top:72px;text-align:center;font-weight:bold;font-size:17px;line-height:1.5;text-transform:uppercase}
   @media print{
-    #laporan .sampul-tahunan{min-height:248mm;border-bottom:0;margin-bottom:0;padding:16mm 10mm 8mm}
+    /* break-after sampul dimatikan saat cetak (2.6.3): Kata
+       Pengantar sesudahnya sudah break-before + ganti @page
+       bernama; tiga sinyal pindah halaman bertumpuk berisiko
+       halaman kosong di antaranya. */
+    #laporan .sampul-tahunan{min-height:248mm;border-bottom:0;margin-bottom:0;padding:16mm 10mm 8mm;
+      break-after:auto;page-break-after:auto}
   }
   /* Halaman awal laporan tahunan: Kata Pengantar & Daftar Isi */
   #laporan .th-judul-hal{text-align:center;font-weight:bold;font-size:16px;text-transform:uppercase;margin:6px 0 22px}
@@ -497,16 +517,20 @@ button:disabled{opacity:.65;cursor:wait}
   .batas-halaman .bh-nomor{position:absolute;left:0;right:0;text-align:center;
     font:13px "Times New Roman",Times,serif;color:#333;transform:translateY(-100%)}
   #laporan .th-hal-sampul{page:th-sampul}
+  /* Wadah #laporan ikut halaman bernama sampul (2.6.3), sama
+     seperti LCS landscape: leluhur berhalaman auto sebelum isi
+     bernama bisa melahirkan halaman kosong pertama di Chrome. */
+  #laporan:has(>.th-hal-sampul){page:th-sampul}
   #laporan .th-hal-romawi{page:th-romawi}
   #laporan .th-hal-isi{page:th-isi}
   #laporan .th-lampiran{page:th-lampiran}
   #laporan .th-lampiran-pdf-hal{break-before:page;page-break-before:always}
-  @page th-sampul{@bottom-center{content:none}}
-  @page th-romawi{@bottom-center{content:counter(page,lower-roman);
+  @page th-sampul{size:A4 portrait;margin:18mm 15mm;@bottom-center{content:none}}
+  @page th-romawi{size:A4 portrait;margin:18mm 15mm;@bottom-center{content:counter(page,lower-roman);
     font:11pt "Times New Roman",Times,serif;color:#000}}
-  @page th-isi{@bottom-center{content:counter(page);
+  @page th-isi{size:A4 portrait;margin:18mm 15mm;@bottom-center{content:counter(page);
     font:11pt "Times New Roman",Times,serif;color:#000}}
-  @page th-lampiran{@bottom-center{content:none}}
+  @page th-lampiran{size:A4 portrait;margin:18mm 15mm;@bottom-center{content:none}}
   /* HP: penyesuaian kategori tahunan di layar sempit. Sampul tidak lagi
      setinggi 1020px, tabel identitas tidak terjepit label 190px, kolom
      Tahun/Jenjang/Provinsi menumpuk, tombol Generate selebar layar,
@@ -638,8 +662,12 @@ button:disabled{opacity:.65;cursor:wait}
   .th-tabel-editor .th-grafik-atur .dd{flex:0 1 220px;min-width:150px}
   .th-tabel-editor .th-grafik-atur .dd-btn{padding:8px 10px;font-size:14px}
   .th-ket-input{flex:1 1 180px;min-width:140px}
-  #laporan .th-tabel-data{border-collapse:collapse;width:100%;margin:8px 0 14px;
-    break-inside:avoid;page-break-inside:avoid}
+  /* Tabel tahunan TIDAK break-inside:avoid utuh (2.6.3): tabel
+     panjang hasil tempel Excel yang lebih tinggi dari satu
+     halaman akan dipindah utuh meninggalkan halaman kosong/
+     terpotong. Baris tetap utuh, kepala berulang tiap halaman. */
+  #laporan .th-tabel-data{border-collapse:collapse;width:100%;margin:8px 0 14px}
+  #laporan .th-tabel-data thead{display:table-header-group}
   #laporan .th-tabel-data tr{break-inside:avoid;page-break-inside:avoid}
   #laporan .th-tabel-data th,#laporan .th-tabel-data td{border:1px solid #000;padding:5px 7px;font-size:.95em}
   #laporan .th-tabel-data th{background:#e8f5e9}
@@ -686,7 +714,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.2</span>
+    <span class="ua-versi">Versi 2.6.4</span>
   </div>
 </header>
 <div class="wrap">
@@ -2313,7 +2341,8 @@ function pasangUploadTtd(){
     el.addEventListener("change",()=>{
       const f=el.files[0]; if(!f) return;
       const r=new FileReader();
-      r.onload=()=>{ TTD[siapa]=r.result; try{localStorage.setItem("skp-ttd",JSON.stringify(TTD));}catch(e){} generate(); };
+      r.onload=async()=>{ TTD[siapa]=await kompresDataUrl(r.result,640,60000);
+        try{localStorage.setItem("skp-ttd",JSON.stringify(TTD));}catch(e){} generate(); };
       r.readAsDataURL(f);
     });
   });
@@ -3216,7 +3245,7 @@ function tambahLcs(data={}){
   [[".l-foto-like","fotoLike"],[".l-foto-komentar","fotoKomentar"],[".l-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
     div.querySelector(sel).addEventListener("change",e=>{
       const f=e.target.files[0]; if(!f) return;
-      const r=new FileReader(); r.onload=()=>{div.dataset[kunci]=r.result;generate();}; r.readAsDataURL(f);
+      kecilkanFotoBukti(f).then(data=>{ if(data){div.dataset[kunci]=data;generate();} });
     });
   });
   generate();
@@ -3283,7 +3312,7 @@ function tambahPenderasan(){
   [[".p-foto-lapor","fotoLapor"],[".p-foto-like","fotoLike"],[".p-foto-komen","fotoKomen"],[".p-foto-share","fotoShare"]].forEach(([sel,kunci])=>{
     div.querySelector(sel).addEventListener("change",e=>{
       const f=e.target.files[0]; if(!f) return;
-      const r=new FileReader(); r.onload=()=>{div.dataset[kunci]=r.result;generate();}; r.readAsDataURL(f);
+      kecilkanFotoBukti(f).then(data=>{ if(data){div.dataset[kunci]=data;generate();} });
     });
   });
   generate();
@@ -3738,26 +3767,55 @@ function mimeGambarDariNama(nama){
   return {png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",
     gif:"image/gif",bmp:"image/bmp",webp:"image/webp"}[ext]||"";
 }
-/* Kompres gambar bukti hasil ekstrak supaya dokumen tidak bengkak:
-   sisi terpanjang maks 900px, JPEG 0,72, hanya dipakai bila lebih
-   kecil. Gagal/timeout: gambar asli dipakai apa adanya. */
-async function kompresGambarSisip(dataUrl){
+/* Kompresi gambar berbatas ukuran (2.6.4): PDF hasil ditargetkan
+   tidak lebih dari 2 MB. Setiap gambar diturunkan bertahap
+   (kualitas JPEG lalu dimensi) sampai data URL-nya di bawah
+   batas karakter yang diberikan, supaya total gambar laporan
+   aman. Gambar yang sudah di bawah batas dipertahankan apa
+   adanya; gagal/timeout memakai gambar asli. */
+async function kompresDataUrl(dataUrl,maks,targetKarakter){
   if(!dataUrl||!String(dataUrl).startsWith("data:image/")) return dataUrl;
+  if(dataUrl.length<=targetKarakter) return dataUrl;
   try{
     const img=await Promise.race([
       new Promise((res,rej)=>{ const im=new Image();
         im.onload=()=>res(im); im.onerror=rej; im.src=dataUrl; }),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),2500))
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))
     ]);
-    const maks=900, skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
-    if(skala>=1&&dataUrl.length<180000) return dataUrl;
-    const kanvas=document.createElement("canvas");
-    kanvas.width=Math.max(1,Math.round(img.naturalWidth*skala));
-    kanvas.height=Math.max(1,Math.round(img.naturalHeight*skala));
-    kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
-    const kecil=kanvas.toDataURL("image/jpeg",0.72);
-    return kecil.length<dataUrl.length?kecil:dataUrl;
+    let skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+    let terbaik=null;
+    for(let putaran=0;putaran<6;putaran++){
+      const kanvas=document.createElement("canvas");
+      kanvas.width=Math.max(1,Math.round(img.naturalWidth*skala));
+      kanvas.height=Math.max(1,Math.round(img.naturalHeight*skala));
+      const ctx=kanvas.getContext("2d");
+      ctx.fillStyle="#fff"; ctx.fillRect(0,0,kanvas.width,kanvas.height);
+      ctx.drawImage(img,0,0,kanvas.width,kanvas.height);
+      for(const kualitas of [0.7,0.6,0.5,0.42]){
+        const kecil=kanvas.toDataURL("image/jpeg",kualitas);
+        if(!terbaik||kecil.length<terbaik.length) terbaik=kecil;
+        if(kecil.length<=targetKarakter) return kecil;
+      }
+      if(Math.max(kanvas.width,kanvas.height)<=260) break;
+      skala*=0.78;
+    }
+    return terbaik&&terbaik.length<dataUrl.length?terbaik:dataUrl;
   }catch(e){ return dataUrl; }
+}
+/* Gambar bukti tabel sisipan dicetak kecil (tinggi 50mm): maks
+   640px dan sekitar 19 KB per gambar, 66 gambar pun sekitar
+   1,3 MB, masih di bawah 2 MB dan teks tangkapan layar terbaca. */
+async function kompresGambarSisip(dataUrl){
+  return kompresDataUrl(dataUrl,640,26000);
+}
+/* Foto bukti unggahan manual (Like/Komentar/Share dll) sama
+   batasnya dengan gambar sisipan. */
+async function kecilkanFotoBukti(f){
+  const asli=await new Promise(res=>{const r=new FileReader();
+    r.onload=()=>res(r.result);r.onerror=()=>res(null);
+    r.readAsDataURL(f);});
+  if(!asli) return null;
+  return kompresGambarSisip(asli);
 }
 /* --- Tabel dari XML Word --- */
 function teksParagrafDocx(p){
@@ -6320,8 +6378,9 @@ function angkaSel(v){
   const n=parseFloat(t); return isNaN(n)?NaN:n;
 }
 function htmlTabelTahunan(t){
-  const baris=(t.sel||[]).map((r,i)=>"<tr>"+(i===0?`<th class="th-kolom-no">No</th>`:`<td class="th-kolom-no">${i}</td>`)+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>").join("");
-  return `<p class="th-judul-tabel" data-di-tujuan="tabel:${t.id}">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data">${baris}</table>`+htmlGrafikTahunan(t);
+  const baris=(t.sel||[]).map((r,i)=>"<tr>"+(i===0?`<th class="th-kolom-no">No</th>`:`<td class="th-kolom-no">${i}</td>`)+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>");
+  const barisTabel=baris.length?"<thead>"+baris[0]+"</thead><tbody>"+baris.slice(1).join("")+"</tbody>":"";
+  return `<p class="th-judul-tabel" data-di-tujuan="tabel:${t.id}">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data">${barisTabel}</table>`+htmlGrafikTahunan(t);
 }
 function htmlGrafikTahunan(t){
   if(!t.grafik||!t.grafik.aktif) return "";
@@ -7211,12 +7270,13 @@ async function bacaGambarDokumen(f){
     r.readAsDataURL(f);
   });
   if(!dataUrl) return null;
+  const kecil=await kompresDataUrl(dataUrl,1600,340000);
   return await new Promise(res=>{
     const img=new Image();
-    img.onload=()=>res({gambar:dataUrl,lebar:img.naturalWidth,tinggi:img.naturalHeight,
+    img.onload=()=>res({gambar:kecil,lebar:img.naturalWidth,tinggi:img.naturalHeight,
       landscape:img.naturalWidth>img.naturalHeight});
-    img.onerror=()=>res({gambar:dataUrl});
-    img.src=dataUrl;
+    img.onerror=()=>res({gambar:kecil});
+    img.src=kecil;
   });
 }
 async function muatDokumenLcs(files,tujuan="lcs"){
@@ -7238,7 +7298,7 @@ async function muatDokumenLcs(files,tujuan="lcs"){
           const ctx=canvas.getContext("2d");
           ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
           await page.render({canvasContext:ctx,viewport}).promise;
-          halamanBaru.push({gambar:canvas.toDataURL("image/jpeg",0.92),lebar:canvas.width,tinggi:canvas.height,landscape:canvas.width>canvas.height});
+          halamanBaru.push({gambar:await kompresDataUrl(canvas.toDataURL("image/jpeg",0.8),1600,340000),lebar:canvas.width,tinggi:canvas.height,landscape:canvas.width>canvas.height});
         }
       }catch(err){
         /* cadangan lama: sematkan PDF apa adanya */
@@ -7253,6 +7313,35 @@ async function muatDokumenLcs(files,tujuan="lcs"){
   if(tujuan==="pen") renderDokumenPen(); else renderDokumenLcs();
   generate();
 }
+/* Pengaman ukuran PDF (2.6.4): bila total gambar di laporan
+   (termasuk gambar lama dari autosave sebelum kompresi kuat)
+   melewati anggaran 1,35 MB, gambar dikompres ulang sementara
+   sebelum cetak dan dipulihkan sesudahnya, supaya PDF hasil
+   tetap di bawah 2 MB. Laporan yang sudah ringan dicetak
+   langsung tanpa menunggu. */
+const ANGGARAN_GAMBAR_PDF=1350000;
+function perkiraanBytesDataUrl(dataUrl){
+  const koma=String(dataUrl).indexOf(",");
+  return koma<0?0:Math.floor((String(dataUrl).length-koma-1)*3/4);
+}
+async function ringankanGambarCetak(){
+  const gambar=[...document.querySelectorAll("#laporan img")]
+    .filter(im=>String(im.getAttribute("src")||"").startsWith("data:image/"));
+  const total=gambar.reduce((t,im)=>t+perkiraanBytesDataUrl(im.getAttribute("src")),0);
+  if(total<=ANGGARAN_GAMBAR_PDF) return null;
+  const asli=gambar.map(im=>im.getAttribute("src"));
+  const rasio=ANGGARAN_GAMBAR_PDF/total;
+  await Promise.all(gambar.map(async im=>{
+    const src=im.getAttribute("src");
+    const target=Math.max(9000,Math.floor(src.length*rasio));
+    const kecil=await kompresDataUrl(src,900,target);
+    if(kecil&&kecil.length<src.length) im.setAttribute("src",kecil);
+  }));
+  await Promise.all(gambar.map(im=>im.complete?null:
+    new Promise(res=>{ im.onload=res; im.onerror=res;
+      setTimeout(res,3000); })));
+  return ()=>gambar.forEach((im,i)=>im.setAttribute("src",asli[i]));
+}
 function simpanPdf(){
   /* Jangan kembalikan document.title sesaat setelah print: di
      Android/APK dialog Simpan PDF selesai belakangan dan nama
@@ -7260,8 +7349,24 @@ function simpanPdf(){
      judul laporan aktif. */
   perbaruiJudulDokumen();
   if(typeof catatPdfStatistik==="function") catatPdfStatistik();
-  window.print();
-  jadwalPopupReviewTiktok();
+  const gambar=[...document.querySelectorAll("#laporan img")]
+    .filter(im=>String(im.getAttribute("src")||"").startsWith("data:image/"));
+  const total=gambar.reduce((t,im)=>t+perkiraanBytesDataUrl(im.getAttribute("src")),0);
+  if(total<=ANGGARAN_GAMBAR_PDF){
+    window.print();
+    jadwalPopupReviewTiktok();
+    return;
+  }
+  ringankanGambarCetak().then(pulihkan=>{
+    window.print();
+    jadwalPopupReviewTiktok();
+    if(pulihkan){
+      let sudah=false;
+      const kembali=()=>{ if(!sudah){sudah=true;pulihkan();} };
+      window.addEventListener("afterprint",kembali,{once:true});
+      setTimeout(kembali,60000);
+    }
+  }).catch(()=>{ window.print(); jadwalPopupReviewTiktok(); });
 }
 function unduhDoc(){
   const gaya="<style>body{font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000}h3{text-align:center;margin:2px 0;font-size:16px;text-transform:uppercase}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;font-size:13.5px}.ident td{border:0;padding:2px 6px}.ttd{page-break-inside:avoid;break-inside:avoid}.ttd td{border:0;text-align:center;width:50%}</style>";
@@ -7655,9 +7760,8 @@ document.addEventListener("change",e=>{
           const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f);
         }))).then(arr=>{ box.dataset[nama]=JSON.stringify(arr); generate(); });
       }else{
-        const r=new FileReader();
-        r.onload=()=>{ box.dataset[nama]=r.result; generate(); };
-        r.readAsDataURL(el.files[0]);
+        kecilkanFotoBukti(el.files[0]).then(data=>{
+          if(data){ box.dataset[nama]=data; generate(); } });
       }
     }
   }
@@ -7899,39 +8003,20 @@ function hapusBerkasLampiranTahunan(i,j){
   renderDaftarLampiranTahunan(i);
   generate();
 }
-/* Foto lampiran semua kategori (bulanan + tahunan) dikompres kuat
-   saat unggah supaya dokumen tidak bengkak: sisi terpanjang maks
-   1000px, JPEG kualitas 0,72. Di kotak cetak 8,8 cm itu sekitar
-   289 dpi, tetap tajam, tetapi ukuran berkas jauh lebih kecil dari
-   foto HP asli beberapa MB. Foto yang sudah kecil dipertahankan
-   apa adanya, dan hasil kompres hanya dipakai bila memang lebih
-   kecil dari aslinya. Bila gagal dibaca sebagai gambar, berkas
-   asli dipakai apa adanya. */
+/* Foto lampiran semua kategori (bulanan + tahunan) dikompres
+   kuat saat unggah supaya PDF hasil tidak lebih dari 2 MB
+   (2.6.4): sisi terpanjang maks 900px, diturunkan bertahap
+   sampai sekitar 82 KB per foto. Di kotak cetak 8,8 cm itu
+   sekitar 260 dpi, tetap tajam dan terbaca. Foto yang sudah
+   kecil dipertahankan apa adanya. */
 async function kecilkanFotoLampiran(f){
-  /* Batas waktu: FileReader/Image yang tidak pernah memanggil
-     onload/onerror tidak boleh menggantung unggahan selamanya;
-     lewat batas, berkas asli dipakai apa adanya. */
   const asli=await new Promise(res=>{const r=new FileReader();let selesai=false;
     const akhiri=v=>{if(!selesai){selesai=true;res(v);}};
     r.onload=()=>akhiri(r.result);r.onerror=()=>akhiri(null);
     setTimeout(()=>akhiri(null),10000);
     r.readAsDataURL(f);});
   if(!asli||!String(f.type||"").startsWith("image/")) return asli;
-  try{
-    const img=await new Promise((res,rej)=>{const im=new Image();let selesai=false;
-      const akhiri=(fn,v)=>{if(!selesai){selesai=true;fn(v);}};
-      im.onload=()=>akhiri(res,im);im.onerror=e=>akhiri(rej,e);
-      setTimeout(()=>akhiri(rej,new Error("batas waktu membaca foto")),10000);
-      im.src=asli;});
-    const maks=1000, skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
-    if(skala>=1&&asli.length<180000) return asli;
-    const kanvas=document.createElement("canvas");
-    kanvas.width=Math.max(1,Math.round(img.naturalWidth*skala));
-    kanvas.height=Math.max(1,Math.round(img.naturalHeight*skala));
-    kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
-    const kecil=kanvas.toDataURL("image/jpeg",0.72);
-    return kecil.length<asli.length?kecil:asli;
-  }catch(e){ return asli; }
+  return kompresDataUrl(asli,900,110000);
 }
 TH_LAMPIRAN.forEach((_,i)=>{
   $("thLamp"+(i+1)).addEventListener("change",async e=>{
