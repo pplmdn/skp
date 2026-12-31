@@ -605,7 +605,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.4.5</span>
+    <span class="ua-versi">Versi 2.4.7</span>
   </div>
 </header>
 <div class="wrap">
@@ -1081,7 +1081,7 @@ Mendukung peningkatan produktivitas usaha tani</textarea>
     <button type="button" class="secondary" onclick="tambahBarisCpcl2()">+ Tambah Kelompok</button>
     <h2>Kegiatan Pendampingan (satu baris per poin)</h2>
     <textarea id="cp2Kegiatan" placeholder="cth: monitoring pertanaman fase pematangan bulir, pendampingan persiapan panen dan tata air"></textarea>
-    <h2>Hasil / Kondisi Lapangan (satu baris per poin)</h2>
+    <h2>Hasil / Kondisi Lapangan (bentuk paragraf)</h2>
     <textarea id="cp2Hasil" placeholder="cth: pertanaman padi benih bantuan tumbuh baik, serangan OPT terkendali"></textarea>
     <h2>Upaya Tindak Lanjut</h2>
     <textarea id="cp2Upaya" placeholder="cth: pendampingan rutin fase pematangan, persiapan teknis panen bersama poktan"></textarea>
@@ -3788,9 +3788,17 @@ function dataTernak(){
     return {desa:v(".te-desa"),kelompok:v(".te-kelompok"),komoditi:v(".te-komoditi"),awal:v(".te-awal"),akhir:v(".te-akhir"),peternak:v(".te-peternak"),ket:v(".te-ket")};
   });
 }
-function poinStrip(teks){
-  return teks.split("\n").map(x=>x.trim()).filter(Boolean)
-    .map(x=>`- ${esc(kapitalAwal(x))}`).join("<br>");
+function bersihAwalanPoin(x){
+  return x.trim().replace(/^[-\u2022*]\s+/,"").replace(/^\d+[.)]\s+/,"").trim();
+}
+function poinNomor(teks){
+  return teks.split("\n").map(bersihAwalanPoin).filter(Boolean)
+    .map((x,i)=>`${i+1}. ${esc(kapitalAwal(x))}`).join("<br>");
+}
+function paragrafDariPoin(teks){
+  return teks.split(/\n\s*\n/).map(blok=>blok.split("\n").map(bersihAwalanPoin).filter(Boolean)
+    .map((x,i,arr)=>kapitalAwal(x)+(i<arr.length-1&&!/[.!?;:]$/.test(x)?".":"")).join(" "))
+    .filter(Boolean).map(x=>`<p style="text-align:justify">${esc(x)}</p>`).join("");
 }
 function generateTernak(bulan){
   const data=dataTernak();
@@ -3811,9 +3819,9 @@ function generateTernak(bulan){
   <table><tr><th>No</th><th>Desa/Kelurahan</th><th>Kelompok Ternak</th><th>Komoditi</th><th>Populasi Awal (Ekor)</th><th>Populasi Akhir (Ekor)</th><th>Jumlah Peternak (Org)</th><th>Ket</th></tr>
   ${isi}</table>
   <p><b>B. Kegiatan Pendampingan Bulanan</b></p>
-  <p>${poinStrip($("terKegiatan").value)}</p>
+  <p>${poinNomor($("terKegiatan").value)}</p>
   <p><b>C. Kendala Utama</b></p>
-  <p>${poinStrip($("terKendala").value)}</p>
+  <p>${poinNomor($("terKendala").value)}</p>
   <p><b>D. Upaya Tindak Lanjut</b></p>
   <p style="text-align:justify">${esc($("terUpaya").value)}</p>
   ${ttdBlok()}
@@ -3829,8 +3837,8 @@ async function generateTernakAI(){
 Data sasaran: ${data.map(d=>`${rapiNama(d.desa)} komoditi ${d.komoditi||"-"} populasi awal ${d.awal||"-"} ekor, akhir ${d.akhir||"-"} ekor, peternak ${d.peternak||"-"} orang`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","kendala":"...","upaya":"..."} tanpa teks lain.
-- "kegiatan": poin-poin kegiatan pendampingan bulanan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
-- "kendala": poin-poin kendala utama, satu poin per baris, 1-2 poin, setiap poin satu kalimat resmi.
+- "kegiatan": poin-poin kegiatan pendampingan bulanan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi, TANPA tanda strip dan TANPA nomor di awal poin (penomoran ditambahkan otomatis oleh aplikasi).
+- "kendala": poin-poin kendala utama, satu poin per baris, 1-2 poin, setiap poin satu kalimat resmi, TANPA tanda strip dan TANPA nomor di awal poin (penomoran ditambahkan otomatis oleh aplikasi).
 - "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka populasi atau nama yang tidak diberikan. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
@@ -4007,7 +4015,7 @@ function generateVerval(bulan){
   <table><tr><th>No</th><th>Tanggal</th><th>Uraian Kegiatan</th><th>Lokasi</th><th>Hasil/Temuan</th></tr>
   ${hasil}</table>
   <p><b>Permasalahan dan Tindak Lanjut</b></p>
-  <p>${poinStrip($("verMasalah").value)}</p>
+  <p>${poinNomor($("verMasalah").value)}</p>
   ${ttdBlok()}
   ${htmlDokumentasiBulanan(fotoVerval)}`;
 }
@@ -4022,7 +4030,7 @@ async function generateVervalAI(){
 Data wilayah: ${data.map(d=>`${rapiNama(d.desa)} poktan ${d.poktan||"-"} kios ${d.kios||"-"} alokasi urea ${d.au} kg NPK ${d.an} kg organik ${d.ao} kg, realisasi urea ${d.ru} NPK ${d.rn} organik ${d.ro}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci permasalahan dan tindak lanjut dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya): ${kunci}\n`:""}
 Buat JSON persis {"masalah":"..."} tanpa teks lain.
-- "masalah": poin-poin Permasalahan dan Tindak Lanjut, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi yang menyebut permasalahan sekaligus tindak lanjutnya.
+- "masalah": poin-poin Permasalahan dan Tindak Lanjut, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi yang menyebut permasalahan sekaligus tindak lanjutnya, TANPA tanda strip dan TANPA nomor di awal poin (penomoran ditambahkan otomatis oleh aplikasi).
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Singkatan ditulis kapital: e-RDKK, RDKK, Poktan, NPK. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
     if(h.masalah) $("verMasalah").value=h.masalah;
@@ -4070,9 +4078,9 @@ function generateCpcl2(bulan){
   <table><tr><th>No</th><th>Nama Kelompok Tani/Ternak</th><th>Nama Ketua</th><th>Desa</th><th>Kecamatan</th><th>Jenis Bantuan</th><th>Luas/Volume</th><th>Status Verifikasi</th></tr>
   ${isi}</table>
   <p><b>Kegiatan Pendampingan</b></p>
-  <p>${poinStrip($("cp2Kegiatan").value)}</p>
+  <p>${poinNomor($("cp2Kegiatan").value)}</p>
   <p><b>Hasil / Kondisi Lapangan</b></p>
-  <p>${poinStrip($("cp2Hasil").value)}</p>
+  ${paragrafDariPoin($("cp2Hasil").value)}
   <p><b>Upaya Tindak Lanjut</b></p>
   <p style="text-align:justify">${esc($("cp2Upaya").value)}</p>
   ${ttdBlok()}
@@ -4088,8 +4096,8 @@ async function generateCpcl2AI(){
 Data CPCL: ${data.map(d=>`${d.poktan||"-"} ketua ${d.ketua||"-"} desa ${rapiNama(d.desa)||"-"} bantuan ${d.bantuan||"-"} luas/volume ${d.luas} status ${d.status||"-"}`).join("; ")||"belum diisi"}.
 ${kunci?`Kata kunci dari penyuluh (wajib dipertahankan kata dan angkanya, hanya dirapikan susunannya):\n${kunci}\n`:""}
 Buat JSON persis {"kegiatan":"...","hasil":"...","upaya":"..."} tanpa teks lain.
-- "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi.
-- "hasil": poin-poin hasil/kondisi lapangan, satu poin per baris, 2 poin, setiap poin satu kalimat resmi.
+- "kegiatan": poin-poin kegiatan pendampingan, satu poin per baris (pisahkan dengan \\n), 2-3 poin, setiap poin satu kalimat resmi, TANPA tanda strip dan TANPA nomor di awal poin (penomoran ditambahkan otomatis oleh aplikasi).
+- "hasil": hasil/kondisi lapangan dalam bentuk 1 paragraf utuh 2-3 kalimat resmi yang saling menyambung, BUKAN poin-poin, tanpa tanda strip, tanpa nomor, dan tanpa baris baru.
 - "upaya": 1 paragraf resmi 2-3 kalimat upaya tindak lanjut.
 Setiap kalimat diawali huruf kapital dan diakhiri titik. Jangan mengarang angka atau nama yang tidak diberikan. Singkatan ditulis kapital: CPCL, OPT, Poktan. Bahasa Indonesia baku sesuai EYD.`);
     if(!h) return;
