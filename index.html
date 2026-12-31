@@ -182,6 +182,21 @@
      dibuktikan di Chrome pengguna. */
   @page lampiran-portrait{size:A4 portrait;margin:8mm}
   @page lampiran-landscape{size:A4 landscape;margin:8mm}
+  /* Laporan Diseminasi LCS bertabel sisipan lebar: seluruh laporan
+     landscape di pratinjau dan PDF. Kategori lain tetap portrait. */
+  @page laporan-landscape{size:A4 landscape;margin:15mm}
+  #laporan .laporan-landscape{page:laporan-landscape}
+  #laporan:has(>.laporan-landscape){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #laporan .laporan-landscape{min-width:980px}
+  #laporan .tabel-sisip td{font-size:12.5px}
+  /* Foto bukti di sel tabel mengikuti lebar selnya: tabel bawaan
+     portrait (bagian C) tidak meledak keluar halaman. */
+  #laporan td img{max-width:100%!important;height:auto}
+  @media print{
+    #laporan .laporan-landscape{min-width:0;width:auto}
+    #laporan .tabel-sisip td{font-size:11.5px;padding:4px 5px}
+    #laporan .tabel-sisip img{max-width:38mm!important;max-height:52mm!important}
+  }
   @media print{
     body{background:#fff}header,.form,.no-print{display:none!important}
     .wrap{padding:0}.preview{box-shadow:none;padding:0}
@@ -605,7 +620,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.5.1</span>
+    <span class="ua-versi">Versi 2.5.8</span>
   </div>
 </header>
 <div class="wrap">
@@ -898,6 +913,11 @@ Mendukung program swasembada pangan.</textarea>
     <label>Dasar Pelaksanaan</label>
     <textarea id="lcsDasar" readonly>Peraturan Menteri Pertanian Nomor 09 Tahun 2023 tentang Penyelenggaraan Penyuluhan Pertanian, khususnya pemanfaatan media digital dan media sosial dalam diseminasi informasi pertanian, peningkatan literasi digital petani, serta dukungan terhadap swasembada pangan di era digital.</textarea>
     <h2>Materi yang Didistribusikan</h2>
+    <label>Sisipkan Tabel dari Word/PDF (opsional)</label>
+    <input type="file" id="lcsSisipTabel" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,.pdf" onchange="sisipTabelLcs(this,'lcs')">
+    <p class="ekstrak-petunjuk">Unggah dokumen Word (.docx) atau PDF berisi tabel No, Tanggal, Judul Konten/Materi, Bukti Like/Coment/Share, Output. Tabelnya tersisip di bawah B. Materi yang Didistribusikan pada pratinjau, gambar bukti di dokumen ikut tampil di selnya, dan kotak materi di bawah ikut terisi. Tabel lebar membuat laporan ini landscape.</p>
+    <p class="ekstrak-petunjuk" id="lcsSisipInfo" aria-live="polite"></p>
+    <button type="button" class="btn-hapus secondary" onclick="hapusTabelSisip('lcs')">Hapus Tabel Sisipan</button>
     <div id="daftarLcs"></div>
     <button type="button" class="secondary" onclick="tambahLcs()">+ Tambah Materi</button>
     <h2>Dokumen Klompencapir (Lampiran)</h2>
@@ -913,6 +933,11 @@ Mendukung program swasembada pangan.</textarea>
       <div><label>Kecamatan</label><input id="penKecamatan" value=""></div>
     </div>
     <h2>Bukti Penderasan (satu kotak per tanggal/akun)</h2>
+    <label>Sisipkan Tabel dari Word/PDF (opsional)</label>
+    <input type="file" id="penSisipTabel" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,.pdf" onchange="sisipTabelLcs(this,'pen')">
+    <p class="ekstrak-petunjuk">Unggah dokumen Word (.docx) atau PDF berisi tabel No, Tanggal, Akun/Judul Konten, Bukti, Output. Tabelnya tersisip pada pratinjau, gambar bukti di dokumen ikut tampil di selnya, dan kotak bukti di bawah ikut terisi. Tabel lebar membuat laporan ini landscape.</p>
+    <p class="ekstrak-petunjuk" id="penSisipInfo" aria-live="polite"></p>
+    <button type="button" class="btn-hapus secondary" onclick="hapusTabelSisip('pen')">Hapus Tabel Sisipan</button>
     <div id="daftarPenderasan"></div>
     <button type="button" class="secondary" onclick="tambahPenderasan()">+ Tambah Bukti</button>
     <h2>Dokumen Klompencapir (Lampiran)</h2>
@@ -3059,6 +3084,7 @@ ${ulang?"Ini generate ulang: hasilkan materi dan paragraf yang BERBEDA dari sebe
 
 const DATA_SP={"sp-hilirisasi": ["Pendampingan Hilirisasi Perkebunan (Tebu, Kelapa, Kopi, Kakao, Lada, Pala, Sagu)", "tidak terdapat komoditas dan kegiatan hilirisasi perkebunan tersebut"], "sp-alsintan": ["Pendampingan Pemanfaatan Alat dan Mesin Pertanian", "tidak terdapat bantuan maupun kegiatan pemanfaatan alat dan mesin pertanian pada periode tersebut"], "sp-irigasi": ["Pendampingan Pemanfaatan Irigasi Perpompaan dan Perpipaan", "belum tersedia sarana irigasi perpompaan maupun perpipaan"], "sp-ternak": ["Pendampingan Penyediaan Benih dan Bibit serta Peningkatan Produksi Ternak (Sapi/Kerbau, Kambing/Domba, Babi, Unggas)", "tidak terdapat program/kegiatan terkait"], "sp-rdkk": ["Pendampingan RDKK Pupuk Subsidi", "tidak terdapat kios/penyalur pupuk bersubsidi di desa maupun kecamatan, sehingga mekanisme penyusunan RDKK tidak berjalan"], "sp-csr": ["Pendampingan Survey Lokasi Cetak Sawah Rakyat (CSR)", "tidak terdapat kegiatan atau program cetak sawah rakyat pada periode tersebut"], "sp-statistik": ["Jumlah Laporan Data Statistik Perkebunan", "indikator tersebut merupakan indikator kinerja yang bersifat pilihan dan tidak menjadi fokus pelaksanaan tugas pada wilayah binaan saya, sehingga pada periode penilaian ini tidak terdapat pelaksanaan kegiatan maupun penyusunan laporan terkait indikator dimaksud"], "sp-verval": ["Pelaksanaan Verifikasi dan Validasi Distribusi Pupuk Subsidi", "tidak terdapat distribusi pupuk bersubsidi akibat tidak adanya kios/penyalur resmi"]};
 
+let tabelSisipLcs={lcs:null,pen:null};
 function tambahLcs(data={}){
   const div=document.createElement("div"); div.className="kegiatan lcs-materi";
   div.innerHTML=`
@@ -3089,7 +3115,16 @@ function generateLcs(bulan){
   const daftar=materi.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(d.querySelector(".l-judul").value)}</td><td>${esc(d.querySelector(".l-tanggal").value?new Date(d.querySelector(".l-tanggal").value+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"")}</td></tr>`).join("");
   const selFoto=f=>`<td style="text-align:center">${f?`<img src="${f}" style="max-width:180px;max-height:150px">`:""}</td>`;
   const bukti=materi.map((d,i)=>`<tr><td style="text-align:center">${i+1}</td>${selFoto(d.dataset.fotoLike)}${selFoto(d.dataset.fotoKomentar)}${selFoto(d.dataset.fotoShare)}</tr>`).join("");
-  $("laporan").innerHTML=`
+  const sisipLcs=tabelSisipLcs.lcs;
+  const tabelMateri=sisipLcs?htmlTabelSisip("lcs")
+    :`<table><tr><th>No</th><th>Materi</th><th>Tanggal Pelaksanaan</th></tr>${daftar}</table>`;
+  /* Tabel sisipan menggantikan tabel bawaan dan bagian C;
+     menghapus sisipan mengembalikan keduanya. */
+  const bagianC=sisipLcs?"":`
+  <p><b>C. Rincian Aktivitas dan Hasil</b></p>
+  <p style="text-align:justify">Penderasan materi dilakukan melalui aktivitas Like, Komentar, dan Share pada unggahan media sosial terkait, dengan bukti tangkapan layar sebagai berikut:</p>
+  <table><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>`;
+  const isiLcs=`
   <h3>Laporan Penderasan Materi dan Informasi Pembangunan Pertanian</h3>
   <h3>(Diseminasi Informasi dan Klompencapir)</h3>
   <table class="ident">
@@ -3100,10 +3135,7 @@ function generateLcs(bulan){
   </table>
   <p><b>A. Dasar Pelaksanaan</b></p><p style="text-align:justify">${esc($("lcsDasar").value)}</p>
   <p><b>B. Materi yang Didistribusikan</b></p>
-  <table><tr><th>No</th><th>Materi</th><th>Tanggal Pelaksanaan</th></tr>${daftar}</table>
-  <p><b>C. Rincian Aktivitas dan Hasil</b></p>
-  <p style="text-align:justify">Penderasan materi dilakukan melalui aktivitas Like, Komentar, dan Share pada unggahan media sosial terkait, dengan bukti tangkapan layar sebagai berikut:</p>
-  <table><tr><th>No</th><th>Bukti Like</th><th>Bukti Komentar</th><th>Bukti Share</th></tr>${bukti}</table>
+  ${tabelMateri}${bagianC}
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Disusun Oleh:<br>Penyuluh Pertanian</td></tr>
@@ -3111,7 +3143,10 @@ function generateLcs(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${htmlLampiranDok(halamanDokumenLcs)}`;
+  `;
+  $("laporan").innerHTML=(tabelSisipLebar("lcs")
+    ?'<div class="laporan-landscape">'+isiLcs+'</div>':isiLcs)
+    +htmlLampiranDok(halamanDokumenLcs);
 }
 
 function tambahPenderasan(){
@@ -3148,7 +3183,7 @@ function generatePenderasan(bulan){
     const tglTeks=tgl?new Date(tgl+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"";
     return `<tr><td style="text-align:center">${i+1}</td><td>${esc(tglTeks)}</td><td>${esc(d.querySelector(".p-akun").value)}</td>${selFoto(d.dataset.fotoLapor)}${selFoto(d.dataset.fotoLike)}${selFoto(d.dataset.fotoKomen)}${selFoto(d.dataset.fotoShare)}</tr>`;
   }).join("");
-  $("laporan").innerHTML=`
+  const isiPen=`
   <h3>Laporan Penderasan Informasi</h3>
   <h3>Penderasan Informasi Melalui Media Sosial</h3>
   <table class="ident">
@@ -3159,8 +3194,9 @@ function generatePenderasan(bulan){
     <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("penKecamatan").value))}</td></tr>
     <tr><td>Bulan</td><td>:</td><td>${esc(bulan)}</td></tr>
   </table>
-  <table><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
-  ${isi}</table>
+  ${tabelSisipLcs.pen?htmlTabelSisip("pen")
+    :`<table><tr><th>No</th><th>Tanggal</th><th>Akun</th><th>Bukti Lapor</th><th>Eviden Like</th><th>Eviden Komen</th><th>Eviden Share</th></tr>
+  ${isi}</table>`}
   <table class="ttd">
     <tr><td colspan="2" style="text-align:right !important">${esc(tempatTtd())}, ${esc(bulanTtdTeks())}</td></tr>
     <tr><td>Mengetahui:<br>${labelKoordinator()}</td><td>Penyuluh Pertanian</td></tr>
@@ -3168,7 +3204,1673 @@ function generatePenderasan(bulan){
     <tr><td><b><u>${esc($("koordinator").value)}</u></b><br>NIP. ${esc($("nipKoordinator").value)}</td>
         <td><b><u>${esc($("nama").value)}</u></b><br>NIP. ${esc($("nip").value)}</td></tr>
   </table>
-  ${htmlLampiranDok(halamanDokumenPen)}`;
+  `;
+  $("laporan").innerHTML=(tabelSisipLebar("pen")
+    ?'<div class="laporan-landscape">'+isiPen+'</div>':isiPen)
+    +htmlLampiranDok(halamanDokumenPen);
+}
+
+
+/* ===== Baca tabel sisipan Word/PDF untuk Diseminasi LCS =====
+   Pemetaan kolom, pembersihan judul tercampur, dan pewarisan tanggal
+   gabungan dipakai bersama oleh pembaca .docx dan PDF di bawah. */
+function bersihSelSisip(v){
+  /* Karakter tak terlihat dari dokumen Word (zero-width, soft
+     hyphen) dibuang supaya pencocokan judul tidak gagal. Batas
+     paragraf di dalam sel dipertahankan sebagai baris baru: sel
+     judul Word yang berisi dua judul biasanya dua paragraf. */
+  return String(v??"").replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]/g,"")
+    .split(/\r\n|\r|\n/).map(b=>b.replace(/\s+/g," ").trim())
+    .filter(Boolean).join("\n");
+}
+function teksSelHtmlSisip(c){
+  const klon=c.cloneNode(true);
+  klon.querySelectorAll("img").forEach(g=>g.remove());
+  /* Teks tersembunyi Word (mso-hide/display:none) bukan isi sel
+     yang terlihat, jangan ikut menjadi judul tercampur. */
+  klon.querySelectorAll("[hidden]").forEach(g=>g.remove());
+  [...klon.querySelectorAll("*")].forEach(g=>{
+    const st=(g.getAttribute("style")||"").toLowerCase();
+    if(/display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all/.test(st))
+      g.remove();
+  });
+  klon.querySelectorAll("br").forEach(g=>g.replaceWith("\n"));
+  klon.querySelectorAll("p,div,li").forEach(g=>g.append("\n"));
+  return bersihSelSisip(klon.textContent);
+}
+function barisDariHtmlSisip(html){
+  if(!html||!/<table[\s>]/i.test(html)) return null;
+  try{
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const tabel=doc.querySelector("table"); if(!tabel) return null;
+    const baris=[]; let gabung=new Map();
+    [...tabel.querySelectorAll("tr")].forEach(tr=>{
+      const sel=[]; const gabungBaru=new Map(); let kol=0;
+      const isiGabungan=()=>{
+        while(gabung.has(kol)){ sel[kol]=gabung.get(kol).nilai; kol++; }
+      };
+      [...tr.children].filter(c=>/^(TD|TH)$/.test(c.tagName)).forEach(c=>{
+        isiGabungan();
+        const teks=teksSelHtmlSisip(c);
+        const cs=Math.min(12,Math.max(1,parseInt(c.getAttribute("colspan")||"1",10)||1));
+        const rs=Math.min(100,Math.max(1,parseInt(c.getAttribute("rowspan")||"1",10)||1));
+        for(let i=0;i<cs;i++){
+          sel[kol+i]=i===0?teks:"";
+          if(rs>1) gabungBaru.set(kol+i,{sisa:rs-1,nilai:i===0?teks:""});
+        }
+        kol+=cs;
+      });
+      isiGabungan();
+      for(let i=0;i<sel.length;i++) if(sel[i]===undefined) sel[i]="";
+      baris.push(sel);
+      gabung.forEach((v,k)=>{ v.sisa--; if(v.sisa<=0) gabung.delete(k); });
+      gabungBaru.forEach((v,k)=>gabung.set(k,v));
+    });
+    const bersih=baris.filter(r=>r.some(c=>c!==""));
+    return bersih.length?bersih:null;
+  }catch(e){ return null; }
+}
+function kunciKolomSisip(kepala){
+  const h=bersihSelSisip(kepala).toLowerCase()
+    .replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  if(!h) return "";
+  if(/^(no|nomor|no urut)$/.test(h)) return "no";
+  if(/(like|komentar|komen|coment|share|lapor|eviden|bukti|dokumentasi|foto|output)/.test(h))
+    return "bukti";
+  if(/(tanggal|tgl|hari)/.test(h)||h==="waktu"||h==="pelaksanaan")
+    return "tanggal";
+  if(/(judul|materi|topik|tema|konten)/.test(h)) return "judul";
+  if(/(kegiatan|aktivitas|uraian)/.test(h)) return "kegiatan";
+  if(/(lokasi|tempat|desa)/.test(h)) return "lokasi";
+  if(/(akun|media|platform|sumber)/.test(h)) return "akun";
+  if(/(link|url|tautan)/.test(h)) return "link";
+  if(/(hasil|keterangan|catatan)/.test(h)) return "keterangan";
+  return "";
+}
+const BULAN_SISIP={januari:1,februari:2,maret:3,april:4,mei:5,juni:6,
+  juli:7,agustus:8,september:9,oktober:10,november:11,desember:12,
+  jan:1,feb:2,mar:3,apr:4,jun:6,jul:7,agu:8,ags:8,sep:9,sept:9,
+  okt:10,nov:11,des:12};
+function isoTanggalSisip(tahun,bulan,tanggal){
+  tahun=+tahun; bulan=+bulan; tanggal=+tanggal;
+  if(tahun<100) tahun+=2000;
+  if(!(tahun>=2000&&tahun<=2100&&bulan>=1&&bulan<=12&&tanggal>=1&&tanggal<=31))
+    return "";
+  const d=new Date(Date.UTC(tahun,bulan-1,tanggal));
+  if(d.getUTCFullYear()!==tahun||d.getUTCMonth()!==bulan-1
+     ||d.getUTCDate()!==tanggal) return "";
+  return tahun+"-"+String(bulan).padStart(2,"0")+"-"
+    +String(tanggal).padStart(2,"0");
+}
+/* Tanggal tabel sisipan -> ISO yyyy-mm-dd. Menerima 2026-12-05,
+   05/12/2026, 5-12-2026, 5 Desember 2026, Senin, 5 Des 2026,
+   nomor seri Excel, dan tanggal saja (memakai Bulan Laporan). */
+function uraiTanggalSisip(v){
+  const s=bersihSelSisip(v); if(!s) return "";
+  let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if(m) return isoTanggalSisip(m[1],m[2],m[3]);
+  m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+  if(m) return isoTanggalSisip(m[3],m[2],m[1]);
+  m=s.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})/);
+  if(m&&BULAN_SISIP[m[2]])
+    return isoTanggalSisip(m[3],BULAN_SISIP[m[2]],m[1]);
+  m=s.toLowerCase().match(/([a-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);
+  if(m&&BULAN_SISIP[m[1]])
+    return isoTanggalSisip(m[3],BULAN_SISIP[m[1]],m[2]);
+  if(/^\d{5}$/.test(s)){
+    const d=new Date(Date.UTC(1899,11,30)+(+s)*86400000);
+    return isoTanggalSisip(d.getUTCFullYear(),d.getUTCMonth()+1,
+      d.getUTCDate());
+  }
+  if(/^\d{1,2}$/.test(s)){
+    const b=($("bulan")?.value||"").match(/^(\d{4})-(\d{2})$/);
+    if(b) return isoTanggalSisip(b[1],b[2],s);
+  }
+  return "";
+}
+function tampakTanggalSisip(v){ return !!uraiTanggalSisip(v); }
+/* Kata ternormalisasi untuk pencocokan judul: abaikan huruf
+   besar/kecil dan tanda baca, yang sering beda antara salinan
+   judul di sel gabungan dan judul baris tetangganya. */
+function kataJudulSisip(v){
+  return bersihSelSisip(v).replace(/\n/g," ").toLowerCase()
+    .replace(/[^a-z0-9. ]/g," ").split(/\s+/).map(k=>k.replace(/^\.+|\.+$/g,"")).filter(Boolean);
+}
+function samaJudulSisip(a,b){
+  const ka=kataJudulSisip(a),kb=kataJudulSisip(b);
+  return ka.length>=3&&ka.join(" ")===kb.join(" ");
+}
+/* Buang rangkaian kata judul tetangga yang menempel di awal,
+   tengah, atau akhir judul ini (pencocokan per kata, tanda baca
+   boleh beda). Sisa harus tetap judul utuh >=3 kata. */
+function buangTetanggaMenempel(judul,tetangga){
+  const kata=bersihSelSisip(judul).replace(/\n/g," ").split(/\s+/).filter(Boolean);
+  const pola=kataJudulSisip(tetangga);
+  if(pola.length<4||kata.length<=pola.length) return judul;
+  const norm=kata.map(k=>k.toLowerCase().replace(/[^a-z0-9.]/g,"").replace(/^\.+|\.+$/g,""));
+  for(let i=0;i+pola.length<=norm.length;i++){
+    if(pola.every((p,j)=>norm[i+j]===p)){
+      const sisa=[...kata.slice(0,i),...kata.slice(i+pola.length)]
+        .join(" ").replace(/^[;,.\-\s]+|[;,.\-\s]+$/g,"").trim();
+      if(sisa.split(/\s+/).filter(Boolean).length>=3) return sisa;
+    }
+  }
+  return judul;
+}
+/* Dua judul menempel tanpa batas paragraf dan tanpa salinan
+   tetangga, mis. "4 Kelebihan Amran Sulaiman Mentan Amran
+   serahkan 10.000 motor...": judul kedua mulai dengan huruf
+   kapital, mengulang nama diri dari judul pertama, dan judul
+   pertama sudah frasa utuh. Judul sah satu kalimat tidak
+   dipotong: harus ada pengulangan nama diri + awal kapital
+   baru + kedua sisi cukup panjang. */
+function pisahDuaJudulMenempel(judul){
+  const kata=bersihSelSisip(judul).replace(/\n/g," ").split(/\s+/).filter(Boolean);
+  if(kata.length<10) return judul;
+  const bersihKata=k=>k.replace(/[^A-Za-z0-9.]/g,"");
+  for(let i=4;i<kata.length-5;i++){
+    const awal=bersihKata(kata[i]);
+    if(!/^[A-Z][a-z]+$/.test(awal)) continue;
+    if(/[,;:]$/.test(kata[i-1])) continue;
+    const kiri=kata.slice(0,i),kanan=kata.slice(i);
+    if(kanan.length<6) continue;
+    const namaKiri=new Set(kiri.map(bersihKata)
+      .filter(k=>/^[A-Z][a-z]{2,}$/.test(k)));
+    if(namaKiri.has(awal)) continue;
+    const ulang=kanan.slice(0,4).map(bersihKata)
+      .some(k=>namaKiri.has(k));
+    if(!ulang) continue;
+    if(/^(dan|yang|untuk|kepada|di|ke|dari|dengan|pada|oleh)$/i
+       .test(bersihKata(kata[i-1]))) continue;
+    return kiri.join(" ");
+  }
+  return judul;
+}
+/* Petakan baris-baris sisipan menjadi {judul,tanggal,akun,...}.
+   Kepala tabel dicari di 3 baris pertama (baris judul gabungan di
+   atasnya dilewati). Tanpa kepala: urutan bawaan, dengan kolom
+   tanggal dikenali dari isinya. */
+function petakanBarisSisip(baris,jenis,barisSel){
+  let peta=null,awal=0;
+  for(let i=0;i<Math.min(3,baris.length);i++){
+    const kunci=baris[i].map(kunciKolomSisip);
+    const dikenal=kunci.filter(k=>k&&k!=="no"&&k!=="bukti");
+    const semuaDikenal=baris[i].every((c,j)=>!c||kunci[j]);
+    /* Baris data yang judulnya kebetulan memuat kata "materi" bukan
+       kepala tabel: kepala hanya bila >=2 kolom dikenal, atau semua
+       selnya nama kolom yang dikenal. Kepala No/Like/Share saja
+       tetap kepala, lalu hasilnya kosong -> petunjuk struktur. */
+    if(dikenal.length>=2||(semuaDikenal&&kunci.some(Boolean))){
+      peta=kunci; awal=i+1; break;
+    }
+  }
+  const hasil=[],diabaikan=new Set();
+  baris.slice(awal,awal+100).forEach((r,idxRel)=>{
+    /* Baris nomor kolom Word (1,2,3,...) bukan data. */
+    const isiBaris=r.filter(c=>c!=="");
+    if(isiBaris.length>=3&&isiBaris.every((c,i)=>c===String(i+1))) return;
+    const d={};
+    if(peta){
+      r.forEach((c,j)=>{
+        const k=peta[j];
+        if(!k){ if(c) diabaikan.add(bersihSelSisip(baris[awal-1][j])||("kolom "+(j+1))); return; }
+        if(k==="no"||k==="bukti") return;
+        if(c&&!d[k]) d[k]=c;
+        else if(c&&k!=="tanggal") d[k]+="; "+c;
+      });
+    }else{
+      const sel=r.slice();
+      if(sel.length>1&&/^\d{1,3}\.?$/.test(sel[0])) sel.shift();
+      const iTgl=sel.findIndex(tampakTanggalSisip);
+      if(iTgl>=0) d.tanggal=sel.splice(iTgl,1)[0];
+      const sisa=sel.filter(c=>c!=="");
+      if(jenis==="pen"){
+        if(sisa.length) d.akun=sisa.shift();
+        if(sisa.length) d.kegiatan=sisa.join("; ");
+      }else{
+        if(sisa.length) d.judul=sisa.shift();
+        if(sisa.length) d.lokasi=sisa.join("; ");
+      }
+    }
+    const teksUtama=d.judul||d.kegiatan||d.akun||"";
+    if(!teksUtama&&!d.tanggal) return;
+    if(/^(jumlah|total|subtotal)\b/i.test(teksUtama)) return;
+    if(/^[\d.,]+$/.test(teksUtama)) return;
+    d._indeksBaris=awal+idxRel;
+    d._adaGambar=!!(barisSel&&barisSel[awal+idxRel]
+      &&barisSel[awal+idxRel].some(c=>c.gambar&&c.gambar.length));
+    hasil.push(d);
+  });
+  /* Judul tercampur: sel dokumen bisa berisi dua judul sebagai dua
+     paragraf, salinan judul tetangga menempel (tanda baca boleh
+     beda), atau dua judul menempel tanpa batas. Urutan: buang
+     paragraf yang sama dengan tetangga, ambil paragraf pertama
+     yang tersisa bila paragraf berikutnya judul lain yang utuh,
+     lalu buang salinan tetangga per kata. Judul sah yang
+     paragraf keduanya lanjutan kalimat (huruf kecil / kata
+     penghubung) tetap digabung utuh. */
+  const kolomUtama=jenis==="pen"?"akun":"judul";
+  const judulDari=d=>d[kolomUtama]||d.kegiatan||"";
+  hasil.forEach((d,i)=>{
+    let judul=judulDari(d); if(!judul) return;
+    const tetangga=[hasil[i-1],hasil[i+1]].filter(Boolean)
+      .flatMap(t=>judulDari(t).split("\n")).map(x=>x.trim()).filter(Boolean);
+    let segmen=judul.split("\n").map(x=>x.trim()).filter(Boolean);
+    if(segmen.length>1){
+      const bukanTetangga=segmen.filter(sg=>
+        !tetangga.some(t=>samaJudulSisip(sg,t)));
+      if(bukanTetangga.length) segmen=bukanTetangga;
+      if(segmen.length>1){
+        const kedua=segmen[1];
+        const lanjutan=/^[a-z0-9]/.test(kedua)
+          ||/^(dan|yang|untuk|kepada|di|ke|dari|dengan|pada|oleh)\b/i.test(kedua)
+          ||/[,;:]$/.test(segmen[0])
+          ||segmen[0].split(/\s+/).length<4;
+        judul=lanjutan?segmen.join(" "):segmen[0];
+      }else judul=segmen[0];
+    }
+    tetangga.forEach(t=>{ judul=buangTetanggaMenempel(judul,t); });
+    judul=pisahDuaJudulMenempel(judul);
+    if(d[kolomUtama]) d[kolomUtama]=judul;
+    else if(d.kegiatan) d.kegiatan=judul;
+  });
+  /* Kolom selain judul tidak boleh membawa batas paragraf. */
+  hasil.forEach(d=>Object.keys(d).forEach(k=>{
+    if(typeof d[k]==="string") d[k]=d[k].replace(/\n/g," ");
+  }));
+  /* Tanggal kosong pada baris lanjutan = sel tanggal gabungan di
+     sumber: warisi tanggal baris sebelumnya. Duplikat persis
+     berurutan (judul+tanggal sama, akibat sel judul gabungan)
+     dilewati; judul sama pada tanggal berbeda tetap dipertahankan
+     karena bisa memang diposting ulang. */
+  let tanggalTerakhir="",warisanTanggal=0,duplikatDilewati=0;
+  const hasilAkhir=[];
+  hasil.forEach(d=>{
+    if(d.tanggal&&uraiTanggalSisip(d.tanggal)) tanggalTerakhir=d.tanggal;
+    else if(!d.tanggal&&tanggalTerakhir){
+      d.tanggal=tanggalTerakhir; d.tanggalWarisan=true; warisanTanggal++;
+    }
+    const kunciDuplikat=(judulDari(d).toLowerCase()+"|"
+      +(uraiTanggalSisip(d.tanggal||"")||d.tanggal||""));
+    const sebelum=hasilAkhir[hasilAkhir.length-1];
+    if(sebelum&&sebelum._kunciDuplikat===kunciDuplikat
+       &&!(sebelum._adaGambar&&d._adaGambar)){
+      duplikatDilewati++; return;
+    }
+    d._kunciDuplikat=kunciDuplikat;
+    hasilAkhir.push(d);
+  });
+  hasilAkhir.forEach(d=>{ delete d._kunciDuplikat; delete d._adaGambar; });
+  const adaBukti=!!peta&&peta.includes("bukti");
+  return {hasil:hasilAkhir,adaKepala:!!peta,diabaikan:[...diabaikan],
+    warisanTanggal,duplikatDilewati,adaBukti,peta,
+    indeksKepala:peta?awal-1:-1};
+}
+function gabungEkstraSisip(utama,d,jenis){
+  let teks=utama||"";
+  const tambah=(label,nilai)=>{
+    if(!nilai) return;
+    if(teks.toLowerCase().includes(nilai.toLowerCase())) return;
+    teks+=(teks?" ":"")+"("+label+": "+nilai+")";
+  };
+  if(jenis==="lcs"){
+    if(d.judul&&d.kegiatan
+       &&!d.judul.toLowerCase().includes(d.kegiatan.toLowerCase()))
+      teks=teks+"; "+d.kegiatan;
+    tambah("Lokasi",d.lokasi);
+    tambah("Akun",d.akun);
+    tambah("Link",d.link);
+    tambah("Keterangan",d.keterangan);
+  }else{
+    if(d.kegiatan&&d.akun
+       &&!d.akun.toLowerCase().includes(d.kegiatan.toLowerCase()))
+      teks=teks+"; "+d.kegiatan;
+    tambah("Lokasi",d.lokasi);
+    tambah("Link",d.link);
+    tambah("Keterangan",d.keterangan);
+  }
+  return teks;
+}
+function kotakSisipKosong(box,jenis){
+  const utama=box.querySelector(jenis==="pen"?".p-akun":".l-judul");
+  const tgl=box.querySelector(jenis==="pen"?".p-tanggal":".l-tanggal");
+  return !(utama&&utama.value.trim())&&!(tgl&&tgl.value);
+}
+/* ===== Sisipkan tabel Word/PDF ke Diseminasi LCS =====
+   Pengganti fitur tempel tabel (dibatalkan Yang Mulia): pengguna
+   mengunggah berkas Word (.docx) atau PDF, tabel di dalamnya dibaca,
+   lalu disisipkan sebagai tabel Materi yang Didistribusikan tepat di
+   bawah judul B pada pratinjau (Versi 1) atau menggantikan tabel
+   utama Penderasan (Versi 2). Struktur kolom sumber dipertahankan
+   sebisa mungkin, termasuk Bukti Like/Coment/Share dan Output;
+   gambar bukti di dalam dokumen diekstrak dan tampil di selnya.
+   Kotak form tetap sinkron: judul/akun dan tanggal mengisi kotak
+   materi/bukti, foto bukti masuk ke kotak yang bersangkutan, dan
+   edit judul/tanggal di form tercermin di tabel sisipan. Kotak yang
+   sudah terisi dan foto bukti yang sudah ada tidak tertimpa.
+   Tabel sisipan lebar (>=5 kolom) membuat laporan kategori
+   Diseminasi LCS ini landscape di pratinjau dan PDF; kategori lain
+   tetap portrait. */
+function namaLokalXml(el){ return el&&(el.localName||String(el.tagName||"").split(":").pop()); }
+function anakLokalXml(el,nama){
+  return [...(el?el.children:[])].filter(c=>namaLokalXml(c)===nama);
+}
+function turunanLokalXml(el,nama,hasil){
+  hasil=hasil||[];
+  [...(el?el.children:[])].forEach(c=>{
+    if(namaLokalXml(c)===nama) hasil.push(c);
+    turunanLokalXml(c,nama,hasil);
+  });
+  return hasil;
+}
+function attrLokalXml(el,nama){
+  if(!el) return "";
+  for(const a of el.attributes||[])
+    if((a.localName||a.name.split(":").pop())===nama) return a.value;
+  return "";
+}
+/* --- Pembaca ZIP .docx (tanpa pustaka tambahan) --- */
+function bacaEntriZip(buffer){
+  const dv=new DataView(buffer), u8=new Uint8Array(buffer);
+  let eocd=-1;
+  for(let i=buffer.byteLength-22;i>=Math.max(0,buffer.byteLength-65558);i--){
+    if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  }
+  if(eocd<0) throw new Error("berkas bukan .docx yang valid");
+  const jumlah=dv.getUint16(eocd+10,true);
+  let pos=dv.getUint32(eocd+16,true);
+  const entri=new Map();
+  for(let n=0;n<jumlah&&pos+46<=buffer.byteLength;n++){
+    if(dv.getUint32(pos,true)!==0x02014b50) break;
+    const metode=dv.getUint16(pos+10,true);
+    const ukuranPadat=dv.getUint32(pos+20,true);
+    const panjangNama=dv.getUint16(pos+28,true);
+    const panjangEkstra=dv.getUint16(pos+30,true);
+    const panjangKomentar=dv.getUint16(pos+32,true);
+    const offsetLokal=dv.getUint32(pos+42,true);
+    const nama=new TextDecoder().decode(
+      u8.subarray(pos+46,pos+46+panjangNama));
+    entri.set(nama,{metode,ukuranPadat,offsetLokal});
+    pos+=46+panjangNama+panjangEkstra+panjangKomentar;
+  }
+  return entri;
+}
+async function ekstrakEntriZip(buffer,entri){
+  const dv=new DataView(buffer), u8=new Uint8Array(buffer);
+  const pos=entri.offsetLokal;
+  if(dv.getUint32(pos,true)!==0x04034b50)
+    throw new Error("struktur .docx rusak");
+  const panjangNama=dv.getUint16(pos+26,true);
+  const panjangEkstra=dv.getUint16(pos+28,true);
+  const mulai=pos+30+panjangNama+panjangEkstra;
+  const padat=u8.subarray(mulai,mulai+entri.ukuranPadat);
+  if(entri.metode===0) return padat.slice();
+  if(entri.metode!==8)
+    throw new Error("kompresi .docx tidak didukung");
+  if(typeof DecompressionStream==="undefined")
+    throw new Error("browser ini belum bisa membuka .docx, gunakan Chrome atau unggah versi PDF-nya");
+  const aliran=new Blob([padat]).stream()
+    .pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(aliran).arrayBuffer());
+}
+function bytesKeBase64(bytes){
+  let biner="";
+  for(let i=0;i<bytes.length;i+=32768)
+    biner+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+  return btoa(biner);
+}
+function mimeGambarDariNama(nama){
+  const ext=String(nama||"").split(".").pop().toLowerCase();
+  return {png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",
+    gif:"image/gif",bmp:"image/bmp",webp:"image/webp"}[ext]||"";
+}
+/* Kompres gambar bukti hasil ekstrak supaya dokumen tidak bengkak:
+   sisi terpanjang maks 900px, JPEG 0,72, hanya dipakai bila lebih
+   kecil. Gagal/timeout: gambar asli dipakai apa adanya. */
+async function kompresGambarSisip(dataUrl){
+  if(!dataUrl||!String(dataUrl).startsWith("data:image/")) return dataUrl;
+  try{
+    const img=await Promise.race([
+      new Promise((res,rej)=>{ const im=new Image();
+        im.onload=()=>res(im); im.onerror=rej; im.src=dataUrl; }),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),2500))
+    ]);
+    const maks=900, skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+    if(skala>=1&&dataUrl.length<180000) return dataUrl;
+    const kanvas=document.createElement("canvas");
+    kanvas.width=Math.max(1,Math.round(img.naturalWidth*skala));
+    kanvas.height=Math.max(1,Math.round(img.naturalHeight*skala));
+    kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
+    const kecil=kanvas.toDataURL("image/jpeg",0.72);
+    return kecil.length<dataUrl.length?kecil:dataUrl;
+  }catch(e){ return dataUrl; }
+}
+/* --- Tabel dari XML Word --- */
+function teksParagrafDocx(p){
+  let teks="";
+  const jalan=node=>{
+    [...node.children].forEach(c=>{
+      const nama=namaLokalXml(c);
+      if(nama==="tbl"||nama==="drawing"||nama==="pict") return;
+      if(nama==="r"){
+        const rPr=anakLokalXml(c,"rPr")[0];
+        if(rPr&&anakLokalXml(rPr,"vanish").length) return;
+        jalan(c); return;
+      }
+      if(nama==="t"){ teks+=c.textContent||""; return; }
+      if(nama==="tab"){ teks+=" "; return; }
+      if(nama==="br"||nama==="cr"){ teks+="\n"; return; }
+      if(nama==="instrText") return;
+      jalan(c);
+    });
+  };
+  jalan(p);
+  return bersihSelSisip(teks);
+}
+function paragrafSelDocx(tc){
+  const hasil=[];
+  const jalan=node=>{
+    [...node.children].forEach(c=>{
+      const nama=namaLokalXml(c);
+      if(nama==="tbl") return;
+      if(nama==="p"){ hasil.push(c); return; }
+      jalan(c);
+    });
+  };
+  jalan(tc);
+  return hasil;
+}
+function gambarSelDocx(tc,gambarPerRel){
+  const gambar=[];
+  turunanLokalXml(tc,"blip").forEach(b=>{
+    const id=attrLokalXml(b,"embed")||attrLokalXml(b,"link");
+    if(id&&gambarPerRel[id]) gambar.push(gambarPerRel[id]);
+  });
+  turunanLokalXml(tc,"imagedata").forEach(b=>{
+    const id=attrLokalXml(b,"id");
+    if(id&&gambarPerRel[id]) gambar.push(gambarPerRel[id]);
+  });
+  return gambar;
+}
+/* Semua tabel tingkat atas di document.xml menjadi daftar baris sel
+   {teks,gambar}. Sel gabungan diratakan: gridSpan mengisi kolom
+   berikutnya kosong, vMerge lanjutan mewarisi isi sel awalnya
+   (mis. tanggal gabungan untuk beberapa judul). */
+function tabelDariXmlDocx(xml,gambarPerRel){
+  gambarPerRel=gambarPerRel||{};
+  const doc=new DOMParser().parseFromString(xml,"text/xml");
+  if(doc.querySelector("parsererror"))
+    throw new Error("isi .docx tidak terbaca");
+  const semua=turunanLokalXml(doc.documentElement,"tbl");
+  const tingkatAtas=semua.filter(t=>{
+    let n=t.parentElement;
+    while(n){ if(namaLokalXml(n)==="tbl") return false; n=n.parentElement; }
+    return true;
+  });
+  return tingkatAtas.map(tbl=>{
+    const baris=[]; const gabungVertikal=new Map();
+    anakLokalXml(tbl,"tr").forEach(tr=>{
+      const sel=[]; let kol=0;
+      anakLokalXml(tr,"tc").forEach(tc=>{
+        const tcPr=anakLokalXml(tc,"tcPr")[0];
+        const gridSpan=tcPr?anakLokalXml(tcPr,"gridSpan")[0]:null;
+        const span=Math.min(12,Math.max(1,
+          parseInt(gridSpan?attrLokalXml(gridSpan,"val"):"1",10)||1));
+        const vMerge=tcPr?anakLokalXml(tcPr,"vMerge")[0]:null;
+        const lanjutan=!!vMerge&&attrLokalXml(vMerge,"val")!=="restart";
+        const teks=paragrafSelDocx(tc).map(teksParagrafDocx)
+          .filter(Boolean).join("\n");
+        const gambar=gambarSelDocx(tc,gambarPerRel);
+        for(let i=0;i<span;i++){
+          if(lanjutan&&gabungVertikal.has(kol+i)){
+            const asal=gabungVertikal.get(kol+i);
+            sel[kol+i]={teks:i===0?asal.teks:"",gambar:i===0?asal.gambar.slice():[]};
+          }else{
+            sel[kol+i]={teks:i===0?teks:"",gambar:i===0?gambar:[]};
+            if(vMerge) gabungVertikal.set(kol+i,sel[kol+i]);
+            else gabungVertikal.delete(kol+i);
+          }
+        }
+        kol+=span;
+      });
+      for(let i=0;i<sel.length;i++)
+        if(!sel[i]) sel[i]={teks:"",gambar:[]};
+      if(sel.some(c=>c.teks!==""||c.gambar.length)) baris.push(sel);
+    });
+    return baris;
+  }).filter(b=>b.length);
+}
+async function bacaDocxSisip(file){
+  const buffer=await file.arrayBuffer();
+  const entri=bacaEntriZip(buffer);
+  const dokumen=entri.get("word/document.xml");
+  if(!dokumen) throw new Error("berkas bukan .docx yang valid");
+  /* Relasi gambar: rId -> word/media/... */
+  const gambarPerRel={};
+  const relsEntri=entri.get("word/_rels/document.xml.rels");
+  if(relsEntri){
+    const relsXml=new TextDecoder().decode(
+      await ekstrakEntriZip(buffer,relsEntri));
+    const relsDoc=new DOMParser().parseFromString(relsXml,"text/xml");
+    for(const rel of turunanLokalXml(relsDoc.documentElement,"Relationship")){
+      const id=attrLokalXml(rel,"Id"), target=attrLokalXml(rel,"Target");
+      if(!id||!target||/^https?:/i.test(target)) continue;
+      const jalur=target.startsWith("/")
+        ? target.slice(1)
+        : "word/"+target.replace(/^\.\//,"").replace(/^word\//,"");
+      const berkasGambar=entri.get(jalur);
+      const mime=mimeGambarDariNama(jalur);
+      if(!berkasGambar||!mime) continue;
+      try{
+        const bytes=await ekstrakEntriZip(buffer,berkasGambar);
+        gambarPerRel[id]=await kompresGambarSisip(
+          "data:"+mime+";base64,"+bytesKeBase64(bytes));
+      }catch(e){ /* gambar rusak dilewati, teks tetap dibaca */ }
+    }
+  }
+  const xml=new TextDecoder().decode(
+    await ekstrakEntriZip(buffer,dokumen));
+  return tabelDariXmlDocx(xml,gambarPerRel);
+}
+/* --- Tabel dari teks PDF (posisi kata) --- */
+function barisPdfDariItem(halaman){
+  /* halaman: [{items:[{str,x,y,lebar,tinggi}]}] koordinat PDF
+     (y ke atas). Hasil: {kepala,baris,selKotak} atau null. */
+  const halamanBaris=(halaman||[]).map((h,hi)=>{
+    const items=(h.items||[]).filter(it=>it&&String(it.str||"").trim())
+      .map(it=>({str:String(it.str).replace(/\s+/g," ").trim(),
+        x:+it.x||0,y:+it.y||0,lebar:+it.lebar||0,tinggi:+it.tinggi||10}))
+      .sort((a,b)=>b.y-a.y||a.x-b.x);
+    const baris=[];
+    items.forEach(it=>{
+      const cocok=baris.find(b=>Math.abs(b.y-it.y)<=Math.max(3,it.tinggi*0.6));
+      if(cocok){ cocok.items.push(it); }
+      else baris.push({y:it.y,tinggi:it.tinggi,items:[it],halaman:hi});
+    });
+    baris.sort((a,b)=>b.y-a.y);
+    return baris.map(b=>{
+      b.items.sort((a,c)=>a.x-c.x);
+      const segmen=[];
+      b.items.forEach(it=>{
+        const akhir=segmen[segmen.length-1];
+        if(akhir&&it.x-(akhir.x+akhir.lebar)<=18){
+          /* Digit tanggal bisa terpisah item ("1" "7" Desember):
+             sambung tanpa spasi supaya tidak terbaca tanggal 7. */
+          akhir.teks+=(/\d$/.test(akhir.teks)&&/^\d/.test(it.str)?"":" ")
+            +it.str;
+          akhir.lebar=it.x+it.lebar-akhir.x;
+        }else segmen.push({teks:it.str,x:it.x,lebar:it.lebar});
+      });
+      return {y:b.y,tinggi:b.tinggi,halaman:hi,segmen};
+    });
+  });
+  const kunciSegmen=s=>kunciKolomSisip(s.teks);
+  const tampakKepalaSegmen=segmen=>{
+    const kunci=segmen.map(kunciSegmen);
+    const dikenal=kunci.filter(k=>k&&k!=="no");
+    return dikenal.length>=2&&kunci.some(k=>k==="judul"||k==="akun")
+      &&kunci.some(k=>k==="tanggal"||k==="no");
+  };
+  const tampakKepala=b=>tampakKepalaSegmen(b.segmen);
+  /* Kepala tabel Word bisa terpecah beberapa baseline: sel judul
+     dua baris membuat "Judul Konten" lebih tinggi dari No/Tanggal/
+     Bukti, dan "IG/Tiktok/Youtube" di bawahnya. Cari jendela
+     sampai 3 baris berurutan dalam 24pt yang gabungan segmennya
+     tampak seperti kepala. */
+  const cariKepala=daftar=>{
+    for(let i=0;i<daftar.length;i++){
+      const segmen=[];
+      for(let j=i;j<Math.min(daftar.length,i+3);j++){
+        if(j>i&&daftar[i].y-daftar[j].y>24) break;
+        segmen.push(...daftar[j].segmen);
+        if(tampakKepalaSegmen(segmen))
+          return {indeks:i,terakhir:j,segmen};
+      }
+    }
+    return null;
+  };
+  let kepalaInfo=null,kepalaHalaman=0;
+  for(let hi=0;hi<halamanBaris.length&&!kepalaInfo;hi++){
+    kepalaInfo=cariKepala(halamanBaris[hi]);
+    if(kepalaInfo) kepalaHalaman=hi;
+  }
+  if(!kepalaInfo) return null;
+  const kepalaIndeks=kepalaInfo.indeks;
+  const jangkar=[];
+  kepalaInfo.segmen.slice().sort((a,b)=>a.x-b.x).forEach(sg=>{
+    const tumpang=jangkar.find(j=>sg.x<j.x+j.lebar&&j.x<sg.x+sg.lebar);
+    if(tumpang){
+      if(!tumpang.teks.toLowerCase().includes(sg.teks.toLowerCase()))
+        tumpang.teks+=" "+sg.teks;
+    }else jangkar.push({teks:sg.teks,x:sg.x,lebar:sg.lebar});
+  });
+  /* Baris lanjutan kepala: segmennya sejajar di bawah jangkar dan
+     bukan baris data (tidak diawali nomor/tanggal). */
+  const berikut=halamanBaris[kepalaHalaman][kepalaInfo.terakhir+1];
+  let barisKepalaTerakhir=kepalaInfo.terakhir;
+  if(berikut&&halamanBaris[kepalaHalaman][kepalaInfo.terakhir].y-berikut.y<34
+     &&!berikut.segmen.some(s=>/^\d{1,3}$/.test(s.teks))
+     &&!berikut.segmen.some(s=>tampakTanggalSisip(s.teks))){
+    let gabung=false;
+    berikut.segmen.forEach(s=>{
+      const j=jangkar.reduce((terbaik,j)=>{
+        const d=Math.abs(j.x-s.x);
+        return !terbaik||d<terbaik.d?{j,d}:terbaik;
+      },null);
+      if(j&&j.d<70&&!j.j.teks.toLowerCase().includes(s.teks.toLowerCase())){
+        j.j.teks+=" "+s.teks; gabung=true;
+      }
+    });
+    if(gabung) barisKepalaTerakhir=kepalaInfo.terakhir+1;
+  }
+  jangkar.sort((a,b)=>a.x-b.x);
+  const kepala=jangkar.map(j=>bersihSelSisip(j.teks).replace(/\n/g," "));
+  const kunciKepala=kepala.map(kunciKolomSisip);
+  /* Baris data semua halaman; kepala berulang dan nomor halaman
+     dilewati. */
+  const barisData=[];
+  halamanBaris.forEach((daftar,hi)=>{
+    let mulai=0;
+    const infoKepala=cariKepala(daftar);
+    if(hi===kepalaHalaman) mulai=barisKepalaTerakhir+1;
+    else if(infoKepala){
+      mulai=infoKepala.terakhir+1;
+      const lanjutan=daftar[mulai];
+      if(lanjutan&&daftar[infoKepala.terakhir].y-lanjutan.y<34
+         &&!lanjutan.segmen.some(x=>/^\d{1,3}$/.test(x.teks))
+         &&!lanjutan.segmen.some(x=>tampakTanggalSisip(x.teks)))
+        mulai++;
+    }
+    daftar.slice(mulai).forEach(b=>{
+      const teks=b.segmen.map(s=>s.teks);
+      if(teks.length===1&&/^\d{1,3}$/.test(teks[0])) return;
+      if(teks.length>=3&&teks.every((t,i)=>t===String(i+1))) return;
+      if(tampakKepala(b)) return;
+      barisData.push(b);
+    });
+  });
+  if(!barisData.length) return null;
+  /* Kelompokkan awal segmen menjadi gugus kolom, lalu sejajarkan
+     gugus ke jangkar kepala secara monoton (kolom Bukti tanpa teks
+     boleh terlewati). */
+  const gugus=[];
+  barisData.forEach(b=>b.segmen.forEach(s=>{
+    const g=gugus.find(g=>Math.abs(g.x-s.x)<=14);
+    if(g){ g.jumlah++; g.x=(g.x*(g.jumlah-1)+s.x)/g.jumlah; }
+    else gugus.push({x:s.x,jumlah:1});
+  }));
+  gugus.sort((a,b)=>a.x-b.x);
+  const kolomGugus=new Map();
+  {
+    /* Penjajaran monoton biaya terkecil: tiap gugus ke satu kolom
+       kepala, urutan terjaga, kolom kepala boleh dilewati. */
+    const G=gugus.length,K=jangkar.length;
+    const memo=new Map();
+    const jalan=(gi,ki)=>{
+      if(gi>=G) return {biaya:0,peta:[]};
+      if(ki>=K) return {biaya:1e9,peta:[]};
+      const kunciMemo=gi+","+ki;
+      if(memo.has(kunciMemo)) return memo.get(kunciMemo);
+      const ambil=jalan(gi+1,ki+1);
+      const opsiAmbil={biaya:Math.abs(gugus[gi].x-jangkar[ki].x)+ambil.biaya,
+        peta:[[gi,ki],...ambil.peta]};
+      const lewati=jalan(gi,ki+1);
+      const opsiLewati={biaya:25+lewati.biaya,peta:lewati.peta};
+      const hasil=opsiAmbil.biaya<=opsiLewati.biaya?opsiAmbil:opsiLewati;
+      memo.set(kunciMemo,hasil);
+      return hasil;
+    };
+    jalan(0,0).peta.forEach(([gi,ki])=>kolomGugus.set(gi,ki));
+  }
+  const kolomSegmen=s=>{
+    let terbaik=-1,jarak=1e9;
+    gugus.forEach((g,gi)=>{
+      const d=Math.abs(g.x-s.x);
+      if(d<jarak){ jarak=d; terbaik=gi; }
+    });
+    return kolomGugus.has(terbaik)?kolomGugus.get(terbaik):-1;
+  };
+  const baris=[],selKotak=[];
+  let kini=null,barisSebelum=null;
+  const mulaiBaris=b=>{
+    kini={sel:kepala.map(()=>({teks:"",gambar:[]})),
+      halaman:b.halaman,yAtas:b.y+b.tinggi,yBawah:b.y-4,
+      adaJudul:false,awalBukti:""};
+    baris.push(kini);
+  };
+  barisData.forEach(b=>{
+    const terpetakan=b.segmen.map(s=>({s,kol:kolomSegmen(s)}))
+      .filter(x=>x.kol>=0);
+    if(!terpetakan.length) return;
+    const segNo=terpetakan.find(x=>kunciKepala[x.kol]==="no"
+      &&/^\d{1,3}$/.test(x.s.teks));
+    const segTgl=terpetakan.find(x=>kunciKepala[x.kol]==="tanggal"
+      &&tampakTanggalSisip(x.s.teks));
+    const segJudul=terpetakan.find(x=>
+      kunciKepala[x.kol]==="judul"||kunciKepala[x.kol]==="akun");
+    /* Satu baris mega Word bisa berisi beberapa konten bertumpuk
+       (sel tanggal gabungan, nomor hanya di konten pertama).
+       Konten baru dikenali dari: nomor, tanggal+judul sebaris,
+       teks kolom Bukti/Output yang mengulang awalnya, judul
+       sesudah jeda vertikal besar, atau judul di halaman baru. */
+    const buktiUlang=kini&&kini.adaJudul&&kini.awalBukti
+      &&terpetakan.some(x=>kunciKepala[x.kol]==="bukti"
+        &&x.s.teks===kini.awalBukti);
+    const jedaBesar=barisSebelum&&b.halaman===barisSebelum.halaman
+      &&barisSebelum.y-b.y>26;
+    const gantiHalaman=kini&&b.halaman!==kini.halaman;
+    const barisBaru=!kini||(kini.adaJudul&&(
+      segNo||(segTgl&&segJudul)||buktiUlang
+      ||(segJudul&&(jedaBesar||gantiHalaman))));
+    if(barisBaru) mulaiBaris(b);
+    kini.yBawah=Math.min(kini.yBawah,b.y-4);
+    kini.yAtas=Math.max(kini.yAtas,b.y+b.tinggi);
+    terpetakan.forEach(({s,kol})=>{
+      const sel=kini.sel[kol];
+      if(kunciKepala[kol]==="no") sel.teks=s.teks;
+      else sel.teks=sel.teks?sel.teks+" "+s.teks:s.teks;
+      if(kunciKepala[kol]==="judul"||kunciKepala[kol]==="akun")
+        kini.adaJudul=true;
+      if(kunciKepala[kol]==="bukti"&&!kini.awalBukti)
+        kini.awalBukti=s.teks;
+    });
+    barisSebelum=b;
+  });
+  const barisBersih=baris.filter(r=>r.sel.some(c=>c.teks!==""));
+  barisBersih.forEach(r=>{
+    selKotak.push(kepala.map((_,kol)=>{
+      const gugusKol=[...kolomGugus.entries()]
+        .find(([,ki])=>ki===kol);
+      const x0=(gugusKol?gugus[gugusKol[0]].x:jangkar[kol].x)-10;
+      const x1=kol+1<kepala.length
+        ? (([...kolomGugus.entries()].find(([,ki])=>ki===kol+1)
+            ? gugus[[...kolomGugus.entries()].find(([,ki])=>ki===kol+1)[0]].x
+            : jangkar[kol+1].x)-10)
+        : x0+220;
+      return {halaman:r.halaman,x0,x1,y0:r.yBawah,y1:r.yAtas};
+    }));
+    delete r.halaman; delete r.yAtas; delete r.yBawah;
+    delete r.adaJudul; delete r.awalBukti;
+  });
+  return {kepala,baris:barisBersih.map(r=>r.sel),selKotak};
+}
+/* Tempatkan gambar hasil ekstrak PDF ke sel berdasarkan titik
+   tengah gambar di dalam kotak sel. */
+function tempatkanGambarPdf(tabel,gambarDaftar){
+  let masuk=0;
+  (gambarDaftar||[]).forEach(g=>{
+    const cx=g.x+g.lebar/2, cy=g.y+g.tinggi/2;
+    for(let i=0;i<tabel.selKotak.length;i++){
+      const kol=tabel.selKotak[i].findIndex(k=>
+        k.halaman===g.halaman&&cx>=k.x0&&cx<k.x1&&cy>=k.y0&&cy<=k.y1);
+      if(kol>=0){ tabel.baris[i][kol].gambar.push(g.data); masuk++; break; }
+    }
+  });
+  return masuk;
+}
+async function gambarPdfPerHalaman(pdfjs,pdf,page,nomorHalaman){
+  /* Gambar di halaman PDF diambil dari daftar operator: posisi
+     gambar (kotak satuan yang ditransformasi) dipotong dari
+     render halaman. Gagal di sini tidak menggagalkan teks. */
+  try{
+    const viewport=page.getViewport({scale:2});
+    const kanvas=document.createElement("canvas");
+    kanvas.width=viewport.width; kanvas.height=viewport.height;
+    const ctx=kanvas.getContext("2d");
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,kanvas.width,kanvas.height);
+    await page.render({canvasContext:ctx,viewport}).promise;
+    const ops=await page.getOperatorList();
+    const OPS=pdfjs.OPS;
+    const kali=(m,n)=>[
+      m[0]*n[0]+m[1]*n[2], m[0]*n[1]+m[1]*n[3],
+      m[2]*n[0]+m[3]*n[2], m[2]*n[1]+m[3]*n[3],
+      m[4]*n[0]+m[5]*n[2]+n[4], m[4]*n[1]+m[5]*n[3]+n[5]];
+    let ctm=[1,0,0,1,0,0]; const tumpukan=[];
+    const gambar=[];
+    ops.fnArray.forEach((fn,i)=>{
+      const args=ops.argsArray[i];
+      if(fn===OPS.save) tumpukan.push(ctm.slice());
+      else if(fn===OPS.restore) ctm=tumpukan.pop()||[1,0,0,1,0,0];
+      else if(fn===OPS.transform) ctm=kali(args,ctm);
+      else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject
+              ||fn===OPS.paintImageMaskXObject){
+        const titik=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>[
+          ctm[0]*x+ctm[2]*y+ctm[4], ctm[1]*x+ctm[3]*y+ctm[5]]);
+        const xs=titik.map(t=>t[0]), ys=titik.map(t=>t[1]);
+        const x0=Math.min(...xs),x1=Math.max(...xs);
+        const y0=Math.min(...ys),y1=Math.max(...ys);
+        if(x1-x0<24||y1-y0<24) return;
+        const skala=2, tinggiHalaman=page.getViewport({scale:1}).height;
+        const potong=document.createElement("canvas");
+        potong.width=Math.max(1,Math.round((x1-x0)*skala));
+        potong.height=Math.max(1,Math.round((y1-y0)*skala));
+        potong.getContext("2d").drawImage(kanvas,
+          x0*skala,(tinggiHalaman-y1)*skala,potong.width,potong.height,
+          0,0,potong.width,potong.height);
+        gambar.push({halaman:nomorHalaman,x:x0,y:y0,
+          lebar:x1-x0,tinggi:y1-y0,
+          data:potong.toDataURL("image/jpeg",0.82)});
+      }
+    });
+    for(const g of gambar) g.data=await kompresGambarSisip(g.data);
+    return gambar;
+  }catch(e){ return []; }
+}
+/* --- Pembaca PDF bawaan (tanpa CDN) ---
+   Panel sandbox memblokir pdf.js dari CDN, jadi sisipan tabel PDF
+   dibaca parser ringan ini dulu: objek langsung + object stream,
+   stream Flate/ASCII85/ASCIIHex/RunLength, teks Tj/TJ dengan
+   ToUnicode/WinAnsi, dan gambar XObject (JPEG langsung, piksel
+   mentah Flate lewat kanvas) beserta posisinya. pdf.js hanya
+   cadangan bila parser ini gagal dan CDN bisa dimuat. */
+function pdfLatin1(bytes){
+  let s="";
+  for(let i=0;i<bytes.length;i+=32768)
+    s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+  return s;
+}
+async function pdfInflate(bytes,format){
+  if(typeof DecompressionStream==="undefined")
+    throw new Error("browser ini belum mendukung pembuka kompresi PDF, gunakan Chrome");
+  const aliran=new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream(format));
+  return new Uint8Array(await new Response(aliran).arrayBuffer());
+}
+function pdfAscii85(bytes){
+  const keluar=[]; let grup=[];
+  const tuang=()=>{
+    if(!grup.length) return;
+    const n=grup.length;
+    while(grup.length<5) grup.push(84);
+    let v=0; grup.forEach(c=>{ v=v*85+c; });
+    const b=[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
+    for(let i=0;i<n-1;i++) keluar.push(b[i]);
+    grup=[];
+  };
+  for(let i=0;i<bytes.length;i++){
+    const c=bytes[i];
+    if(c===122&&!grup.length){ keluar.push(0,0,0,0); continue; }
+    if(c===126) break;
+    if(c<33||c>117) continue;
+    grup.push(c-33);
+    if(grup.length===5) tuang();
+  }
+  tuang();
+  return new Uint8Array(keluar);
+}
+function pdfAsciiHex(bytes){
+  const s=pdfLatin1(bytes).replace(/[^0-9a-fA-F>]/g,"").split(">")[0];
+  const genap=s.length%2?s+"0":s, keluar=new Uint8Array(genap.length/2);
+  for(let i=0;i<keluar.length;i++)
+    keluar[i]=parseInt(genap.substr(i*2,2),16);
+  return keluar;
+}
+function pdfRunLength(bytes){
+  const keluar=[];
+  for(let i=0;i<bytes.length;){
+    const n=bytes[i++];
+    if(n===128) break;
+    if(n<128){ for(let j=0;j<=n&&i<bytes.length;j++) keluar.push(bytes[i++]); }
+    else if(i<bytes.length){ const v=bytes[i++];
+      for(let j=0;j<257-n;j++) keluar.push(v); }
+  }
+  return new Uint8Array(keluar);
+}
+async function pdfDecodeStream(dict,bytes){
+  let hasil=bytes;
+  const m=/\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+)/.exec(dict||"");
+  if(!m) return hasil;
+  const filter=[...m[1].matchAll(/\/([A-Za-z0-9]+)/g)].map(x=>x[1]);
+  for(const f of filter){
+    if(f==="FlateDecode"||f==="Fl"){
+      try{ hasil=await pdfInflate(hasil,"deflate"); }
+      catch(e){ hasil=await pdfInflate(hasil,"deflate-raw"); }
+    }else if(f==="ASCII85Decode"||f==="A85") hasil=pdfAscii85(hasil);
+    else if(f==="ASCIIHexDecode"||f==="AHx") hasil=pdfAsciiHex(hasil);
+    else if(f==="RunLengthDecode"||f==="RL") hasil=pdfRunLength(hasil);
+    else if(f==="DCTDecode"||f==="DCT") return hasil;
+    else throw new Error("kompresi PDF "+f+" belum didukung pembaca bawaan");
+  }
+  return hasil;
+}
+async function pdfObjekSemua(bytes){
+  const teks=pdfLatin1(bytes), objek=new Map();
+  const pola=/(\d+)\s+(\d+)\s+obj\b/g;
+  let m;
+  while((m=pola.exec(teks))){
+    const num=+m[1], mulai=m.index+m[0].length;
+    const akhir=teks.indexOf("endobj",mulai);
+    if(akhir<0) break;
+    const isi=teks.slice(mulai,akhir);
+    const idxStream=isi.search(/\bstream\r?\n|\bstream\r(?!\n)/);
+    let dict=isi, stream=null;
+    if(idxStream>=0){
+      dict=isi.slice(0,idxStream);
+      const kepala=isi.slice(idxStream).match(/^stream(\r\n|\n|\r)/);
+      const awalData=mulai+idxStream+(kepala?kepala[0].length:7);
+      const panjang=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict);
+      let akhirData=panjang?awalData+(+panjang[1]):mulai+isi.lastIndexOf("endstream");
+      if(akhirData>bytes.length) akhirData=bytes.length;
+      stream=bytes.slice(awalData,akhirData);
+    }
+    objek.set(num,{dict,stream});
+    pola.lastIndex=akhir+6;
+  }
+  /* Object stream: dict halaman/font bisa tersembunyi di dalamnya
+     (PDF hasil Word/Office modern). */
+  for(const [,o] of [...objek]){
+    if(!o.stream||!/\/Type\s*\/ObjStm/.test(o.dict)) continue;
+    try{
+      const data=await pdfDecodeStream(o.dict,o.stream);
+      const n=+((/\/N\s+(\d+)/.exec(o.dict)||[])[1]||0);
+      const first=+((/\/First\s+(\d+)/.exec(o.dict)||[])[1]||0);
+      const kepala=pdfLatin1(data.slice(0,first)).trim().split(/\s+/).map(Number);
+      for(let i=0;i<n;i++){
+        const num=kepala[i*2], off=kepala[i*2+1];
+        const offBerikut=i+1<n?kepala[i*2+3]:data.length-first;
+        if(!num||objek.has(num)) continue;
+        objek.set(num,{dict:pdfLatin1(
+          data.slice(first+off,first+offBerikut)),stream:null});
+      }
+    }catch(e){ /* object stream rusak: objek langsung tetap dipakai */ }
+  }
+  return objek;
+}
+function pdfRefDari(dict,kunci){
+  const m=new RegExp("\\/"+kunci+"\\s+(\\d+)\\s+\\d+\\s+R").exec(dict||"");
+  return m?+m[1]:0;
+}
+function pdfSeksiDict(dict,kunci,objek){
+  const ref=pdfRefDari(dict,kunci);
+  if(ref&&objek.has(ref)) return objek.get(ref).dict;
+  const idx=(dict||"").search(new RegExp("\\/"+kunci+"\\b"));
+  if(idx<0) return "";
+  const awal=dict.indexOf("<<",idx);
+  if(awal<0) return "";
+  let dalam=0;
+  for(let i=awal;i<dict.length-1;i++){
+    if(dict[i]==="<"&&dict[i+1]==="<"){ dalam++; i++; }
+    else if(dict[i]===">"&&dict[i+1]===">"){
+      dalam--; i++;
+      if(!dalam) return dict.slice(awal,i+1);
+    }
+  }
+  return dict.slice(awal);
+}
+function pdfSumberHalaman(halaman,objek){
+  /* Resources bisa diwarisi dari induk /Pages. */
+  let dict=halaman.dict, gabung="", jaga=0;
+  while(dict&&jaga++<12){
+    gabung+=" "+pdfSeksiDict(dict,"Resources",objek);
+    const induk=pdfRefDari(dict,"Parent");
+    dict=induk&&objek.has(induk)?objek.get(induk).dict:"";
+  }
+  return gabung;
+}
+function pdfDaftarHalaman(objek){
+  const urut=[], terlihat=new Set();
+  const jalan=num=>{
+    if(!num||terlihat.has(num)||!objek.has(num)) return;
+    terlihat.add(num);
+    const dict=objek.get(num).dict;
+    if(/\/Type\s*\/Page(?![a-zA-Z])/.test(dict)){ urut.push(num); return; }
+    const kids=/\/Kids\s*\[([^\]]*)\]/.exec(dict);
+    if(kids) [...kids[1].matchAll(/(\d+)\s+\d+\s+R/g)]
+      .forEach(x=>jalan(+x[1]));
+  };
+  for(const [,o] of objek){
+    const akar=pdfRefDari(o.dict,"Pages");
+    if(/\/Type\s*\/Catalog/.test(o.dict)&&akar) jalan(akar);
+  }
+  if(urut.length) return urut.map(n=>objek.get(n));
+  return [...objek.entries()]
+    .filter(([,o])=>/\/Type\s*\/Page(?![a-zA-Z])/.test(o.dict))
+    .sort((a,b)=>a[0]-b[0]).map(([,o])=>o);
+}
+const PDF_WINANSI={0x80:"\u20AC",0x82:"\u201A",0x83:"\u0192",
+  0x84:"\u201E",0x85:"\u2026",0x86:"\u2020",0x87:"\u2021",
+  0x88:"\u02C6",0x89:"\u2030",0x8A:"\u0160",0x8B:"\u2039",
+  0x8C:"\u0152",0x8E:"\u017D",0x91:"\u2018",0x92:"\u2019",
+  0x93:"\u201C",0x94:"\u201D",0x95:"\u2022",0x96:"\u2013",
+  0x97:"\u2014",0x98:"\u02DC",0x99:"\u2122",0x9A:"\u0161",
+  0x9B:"\u203A",0x9C:"\u0153",0x9E:"\u017E",0x9F:"\u0178"};
+function pdfHexKeTeks(hex){
+  const bersih=hex.replace(/\s+/g,"");
+  let s="";
+  if(bersih.length%4===0&&/^(00[0-9a-fA-F]{2})+$/.test(bersih)){
+    for(let i=0;i<bersih.length;i+=4)
+      s+=String.fromCharCode(parseInt(bersih.substr(i,4),16));
+    return s;
+  }
+  for(let i=0;i+1<bersih.length;i+=2){
+    const c=parseInt(bersih.substr(i,2),16);
+    s+=PDF_WINANSI[c]||String.fromCharCode(c);
+  }
+  return s;
+}
+async function pdfFontPeta(sumber,objek){
+  const peta=new Map();
+  const seksi=pdfSeksiDict(sumber,"Font",objek);
+  const entri=[...seksi.matchAll(/\/([A-Za-z0-9_+.-]+)\s+(\d+)\s+\d+\s+R/g)];
+  for(const [,nama,ref] of entri){
+    const font={cmap:null,beda:null,lebarKode:1};
+    const o=objek.get(+ref);
+    if(o){
+      const tu=pdfRefDari(o.dict,"ToUnicode");
+      if(tu&&objek.has(tu)&&objek.get(tu).stream){
+        try{
+          const cmap=pdfLatin1(await pdfDecodeStream(
+            objek.get(tu).dict,objek.get(tu).stream));
+          font.cmap=new Map();
+          const bagianBfchar=[...cmap.matchAll(
+            /beginbfchar([\s\S]*?)endbfchar/g)].map(x=>x[1]).join(" ");
+          const bagianBfrange=[...cmap.matchAll(
+            /beginbfrange([\s\S]*?)endbfrange/g)].map(x=>x[1]).join(" ");
+          for(const b of bagianBfchar.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)){
+            /* Pasangan bfchar saja; pasangan codespacerange ikut
+               terbaca tetapi tidak pernah cocok sebagai kode teks
+               utuh selain batasnya, aman diabaikan di pemakaian. */
+            font.cmap.set(b[1].toUpperCase(),pdfHexKeTeks(b[2]));
+            font.lebarKode=Math.max(font.lebarKode,b[1].length/2);
+          }
+          for(const b of bagianBfrange.matchAll(
+              /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)){
+            const a=parseInt(b[1],16), z=parseInt(b[2],16);
+            let tujuan=parseInt(b[3].slice(-4),16);
+            const awalan=b[3].length>4?b[3].slice(0,-4):"";
+            for(let k=a;k<=z&&k-a<4096;k++,tujuan++){
+              const kunci=k.toString(16).toUpperCase()
+                .padStart(b[1].length,"0");
+              font.cmap.set(kunci,pdfHexKeTeks(
+                awalan+tujuan.toString(16).padStart(4,"0")));
+            }
+            font.lebarKode=Math.max(font.lebarKode,b[1].length/2);
+          }
+          for(const b of bagianBfrange.matchAll(
+              /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*\[([^\]]*)\]/g)){
+            const a=parseInt(b[1],16);
+            [...b[3].matchAll(/<([0-9a-fA-F]+)>/g)].forEach((t,i)=>{
+              font.cmap.set((a+i).toString(16).toUpperCase()
+                .padStart(b[1].length,"0"),pdfHexKeTeks(t[1]));
+            });
+            font.lebarKode=Math.max(font.lebarKode,b[1].length/2);
+          }
+        }catch(e){ font.cmap=null; }
+      }
+      const beda=/\/Differences\s*\[([^\]]*)\]/.exec(o.dict);
+      if(beda){
+        font.beda=new Map();
+        let kode=0;
+        for(const t of beda[1].matchAll(/(\d+)|\/([A-Za-z0-9_.]+)/g)){
+          if(t[1]!==undefined) kode=+t[1];
+          else{
+            const g=t[2];
+            font.beda.set(kode++,g.startsWith("uni")
+              ? String.fromCharCode(parseInt(g.slice(3,7),16))
+              : (g.length===1?g:({space:" ",hyphen:"-",endash:"\u2013",
+                  emdash:"\u2014",bullet:"\u2022",quoteleft:"\u2018",
+                  quoteright:"\u2019",quotedblleft:"\u201C",
+                  quotedblright:"\u201D"}[g]||"")));
+          }
+        }
+      }
+      if(/\/Subtype\s*\/Type0/.test(o.dict)&&font.lebarKode<2)
+        font.lebarKode=2;
+    }
+    peta.set(nama,font);
+  }
+  return peta;
+}
+function pdfTeksDariBytes(bytes,font){
+  if(bytes.length>=2&&bytes[0]===0xFE&&bytes[1]===0xFF){
+    let s="";
+    for(let i=2;i+1<bytes.length;i+=2)
+      s+=String.fromCharCode((bytes[i]<<8)|bytes[i+1]);
+    return s;
+  }
+  if(font&&font.cmap&&font.cmap.size){
+    const lebar=Math.max(1,font.lebarKode||1);
+    let s="";
+    for(let i=0;i<bytes.length;i+=lebar){
+      let kunci="";
+      for(let j=0;j<lebar&&i+j<bytes.length;j++)
+        kunci+=bytes[i+j].toString(16).toUpperCase().padStart(2,"0");
+      s+=font.cmap.get(kunci)
+        ?? (lebar===1?(PDF_WINANSI[bytes[i]]
+            ||String.fromCharCode(bytes[i])):"");
+    }
+    return s;
+  }
+  let s="";
+  for(const c of bytes)
+    s+=(font&&font.beda&&font.beda.get(c))
+      ||PDF_WINANSI[c]||String.fromCharCode(c);
+  return s;
+}
+function pdfTokenIsi(teks){
+  const token=[]; let i=0;
+  while(i<teks.length){
+    const c=teks[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(c==="%"){ while(i<teks.length&&teks[i]!=="\n") i++; continue; }
+    if(c==="("){
+      i++; let dalam=1; const bytes=[];
+      while(i<teks.length&&dalam>0){
+        const ch=teks[i++];
+        if(ch==="\\"){
+          const e=teks[i++];
+          if(e==="n") bytes.push(10);
+          else if(e==="r") bytes.push(13);
+          else if(e==="t") bytes.push(9);
+          else if(e==="b") bytes.push(8);
+          else if(e==="f") bytes.push(12);
+          else if(e==="("||e===")"||e==="\\") bytes.push(e.charCodeAt(0));
+          else if(e>="0"&&e<="7"){
+            let oktal=e;
+            for(let j=0;j<2&&teks[i]>="0"&&teks[i]<="7";j++)
+              oktal+=teks[i++];
+            bytes.push(parseInt(oktal,8)&255);
+          }else if(e!=="\n"&&e!=="\r") bytes.push(e.charCodeAt(0)&255);
+          else if(e==="\r"&&teks[i]==="\n") i++;
+        }else if(ch==="("){ dalam++; bytes.push(40); }
+        else if(ch===")"){ dalam--; if(dalam>0) bytes.push(41); }
+        else bytes.push(ch.charCodeAt(0)&255);
+      }
+      token.push({t:"str",v:new Uint8Array(bytes)});
+      continue;
+    }
+    if(c==="<"&&teks[i+1]!=="<"){
+      const akhir=teks.indexOf(">",i);
+      const hex=teks.slice(i+1,akhir<0?teks.length:akhir)
+        .replace(/[^0-9a-fA-F]/g,"");
+      const genap=hex.length%2?hex+"0":hex;
+      const bytes=new Uint8Array(genap.length/2);
+      for(let j=0;j<bytes.length;j++)
+        bytes[j]=parseInt(genap.substr(j*2,2),16);
+      token.push({t:"str",v:bytes});
+      i=akhir<0?teks.length:akhir+1;
+      continue;
+    }
+    if(c==="["||c==="]"){ token.push({t:c}); i++; continue; }
+    if(c==="<"||c===">"){ i+=2; token.push({t:"dict"}); continue; }
+    const sisa=teks.slice(i);
+    const kata=/^\/([^\s\/<>\[\]{}()%]+)|^([-+]?\d*\.?\d+)|^([^\s\/<>\[\]{}()%]+)/
+      .exec(sisa);
+    if(!kata){ i++; continue; }
+    if(kata[1]!==undefined) token.push({t:"nama",v:kata[1]});
+    else if(kata[2]!==undefined) token.push({t:"angka",v:parseFloat(kata[2])});
+    else token.push({t:"op",v:kata[3]});
+    i+=kata[0].length;
+  }
+  return token;
+}
+const pdfKaliMatriks=(a,b)=>[
+  a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1],
+  a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3],
+  a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]];
+async function pdfGambarXObject(sumber,objek){
+  const peta=new Map();
+  const seksi=pdfSeksiDict(sumber,"XObject",objek);
+  for(const [,nama,ref] of seksi.matchAll(
+      /\/([A-Za-z0-9_+.-]+)\s+(\d+)\s+\d+\s+R/g)){
+    const o=objek.get(+ref);
+    if(!o||!o.stream||!/\/Subtype\s*\/Image/.test(o.dict)) continue;
+    try{
+      const lebar=+((/\/Width\s+(\d+)/.exec(o.dict)||[])[1]||0);
+      const tinggi=+((/\/Height\s+(\d+)/.exec(o.dict)||[])[1]||0);
+      if(lebar<8||tinggi<8) continue;
+      if(/DCTDecode|\/DCT\b/.test(o.dict)){
+        peta.set(nama,"data:image/jpeg;base64,"+bytesKeBase64(o.stream));
+        continue;
+      }
+      const bpc=+((/\/BitsPerComponent\s+(\d+)/.exec(o.dict)||[])[1]||8);
+      if(bpc!==8) continue;
+      let data=await pdfDecodeStream(o.dict,o.stream);
+      const ruang=(/\/ColorSpace\s*\/([A-Za-z]+)/.exec(o.dict)||[])[1]||"";
+      const kanal=ruang==="DeviceGray"?1:ruang==="DeviceCMYK"?4:3;
+      const prediktor=+((/\/Predictor\s+(\d+)/.exec(o.dict)||[])[1]||1);
+      const kolom=+((/\/Columns\s+(\d+)/.exec(o.dict)||[])[1]||lebar);
+      if(prediktor>=10){
+        const perBaris=kolom*kanal, hasil=new Uint8Array(perBaris*tinggi);
+        let sumberPos=0;
+        for(let y=0;y<tinggi;y++){
+          const saring=data[sumberPos++];
+          for(let x=0;x<perBaris;x++){
+            const mentah=data[sumberPos++]||0;
+            const kiri=x>=kanal?hasil[y*perBaris+x-kanal]:0;
+            const atas=y>0?hasil[(y-1)*perBaris+x]:0;
+            const kiriAtas=(y>0&&x>=kanal)
+              ?hasil[(y-1)*perBaris+x-kanal]:0;
+            let v=mentah;
+            if(saring===1) v=(mentah+kiri)&255;
+            else if(saring===2) v=(mentah+atas)&255;
+            else if(saring===3) v=(mentah+((kiri+atas)>>1))&255;
+            else if(saring===4){
+              const p=kiri+atas-kiriAtas;
+              const pa=Math.abs(p-kiri),pb=Math.abs(p-atas),
+                pc=Math.abs(p-kiriAtas);
+              v=(mentah+(pa<=pb&&pa<=pc?kiri:pb<=pc?atas:kiriAtas))&255;
+            }
+            hasil[y*perBaris+x]=v;
+          }
+        }
+        data=hasil;
+      }
+      if(data.length<lebar*tinggi*kanal) continue;
+      const kanvas=document.createElement("canvas");
+      kanvas.width=lebar; kanvas.height=tinggi;
+      const ctx=kanvas.getContext("2d");
+      if(!ctx) continue;
+      const img=ctx.createImageData(lebar,tinggi);
+      for(let i=0;i<lebar*tinggi;i++){
+        const s=i*kanal,d=i*4;
+        if(kanal===1){ img.data[d]=img.data[d+1]=img.data[d+2]=data[s]; }
+        else if(kanal===4){
+          img.data[d]=255-Math.min(255,data[s]+data[s+3]);
+          img.data[d+1]=255-Math.min(255,data[s+1]+data[s+3]);
+          img.data[d+2]=255-Math.min(255,data[s+2]+data[s+3]);
+        }else{
+          img.data[d]=data[s]; img.data[d+1]=data[s+1];
+          img.data[d+2]=data[s+2];
+        }
+        img.data[d+3]=255;
+      }
+      ctx.putImageData(img,0,0);
+      peta.set(nama,kanvas.toDataURL("image/jpeg",0.82));
+    }catch(e){ /* gambar gagal: teks tabel tetap dibaca */ }
+  }
+  for(const [nama,data] of peta)
+    peta.set(nama,await kompresGambarSisip(data));
+  return peta;
+}
+async function pdfIsiHalaman(halaman,objek,nomorHalaman){
+  const sumber=pdfSumberHalaman(halaman,objek);
+  const fontPeta=await pdfFontPeta(sumber,objek);
+  const gambarPeta=await pdfGambarXObject(sumber,objek);
+  const refIsi=[];
+  const isiTunggal=pdfRefDari(halaman.dict,"Contents");
+  if(isiTunggal) refIsi.push(isiTunggal);
+  else{
+    const larik=/\/Contents\s*\[([^\]]*)\]/.exec(halaman.dict);
+    if(larik) [...larik[1].matchAll(/(\d+)\s+\d+\s+R/g)]
+      .forEach(x=>refIsi.push(+x[1]));
+  }
+  let isi="";
+  for(const ref of refIsi){
+    const o=objek.get(ref);
+    if(o&&o.stream)
+      isi+=pdfLatin1(await pdfDecodeStream(o.dict,o.stream))+"\n";
+  }
+  const items=[],gambar=[];
+  let ctm=[1,0,0,1,0,0]; const tumpukan=[];
+  let tm=[1,0,0,1,0,0], tlm=tm.slice();
+  let font=null, ukuran=10, leading=12, skalaX=100, jarakKata=0;
+  const tumpuk=[];
+  const angka=n=>{ const t=tumpuk[tumpuk.length-n];
+    return t&&t.t==="angka"?t.v:0; };
+  const tampilkan=(teks)=>{
+    if(!teks||!teks.trim()) return;
+    const x=ctm[0]*tm[4]+ctm[2]*tm[5]+ctm[4];
+    const y=ctm[1]*tm[4]+ctm[3]*tm[5]+ctm[5];
+    const lebarTeks=teks.length*ukuran*0.52*(skalaX/100)
+      +(teks.split(" ").length-1)*jarakKata;
+    items.push({str:teks,x,y,
+      lebar:Math.abs(lebarTeks*ctm[0])||lebarTeks,
+      tinggi:Math.abs(ukuran*ctm[3])||ukuran});
+    tm=pdfKaliMatriks([1,0,0,1,lebarTeks,0],tm);
+  };
+  for(const tok of pdfTokenIsi(isi)){
+    if(tok.t!=="op"){ tumpuk.push(tok); continue; }
+    const op=tok.v;
+    if(op==="q") tumpukan.push(ctm.slice());
+    else if(op==="Q") ctm=tumpukan.pop()||[1,0,0,1,0,0];
+    else if(op==="cm"){
+      const m=[angka(6),angka(5),angka(4),angka(3),angka(2),angka(1)];
+      ctm=pdfKaliMatriks(ctm,m);
+    }else if(op==="BT"){ tm=[1,0,0,1,0,0]; tlm=tm.slice(); }
+    else if(op==="Tf"){
+      const nama=tumpuk[tumpuk.length-2];
+      font=nama&&nama.t==="nama"?fontPeta.get(nama.v):null;
+      ukuran=angka(1)||10;
+    }else if(op==="Tm"){
+      tm=[angka(6),angka(5),angka(4),angka(3),angka(2),angka(1)];
+      tlm=tm.slice();
+    }else if(op==="Td"||op==="TD"){
+      if(op==="TD") leading=-angka(1);
+      tlm=pdfKaliMatriks([1,0,0,1,angka(2),angka(1)],tlm);
+      tm=tlm.slice();
+    }else if(op==="TL") leading=angka(1);
+    else if(op==="T*"){
+      tlm=pdfKaliMatriks([1,0,0,1,0,-leading],tlm);
+      tm=tlm.slice();
+    }else if(op==="Tz") skalaX=angka(1)||100;
+    else if(op==="Tw") jarakKata=angka(1);
+    else if(op==="Tj"||op==="'"||op==='"'){
+      if(op!=="Tj"){
+        tlm=pdfKaliMatriks([1,0,0,1,0,-leading],tlm);
+        tm=tlm.slice();
+      }
+      const t=tumpuk[tumpuk.length-1];
+      if(t&&t.t==="str") tampilkan(pdfTeksDariBytes(t.v,font));
+    }else if(op==="TJ"){
+      let teks="";
+      const mulai=tumpuk.map(t=>t.t).lastIndexOf("[");
+      tumpuk.slice(mulai+1).forEach(t=>{
+        if(t.t==="str") teks+=pdfTeksDariBytes(t.v,font);
+        else if(t.t==="angka"&&t.v<-180&&teks&&!teks.endsWith(" "))
+          teks+=" ";
+      });
+      tampilkan(teks);
+    }else if(op==="Do"){
+      const nama=tumpuk[tumpuk.length-1];
+      const data=nama&&nama.t==="nama"?gambarPeta.get(nama.v):null;
+      if(data){
+        const titik=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>[
+          ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]]);
+        const xs=titik.map(t=>t[0]),ys=titik.map(t=>t[1]);
+        const x0=Math.min(...xs),y0=Math.min(...ys);
+        const lebar=Math.max(...xs)-x0,tinggi=Math.max(...ys)-y0;
+        if(lebar>=24&&tinggi>=24)
+          gambar.push({halaman:nomorHalaman,x:x0,y:y0,lebar,tinggi,data});
+      }
+    }
+    tumpuk.length=0;
+  }
+  return {items,gambar};
+}
+async function bacaPdfSisipBawaan(file){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(pdfLatin1(bytes.slice(0,1024)).indexOf("%PDF")<0)
+    throw new Error("berkas bukan PDF yang valid");
+  if(/\/Encrypt\b/.test(pdfLatin1(bytes)))
+    throw new Error("PDF terkunci kata sandi");
+  const objek=await pdfObjekSemua(bytes);
+  const halamanObj=pdfDaftarHalaman(objek);
+  if(!halamanObj.length)
+    throw new Error("halaman PDF tidak ditemukan");
+  const halaman=[],semuaGambar=[];
+  for(let i=0;i<halamanObj.length;i++){
+    const hasil=await pdfIsiHalaman(halamanObj[i],objek,i);
+    halaman.push({items:hasil.items});
+    semuaGambar.push(...hasil.gambar);
+  }
+  const tabel=barisPdfDariItem(halaman);
+  if(!tabel)
+    throw new Error("tabel berkepala No, Tanggal, Judul Konten/Materi "
+      +"tidak ditemukan di PDF ini");
+  const masuk=tempatkanGambarPdf(tabel,semuaGambar);
+  tabel.gambarTidakMasuk=semuaGambar.length-masuk;
+  return [[tabel.kepala.map(teks=>({teks,gambar:[]})),...tabel.baris]];
+}
+async function bacaPdfSisipPdfjs(file){
+  const pdfjs=await muatPdfjs();
+  const data=new Uint8Array(await file.arrayBuffer());
+  const pdf=await pdfjs.getDocument({data}).promise;
+  const halaman=[],semuaGambar=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n);
+    const isi=await page.getTextContent();
+    halaman.push({items:isi.items.map(it=>({
+      str:it.str,x:it.transform[4],y:it.transform[5],
+      lebar:it.width||0,tinggi:it.height||10}))});
+    semuaGambar.push(...await gambarPdfPerHalaman(pdfjs,pdf,page,n-1));
+  }
+  const tabel=barisPdfDariItem(halaman);
+  if(!tabel) return [];
+  const masuk=tempatkanGambarPdf(tabel,semuaGambar);
+  tabel.gambarTidakMasuk=semuaGambar.length-masuk;
+  return [[tabel.kepala.map(teks=>({teks,gambar:[]})),...tabel.baris]];
+}
+async function bacaPdfSisip(file){
+  /* Pembaca bawaan dulu: bekerja di panel sandbox dan live tanpa
+     internet. pdf.js CDN hanya cadangan; kegagalan dilaporkan
+     apa adanya, tidak menyalahkan koneksi. */
+  try{
+    return await bacaPdfSisipBawaan(file);
+  }catch(errBawaan){
+    try{
+      return await bacaPdfSisipPdfjs(file);
+    }catch(errCadangan){
+      throw new Error("pembaca PDF bawaan: "+errBawaan.message
+        +". Pembaca tambahan juga tidak bisa dipakai ("
+        +errCadangan.message+"). Coba unggah versi Word (.docx) "
+        +"dari tabel yang sama");
+    }
+  }
+}
+/* --- Terapkan tabel sisipan + sinkron kotak form --- */
+function kunciBuktiSisip(kepala){
+  const h=String(kepala||"").toLowerCase();
+  if(/like/.test(h)) return "fotoLike";
+  if(/komen|komentar|coment/.test(h)) return "fotoKomentar";
+  if(/share/.test(h)) return "fotoShare";
+  if(/lapor/.test(h)) return "fotoLapor";
+  return "";
+}
+function formatTanggalSisip(iso){
+  return iso?new Date(iso+"T00:00").toLocaleDateString("id-ID",
+    {day:"numeric",month:"long",year:"numeric"}):"";
+}
+function terapkanTabelSisip(daftarTabel,jenis,namaBerkas){
+  const info=$(jenis==="pen"?"penSisipInfo":"lcsSisipInfo");
+  const petunjuk=jenis==="pen"
+    ? "Tabel belum dikenali. Unggah Word/PDF berisi tabel berkepala No, Tanggal, Akun (kolom Bukti/Output boleh ikut)."
+    : "Tabel belum dikenali. Unggah Word/PDF berisi tabel berkepala No, Tanggal, Judul Konten/Materi (kolom Bukti Like/Coment/Share/Output boleh ikut).";
+  let terbaik=null;
+  (daftarTabel||[]).forEach(barisSel=>{
+    const barisTeks=barisSel.map(r=>r.map(c=>c.teks));
+    const peta=petakanBarisSisip(barisTeks,jenis,barisSel);
+    if(peta.hasil.length&&(!terbaik||peta.hasil.length>terbaik.peta.hasil.length))
+      terbaik={barisSel,barisTeks,peta};
+  });
+  if(!terbaik){
+    if(info) info.textContent=petunjuk;
+    notifWebapp(petunjuk);
+    return {ditambah:0};
+  }
+  const {barisSel,barisTeks,peta}=terbaik;
+  /* Sisipan lama dibersihkan dulu (kotaknya ikut) supaya unggah
+     ulang tidak menumpuk kotak dan foto dari sisipan sebelumnya. */
+  if(tabelSisipLcs[jenis]) bersihkanKotakSisip(jenis);
+  const {hasil,diabaikan,warisanTanggal,duplikatDilewati}=peta;
+  let kepala=peta.indeksKepala>=0
+    ? barisTeks[peta.indeksKepala].map(c=>bersihSelSisip(c).replace(/\n/g," "))
+    : [];
+  const labelKunci={no:"No",tanggal:"Tanggal",judul:"Materi",akun:"Akun",
+    kegiatan:"Kegiatan",lokasi:"Lokasi",link:"Link",keterangan:"Keterangan",
+    bukti:"Bukti"};
+  if(peta.indeksKepala<0){
+    const lebarMaks=Math.max(...barisTeks.map(r=>r.length));
+    kepala=Array.from({length:lebarMaks},(_,i)=>"Kolom "+(i+1));
+  }
+  const adaNo=peta.peta&&peta.peta.includes("no");
+  if(!adaNo) kepala=["No",...kepala];
+  const kelas=jenis==="pen"?".pen-bukti":".lcs-materi";
+  let gagalTanggal=0,jumlahGambar=0;
+  const barisTampil=hasil.map((d,i)=>{
+    const sumber=barisSel[d._indeksBaris]||[];
+    let sel=sumber.map(c=>({teks:c.teks||"",gambar:(c.gambar||[]).slice()}));
+    while(sel.length<kepala.length-(adaNo?0:1))
+      sel.push({teks:"",gambar:[]});
+    if(!adaNo) sel=[{teks:String(i+1),gambar:[]},...sel];
+    sel=sel.slice(0,kepala.length);
+    const kunciKolom=kepala.map(kunciKolomSisip);
+    kunciKolom.forEach((k,kol)=>{
+      if(k==="no") sel[kol].teks=String(i+1);
+      else if(k==="tanggal"){
+        const iso=d.tanggal?uraiTanggalSisip(d.tanggal):"";
+        if(iso) sel[kol].teks=formatTanggalSisip(iso);
+      }else if(k==="judul"&&d.judul) sel[kol].teks=d.judul;
+      else if(k==="akun"&&(d.akun||d.judul)) sel[kol].teks=d.akun||d.judul;
+      jumlahGambar+=sel[kol].gambar.length;
+    });
+    /* Sinkron kotak form: kotak kosong terdekat diisi, kotak terisi
+       dan foto yang sudah ada tidak tertimpa. */
+    let box=[...document.querySelectorAll(kelas)]
+      .find(b=>kotakSisipKosong(b,jenis));
+    const kotakBaru=!box;
+    if(!box){
+      if(jenis==="pen") tambahPenderasan(); else tambahLcs();
+      const semua=document.querySelectorAll(kelas);
+      box=semua[semua.length-1];
+    }
+    const utama=box.querySelector(jenis==="pen"?".p-akun":".l-judul");
+    const tgl=box.querySelector(jenis==="pen"?".p-tanggal":".l-tanggal");
+    if(utama) utama.value=gabungEkstraSisip(
+      jenis==="pen"?(d.akun||d.judul||d.kegiatan||"")
+                  :(d.judul||d.kegiatan||d.akun||""),d,jenis);
+    if(tgl){
+      const iso=d.tanggal?uraiTanggalSisip(d.tanggal):"";
+      if(d.tanggal&&!iso) gagalTanggal++;
+      tgl.value=iso;
+      tgl.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    const fotoDitambah=[];
+    kunciKolom.forEach((k,kol)=>{
+      if(k!=="bukti"||!sel[kol].gambar.length) return;
+      const kunciFoto=kunciBuktiSisip(kepala[kol]);
+      if(kunciFoto&&!box.dataset[kunciFoto]){
+        box.dataset[kunciFoto]=sel[kol].gambar[0];
+        fotoDitambah.push(kunciFoto);
+      }
+    });
+    const kotakIndeks=[...document.querySelectorAll(kelas)].indexOf(box);
+    return {sel,kotakIndeks,kotakBaru,fotoDitambah};
+  });
+  tabelSisipLcs[jenis]={kepala,baris:barisTampil,nama:namaBerkas||""};
+  generate(); jadwalSimpanProgres();
+  const landscape=kepala.length>=5;
+  let pesan=hasil.length+" baris tabel dari "+(namaBerkas||"dokumen")
+    +" tersisip di bawah "
+    +(jenis==="pen"?"judul laporan":"B. Materi yang Didistribusikan")
+    +" dan sinkron ke kotak form. Foto bukti yang sudah ada tidak tertimpa.";
+  if(jumlahGambar) pesan+=" "+jumlahGambar
+    +" gambar bukti dari dokumen tampil di sel tabelnya.";
+  if(landscape) pesan+=" Tabelnya lebar, laporan ini landscape.";
+  if(gagalTanggal) pesan+=" "+gagalTanggal
+    +" tanggal tidak terbaca, isi manual lewat pilihan tanggalnya.";
+  if(warisanTanggal) pesan+=" "+warisanTanggal
+    +" tanggal kosong mengikuti tanggal baris sebelumnya"
+    +" (sel tanggal gabungan di sumber).";
+  if(duplikatDilewati) pesan+=" "+duplikatDilewati
+    +" baris duplikat persis dilewati.";
+  if(diabaikan.length) pesan+=" Kolom tidak dikenal dilewati: "
+    +diabaikan.join(", ")+".";
+  if(info) info.textContent=pesan;
+  return {ditambah:hasil.length,gagalTanggal,diabaikan,warisanTanggal,
+    duplikatDilewati,jumlahGambar,landscape};
+}
+async function sisipTabelLcs(input,jenis){
+  const file=input&&input.files&&input.files[0];
+  const info=$(jenis==="pen"?"penSisipInfo":"lcsSisipInfo");
+  if(!file) return;
+  const nama=file.name||"dokumen";
+  try{
+    if(file.size>25*1024*1024)
+      throw new Error("berkas terlalu besar (maks 25 MB)");
+    if(info) info.textContent="⏳ Membaca tabel dari "+nama+"…";
+    let daftarTabel;
+    if(/\.docx$/i.test(nama)
+       ||file.type==="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+      daftarTabel=await bacaDocxSisip(file);
+    else if(/\.pdf$/i.test(nama)||file.type==="application/pdf")
+      daftarTabel=await bacaPdfSisip(file);
+    else throw new Error("format belum didukung, unggah berkas Word (.docx) atau PDF");
+    return terapkanTabelSisip(daftarTabel,jenis,nama);
+  }catch(err){
+    const pesan="Tabel dari "+nama+" gagal dibaca: "+err.message;
+    if(info) info.textContent=pesan;
+    notifWebapp(pesan);
+  }finally{
+    if(input) input.value="";
+  }
+}
+/* Bersihkan kotak form hasil sisipan: kotak yang dibuat sisipan
+   dihapus, kotak kosong lama yang diisi sisipan dikosongkan lagi
+   (foto manual yang sudah ada sebelum sisipan tetap). Kotak manual
+   pengguna yang tidak tersentuh sisipan tidak diubah. Sisipan lama
+   tanpa catatan provenans (sebelum 2.5.8) kotaknya dihapus. */
+function bersihkanKotakSisip(jenis){
+  const tabel=tabelSisipLcs[jenis];
+  tabelSisipLcs[jenis]=null;
+  if(!tabel) return 0;
+  const kelas=jenis==="pen"?".pen-bukti":".lcs-materi";
+  const kotak=[...document.querySelectorAll(kelas)];
+  let dibersihkan=0;
+  [...(tabel.baris||[])].reverse().forEach(r=>{
+    const box=kotak[r.kotakIndeks];
+    if(!box||!box.isConnected) return;
+    if(r.kotakBaru===false){
+      const utama=box.querySelector(jenis==="pen"?".p-akun":".l-judul");
+      const tgl=box.querySelector(jenis==="pen"?".p-tanggal":".l-tanggal");
+      if(utama) utama.value="";
+      if(tgl) tgl.value="";
+      (r.fotoDitambah||[]).forEach(k=>{ delete box.dataset[k]; });
+      box.querySelectorAll('input[type="file"]')
+        .forEach(inp=>{ inp.value=""; });
+    }else box.remove();
+    dibersihkan++;
+  });
+  return dibersihkan;
+}
+function hapusTabelSisip(jenis){
+  const info=$(jenis==="pen"?"penSisipInfo":"lcsSisipInfo");
+  if(!tabelSisipLcs[jenis]){
+    if(info) info.textContent="Tidak ada tabel sisipan yang perlu dihapus.";
+    return;
+  }
+  bersihkanKotakSisip(jenis);
+  /* Form jangan sampai tanpa kotak sama sekali. */
+  const kelas=jenis==="pen"?".pen-bukti":".lcs-materi";
+  if(!document.querySelector(kelas)){
+    if(jenis==="pen") tambahPenderasan(); else tambahLcs();
+  }
+  const inp=$(jenis==="pen"?"penSisipTabel":"lcsSisipTabel");
+  if(inp) inp.value="";
+  if(info) info.textContent="Tabel sisipan dihapus. Tabel bawaan dan "
+    +"bagian berikutnya kembali seperti semula; kotak manual tetap ada.";
+  generate();
+  /* Autosave langsung, bukan menunggu jadwal: muat ulang sesudah
+     hapus tidak boleh menghidupkan lagi tabel sisipannya. */
+  simpanProgres(); jadwalSimpanProgres();
+}
+/* Tabel sisipan di pratinjau/PDF. Judul/akun, tanggal, dan foto
+   bukti mengikuti kotak form pasangannya bila masih ada, jadi edit
+   di form tercermin di tabel. */
+function htmlTabelSisip(jenis){
+  const tabel=tabelSisipLcs[jenis];
+  if(!tabel||!tabel.baris.length) return "";
+  const kunciKolom=tabel.kepala.map(kunciKolomSisip);
+  const kelas=jenis==="pen"?".pen-bukti":".lcs-materi";
+  const kotak=[...document.querySelectorAll(kelas)];
+  const kepalaHtml=tabel.kepala.map(k=>"<th>"+esc(k)+"</th>").join("");
+  const barisHtml=tabel.baris.map((r,i)=>{
+    const box=kotak[r.kotakIndeks];
+    const selHtml=r.sel.map((sel,kol)=>{
+      let teks=sel.teks||"",gambar=sel.gambar||[];
+      const k=kunciKolom[kol];
+      if(box&&(k==="judul"||k==="akun")){
+        const utama=box.querySelector(jenis==="pen"?".p-akun":".l-judul");
+        if(utama&&utama.value) teks=utama.value;
+      }else if(box&&k==="tanggal"){
+        const tgl=box.querySelector(jenis==="pen"?".p-tanggal":".l-tanggal");
+        if(tgl&&tgl.value) teks=formatTanggalSisip(tgl.value);
+      }else if(box&&k==="bukti"){
+        const kunciFoto=kunciBuktiSisip(tabel.kepala[kol]);
+        if(kunciFoto&&box.dataset[kunciFoto]) gambar=[box.dataset[kunciFoto]];
+      }
+      const gambarHtml=gambar.map(g=>
+        '<img src="'+g+'" style="max-width:170px;max-height:230px;display:block;margin:0 auto">').join("");
+      const gaya=k==="no"?' style="text-align:center"':"";
+      return "<td"+gaya+">"+esc(teks).replace(/\n/g,"<br>")+gambarHtml+"</td>";
+    }).join("");
+    return "<tr>"+selHtml+"</tr>";
+  }).join("");
+  return '<table class="tabel-sisip"><tr>'+kepalaHtml+"</tr>"+barisHtml+"</table>";
+}
+function tabelSisipLebar(jenis){
+  const tabel=tabelSisipLcs[jenis];
+  return !!(tabel&&tabel.kepala.length>=5);
 }
 
 function labelKoordinator(){const b=rapiNama($("namaBpp").value.trim());return "Koordinator BPP"+(b?" "+esc(b):"");}
@@ -5341,7 +7043,8 @@ function muatPdfjs(){
       }catch(e){}
       res(window.pdfjsLib);
     };
-    sc.onerror=()=>rej(new Error("gagal memuat pembaca PDF (periksa koneksi internet)"));
+    sc.onerror=()=>rej(new Error("pembaca PDF tambahan gagal dimuat"));
+    setTimeout(()=>rej(new Error("pembaca PDF tambahan tidak merespons")),8000);
     document.head.appendChild(sc);
   });
   return pdfjsSiap;
@@ -5512,7 +7215,8 @@ function ambilBerkasProgres(daftarDinamis){
     fotoCpcl2,fotoVerval,fotoIrigasi,fotoTernak,fotoAls2,fotoLtt2,fotoRdkk2,
     fotoTahunan,
     halamanDokumenLcs:bersihHalaman(halamanDokumenLcs),
-    halamanDokumenPen:bersihHalaman(halamanDokumenPen)
+    halamanDokumenPen:bersihHalaman(halamanDokumenPen),
+    tabelSisipLcs
   };
 }
 function simpanBerkasProgres(berkasAsli){
@@ -5537,6 +7241,17 @@ function simpanBerkasProgres(berkasAsli){
       .forEach(k=>periksa(berkas[k],i=>berkas[k].splice(i,1)));
     (berkas.fotoTahunan||[]).forEach(daftar=>
       periksa(daftar,i=>daftar.splice(i,1)));
+    /* Gambar tabel sisipan LCS dilepas satu per satu sebelum
+       tabelnya sendiri, teks tabel tetap tersimpan. */
+    ["lcs","pen"].forEach(jenis=>{
+      const t=berkas.tabelSisipLcs&&berkas.tabelSisipLcs[jenis];
+      if(!t) return;
+      (t.baris||[]).forEach(r=>(r.sel||[]).forEach(sel=>
+        periksa(sel.gambar,i=>sel.gambar.splice(i,1))));
+      const n=JSON.stringify(t).length;
+      if(!terbesar||n>terbesar.n)
+        terbesar={n,lepas:()=>{berkas.tabelSisipLcs[jenis]=null;}};
+    });
     if(!terbesar) break;
     terbesar.lepas(); berkasTerpotong=true;
     teks=JSON.stringify(berkas);
@@ -5685,6 +7400,9 @@ function pulihkanProgres(){
       fotoTahunan=[0,1,2,3,4].map(i=>berkas.fotoTahunan[i]||[]);
     halamanDokumenLcs=berkas.halamanDokumenLcs||[];
     halamanDokumenPen=berkas.halamanDokumenPen||[];
+    if(berkas.tabelSisipLcs&&typeof berkas.tabelSisipLcs==="object")
+      tabelSisipLcs={lcs:berkas.tabelSisipLcs.lcs||null,
+        pen:berkas.tabelSisipLcs.pen||null};
     (berkas.dinamis||[]).forEach(b=>{
       const w=$(b.wadah); if(!w) return;
       const el=[w,...w.querySelectorAll("*")][b.indeks];
@@ -6164,7 +7882,10 @@ function gambarBatasHalaman(){
   if(!lap||!lapis) return;
   const lebar=lap.clientWidth;
   if(!lebar){ lapis.innerHTML=""; return; }
-  const tinggiHalaman=(180*261*Math.pow(96/25.4,2))/lebar;
+  const landscapeLcs=!!lap.querySelector(".laporan-landscape");
+  const tinggiHalaman=landscapeLcs
+    ? (267*180*Math.pow(96/25.4,2))/Math.max(lebar,980)
+    : (180*261*Math.pow(96/25.4,2))/lebar;
   const total=lap.scrollHeight;
   const garis=y=>'<div class="bh-garis" style="top:'+Math.round(y)+'px">'
         + '<span class="bh-label">— batas halaman —</span></div>';
