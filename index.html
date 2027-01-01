@@ -925,7 +925,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.7.0</span>
+    <span class="ua-versi">Versi 2.7.1</span>
   </div>
 </header>
 <div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b> · PDF <b id="statPdf">…</b></span></div>
@@ -9902,8 +9902,8 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   const NS="pplmdn-skp-generator-7f3k9x2q";
   const KUNCI={unduhan:"unduhan-v1",pdf:"pdf-v1"};
   const KUNCI_CACHE="skp-statistik-realtime";
-  const kini={unduhan:null,pdf:null};
-  function tampil(){
+  const kini={unduhan:BASE.unduhan,pdf:BASE.pdf};
+  function tampil(simpan=true){
     if(kini.unduhan==null||kini.pdf==null) return false;
     target.unduhan.textContent=fmt(kini.unduhan);
     target.pdf.textContent=fmt(kini.pdf);
@@ -9913,7 +9913,7 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     const pemisah=document.getElementById("statPemisah");
     if(pemisah) pemisah.style.display=(online&&online.classList.contains("tampil"))?"":"none";
     strip.classList.add("tampil");
-    try{localStorage.setItem(KUNCI_CACHE,JSON.stringify(kini));}catch(e){}
+    if(simpan)try{localStorage.setItem(KUNCI_CACHE,JSON.stringify(kini));}catch(e){}
     return true;
   }
   function naikkanKe(jenis,nilai){
@@ -9922,6 +9922,9 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     tampil();
   }
   if(!/^https?:$/.test(location.protocol)) return;
+  /* Baseline tampil segera (pengguna baru/offline) tanpa menimpa
+     cache lebih tinggi; counter/cache menaikkannya sesudah itu. */
+  tampil(false);
   /* Cache lama (realtime atau GoatCounter 2.6.8) tampil duluan. */
   try{
     const c=JSON.parse(localStorage.getItem(KUNCI_CACHE)||"null");
@@ -9935,8 +9938,8 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
       kini.pdf=Math.max(BASE.pdf,kini.pdf);
       tampil();
     }
-    else { kini.unduhan=null; kini.pdf=null; }
-  }catch(e){ kini.unduhan=null; kini.pdf=null; }
+    else { kini.unduhan=BASE.unduhan; kini.pdf=BASE.pdf; tampil(); }
+  }catch(e){ kini.unduhan=BASE.unduhan; kini.pdf=BASE.pdf; tampil(); }
   async function minta(url){
     const ctl=("AbortController" in window)?new AbortController():null;
     const batas=ctl?setTimeout(()=>ctl.abort(),4000):null;
@@ -10252,7 +10255,12 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   }
   const kotak=document.getElementById("infoUpdate");
   if(!kotak) return;
-  const update=INFO_UPDATE.find(u=>!bacaDilihat().includes(u.id));
+  /* Hanya notifikasi terbaru yang boleh tampil. Entri lama otomatis
+     dianggap sudah terlihat, terutama untuk pengguna baru, supaya
+     tidak muncul berurutan pada kunjungan berikutnya. */
+  INFO_UPDATE.slice(1).forEach(u=>tandaiDilihat(u.id));
+  const update=INFO_UPDATE[0]&&!bacaDilihat().includes(INFO_UPDATE[0].id)
+    ?INFO_UPDATE[0]:null;
   if(!update) return;
   const ua=navigator.userAgent||"";
   const diAplikasi=/SKPGeneratorApp/i.test(ua);
