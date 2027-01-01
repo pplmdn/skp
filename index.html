@@ -3,6 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SKP Generator — isi data, laporan jadi, siap PDF. Generator laporan SKP bulanan dan tahunan untuk Penyuluh Pertanian.">
+<meta name="theme-color" content="#1b5e20">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SKP Generator">
+<meta property="og:title" content="SKP Generator">
+<meta property="og:description" content="Isi data, laporan jadi, siap PDF. Generator laporan SKP bulanan dan tahunan untuk Penyuluh Pertanian.">
+<meta property="og:url" content="https://pplmdn.github.io/skp/">
+<meta property="og:image" content="https://pplmdn.github.io/skp/og-skp-generator.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>SKP Generator</title>
 <style>
   *{box-sizing:border-box}
@@ -746,6 +758,16 @@ button:disabled{opacity:.65;cursor:wait}
     opacity:0;transform:translateY(14px);pointer-events:none;
     transition:opacity .25s ease,transform .25s ease}
   .info-update.tampil{opacity:1;transform:none;pointer-events:auto}
+  /* Varian ringkas (2.7.0): kartu kecil satu baris, tidak besar/padat. */
+  .info-update.ringkas{width:auto;max-width:calc(100vw - 24px);
+    padding:8px 8px 8px 12px;border-left-width:4px;border-radius:999px;
+    display:flex;align-items:center;gap:8px;overflow:hidden}
+  .iu-ringkas-teks{font-size:12.5px;font-weight:bold;color:#1b5e20;
+    white-space:nowrap;line-height:1.3}
+  .info-update.ringkas .iu-tombol{margin:0;flex-wrap:nowrap;gap:4px}
+  .info-update.ringkas .iu-tombol button{padding:6px 11px;font-size:12.5px;
+    border-radius:999px;white-space:nowrap}
+  .info-update.ringkas button.iu-tutup{margin:0;padding:4px 7px;font-size:15px}
   .iu-kepala{display:flex;align-items:flex-start;gap:8px}
   .iu-judul{flex:1;font-weight:bold;font-size:15px;color:#1b5e20;line-height:1.35}
   button.iu-tutup{margin:-4px -6px 0 0;padding:4px 9px;background:none;
@@ -771,6 +793,11 @@ button:disabled{opacity:.65;cursor:wait}
     .iu-poin li{font-size:14px}
     .iu-tombol button,.iu-tombol a{flex:1 1 auto;text-align:center;
       justify-content:center;min-height:44px}
+    .info-update.ringkas{left:12px;right:12px;justify-content:space-between}
+    .iu-ringkas-teks{font-size:10.5px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis}
+    .info-update.ringkas{gap:5px;padding:7px 7px 7px 10px}
+    .info-update.ringkas .iu-tombol button{flex:0 0 auto;min-height:0;
+      padding:6px 9px;font-size:11.5px}
   }
   @media (prefers-reduced-motion:reduce){
     .info-update{transition:none;transform:none}
@@ -823,6 +850,11 @@ button:disabled{opacity:.65;cursor:wait}
     line-height:1.35;padding:4px 8px;white-space:nowrap;overflow:hidden}
   .statistik-publik.tampil{display:block}
   .statistik-publik b{font-weight:800}
+  .statistik-publik .stat-online{display:none}
+  .statistik-publik .stat-online.tampil{display:inline}
+  .statistik-publik .stat-titik{color:#16a34a}
+  .statistik-publik .stat-total{display:none}
+  .statistik-publik .stat-total.tampil{display:inline}
   @media print{ .statistik-publik{display:none!important} }
 
   /* 2.3.8 tabel/grafik/keterangan gambar tahunan */
@@ -893,10 +925,10 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.8</span>
+    <span class="ua-versi">Versi 2.7.0</span>
   </div>
 </header>
-<div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator">APK <b id="statApk">…</b> · Ekstensi <b id="statEkstensi">…</b> · PDF <b id="statPdf">…</b></div>
+<div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b> · PDF <b id="statPdf">…</b></span></div>
 <div class="wrap">
   <div class="panel form">
 
@@ -1702,7 +1734,17 @@ function tampilPopup(pesan,konfirmasi,opsi){
     prosesPopup();
   });
 }
-function notifWebapp(pesan){ return tampilPopup(pesan,false); }
+function notifWebapp(pesan){
+  /* Saat offline, kegagalan jaringan (mis. Generate Gemini)
+     dijelaskan apa adanya, bukan "Failed to fetch". */
+  if(typeof navigator!=="undefined"&&navigator.onLine===false
+     &&/failed to fetch|networkerror|load failed/i.test(String(pesan))){
+    pesan=String(pesan).replace(/failed to fetch|networkerror|load failed/i,
+      "tidak ada koneksi internet")
+      +"\n\nMode offline: form, pratinjau, dan Simpan PDF tetap bisa dipakai; Generate AI butuh internet.";
+  }
+  return tampilPopup(pesan,false);
+}
 function konfirmasiWebapp(pesan,opsi){ return tampilPopup(pesan,true,opsi); }
 /* ===== Popup dukungan setelah Simpan PDF =====
    Satu popup menggabungkan ajakan komentar TikTok dan traktir kopi.
@@ -9822,6 +9864,7 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
      Bila GoatCounter gagal dimuat, unduhan tetap berjalan seperti biasa. */
   function catatUnduh(peristiwa,judul){
     try{ kirimGoatCounter(peristiwa,judul); }catch(e){}
+    try{ if(typeof catatCounterRealtime==="function") catatCounterRealtime("unduhan"); }catch(e){}
   }
   apk.addEventListener("click",()=>catatUnduh("download-apk","Download APK SKP Generator"));
   eks.addEventListener("click",()=>catatUnduh("download-ekstensi","Download Ekstensi Chrome SKP Generator"));
@@ -9840,55 +9883,242 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
 
 </script>
 <script>
-/* Strip statistik publik (2.6.8): angka total seluruh pengguna dari
-   public counter GoatCounter (event download-apk, download-ekstensi,
-   pdf-dibuat). Tanpa API token. Endpoint hanya bekerja bila pemilik
-   mengaktifkan "Allow adding visitor counts" (allow_counter) di
-   GoatCounter; bila 403/gagal, strip tetap tersembunyi dan webapp
-   tidak terganggu. Cache lokal 1 jam; file:// dilewati sama sekali
-   supaya loading lokal tidak menahan/menembak jaringan. */
+/* Strip statistik publik realtime (2.7.0): Unduhan gabungan dan PDF
+   dicatat ke counter publik Abacus (gratis, tanpa akun) supaya angka
+   naik segera setelah klik, tidak menunggu cache GoatCounter.
+   Baseline dari dashboard GoatCounter sebelum realtime (1 Jan 2027
+   18.13 WIB: APK 480 + Ekstensi 11 = 491, PDF 125); counter Abacus melanjutkan
+   dari baseline itu. GoatCounter event tetap dikirim untuk arsip.
+   Bila Abacus gagal, fallback angka GoatCounter/cache lama; angka
+   tampil tidak pernah turun. Polling singkat 15 detik saat tab
+   terlihat. file:// dilewati sama sekali. */
 (function(){
-  if(!/^https?:$/.test(location.protocol)) return;
-  const KUNCI="skp-statistik-publik", JEDA=3600000;
   const strip=document.getElementById("statistikPublik");
   if(!strip) return;
-  const target={apk:document.getElementById("statApk"),
-    ekstensi:document.getElementById("statEkstensi"),
+  const target={unduhan:document.getElementById("statUnduhan"),
     pdf:document.getElementById("statPdf")};
   const fmt=n=>Number(n).toLocaleString("id-ID");
-  function tampil(d){
-    if(!d||![d.apk,d.ekstensi,d.pdf].every(n=>Number.isFinite(Number(n)))) return false;
-    target.apk.textContent=fmt(d.apk);
-    target.ekstensi.textContent=fmt(d.ekstensi);
-    target.pdf.textContent=fmt(d.pdf);
+  const BASE={unduhan:491,pdf:125};
+  const NS="pplmdn-skp-generator-7f3k9x2q";
+  const KUNCI={unduhan:"unduhan-v1",pdf:"pdf-v1"};
+  const KUNCI_CACHE="skp-statistik-realtime";
+  const kini={unduhan:null,pdf:null};
+  function tampil(){
+    if(kini.unduhan==null||kini.pdf==null) return false;
+    target.unduhan.textContent=fmt(kini.unduhan);
+    target.pdf.textContent=fmt(kini.pdf);
+    const total=document.getElementById("statTotalWrap");
+    if(total) total.classList.add("tampil");
+    const online=document.getElementById("statOnlineWrap");
+    const pemisah=document.getElementById("statPemisah");
+    if(pemisah) pemisah.style.display=(online&&online.classList.contains("tampil"))?"":"none";
     strip.classList.add("tampil");
+    try{localStorage.setItem(KUNCI_CACHE,JSON.stringify(kini));}catch(e){}
     return true;
   }
-  let cache=null;
-  try{ cache=JSON.parse(localStorage.getItem(KUNCI)||"null"); }catch(e){}
-  if(cache&&tampil(cache)&&Date.now()-(cache.waktu||0)<JEDA) return;
-  async function ambil(event){
+  function naikkanKe(jenis,nilai){
+    if(!Number.isFinite(nilai)) return;
+    if(kini[jenis]==null||nilai>kini[jenis]) kini[jenis]=nilai;
+    tampil();
+  }
+  if(!/^https?:$/.test(location.protocol)) return;
+  /* Cache lama (realtime atau GoatCounter 2.6.8) tampil duluan. */
+  try{
+    const c=JSON.parse(localStorage.getItem(KUNCI_CACHE)||"null");
+    if(c){ kini.unduhan=Number(c.unduhan); kini.pdf=Number(c.pdf); }
+    if(!Number.isFinite(kini.unduhan)||!Number.isFinite(kini.pdf)){
+      const g=JSON.parse(localStorage.getItem("skp-statistik-publik")||"null");
+      if(g){ kini.unduhan=Number(g.apk)+Number(g.ekstensi); kini.pdf=Number(g.pdf); }
+    }
+    if(Number.isFinite(kini.unduhan)&&Number.isFinite(kini.pdf)){
+      kini.unduhan=Math.max(BASE.unduhan,kini.unduhan);
+      kini.pdf=Math.max(BASE.pdf,kini.pdf);
+      tampil();
+    }
+    else { kini.unduhan=null; kini.pdf=null; }
+  }catch(e){ kini.unduhan=null; kini.pdf=null; }
+  async function minta(url){
     const ctl=("AbortController" in window)?new AbortController():null;
     const batas=ctl?setTimeout(()=>ctl.abort(),4000):null;
     try{
+      const r=await fetch(url,{credentials:"omit",cache:"no-store",
+        keepalive:true,signal:ctl?ctl.signal:undefined});
+      if(r.status===404) return 0; /* counter belum pernah di-hit */
+      if(!r.ok) throw new Error("counter "+r.status);
+      const j=await r.json();
+      const n=Number(j&&j.value);
+      if(!Number.isFinite(n)) throw new Error("counter kosong");
+      return n;
+    }finally{ if(batas) clearTimeout(batas); }
+  }
+  const urlAbacus=(aksi,jenis)=>
+    "https://abacus.jasoncameron.dev/"+aksi+"/"+NS+"/"+KUNCI[jenis];
+  async function segarkan(){
+    try{
+      const [u,p]=await Promise.all([minta(urlAbacus("get","unduhan")),
+        minta(urlAbacus("get","pdf"))]);
+      naikkanKe("unduhan",BASE.unduhan+u);
+      naikkanKe("pdf",BASE.pdf+p);
+    }catch(e){ fallbackGoatCounter(); }
+  }
+  let fallbackTerakhir=0;
+  async function fallbackGoatCounter(){
+    if(kini.unduhan!=null&&kini.pdf!=null) return;
+    if(Date.now()-fallbackTerakhir<3600000) return;
+    fallbackTerakhir=Date.now();
+    async function ambil(event){
       const r=await fetch("https://skp.goatcounter.com/counter/"+event+".json",
-        {credentials:"omit",cache:"no-store",signal:ctl?ctl.signal:undefined});
+        {credentials:"omit",cache:"no-store"});
       if(!r.ok) throw new Error("counter "+r.status);
       const j=await r.json();
       const mentah=(j&&(j.count!=null?j.count:j.count_unique));
       const n=Number(String(mentah).replace(/[^0-9]/g,""));
-      if(!Number.isFinite(n)||mentah==null||mentah==="") throw new Error("counter kosong");
+      if(!Number.isFinite(n)||mentah==null||mentah==="") throw new Error("kosong");
       return n;
-    }finally{ if(batas) clearTimeout(batas); }
+    }
+    try{
+      const [apk,eks,pdf]=await Promise.all([ambil("download-apk"),
+        ambil("download-ekstensi"),ambil("pdf-dibuat")]);
+      naikkanKe("unduhan",Math.max(BASE.unduhan,apk+eks));
+      naikkanKe("pdf",Math.max(BASE.pdf,pdf));
+    }catch(e){ /* diam: strip hanya tampil bila cache sudah ada */ }
   }
-  Promise.all([ambil("download-apk"),ambil("download-ekstensi"),ambil("pdf-dibuat")])
-    .then(([apk,ekstensi,pdf])=>{
-      const d={apk,ekstensi,pdf,waktu:Date.now()};
-      try{ localStorage.setItem(KUNCI,JSON.stringify(d)); }catch(e){}
-      tampil(d);
-    })
-    .catch(()=>{ /* 403 allow_counter belum aktif / offline: diam,
-       strip hanya tampil bila cache lama lengkap sudah ada. */ });
+  /* Dipanggil klik Download APK/Ekstensi dan Simpan PDF: angka naik
+     optimistis seketika, lalu diselaraskan nilai counter server. */
+  window.catatCounterRealtime=function(jenis){
+    if(!KUNCI[jenis]) return;
+    naikkanKe(jenis,(kini[jenis]==null?BASE[jenis]:kini[jenis])+1);
+    minta(urlAbacus("hit",jenis))
+      .then(v=>naikkanKe(jenis,BASE[jenis]+v))
+      .catch(()=>{ /* optimistis dipertahankan, polling menyusul */ });
+  };
+  segarkan();
+  setInterval(()=>{ if(!document.hidden) segarkan(); },15000);
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden) segarkan();
+  });
+})();
+</script>
+<script>
+/* Online counter realtime (2.6.9): hanya sesi anonim acak per tab,
+   tanpa nama/IP/data pribadi. Presence lewat broker MQTT publik
+   (EMQX, cadangan HiveMQ/Mosquitto) dengan klien MQTT 3.1.1 mini
+   bawaan: tiap tab mengirim heartbeat berisi id acaknya saja ke
+   topik khusus, tab lain menghitung id yang belum kedaluwarsa.
+   Bila broker gagal, bagian online disembunyikan dan statistik
+   GoatCounter tetap tampil. file:// dilewati (tanpa jaringan),
+   tidak tercetak, dan tidak menahan loading halaman. */
+(function(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  if(!("WebSocket" in window)) return;
+  const strip=document.getElementById("statistikPublik");
+  const wrap=document.getElementById("statOnlineWrap");
+  const angka=document.getElementById("statOnline");
+  if(!strip||!wrap||!angka) return;
+  const TOPIK="skp-generator/presence/v1/7f3k9x2q";
+  const BROKER=["wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+    "wss://test.mosquitto.org:8081/mqtt"];
+  const DETAK=8000, KEDALUWARSA=20000;
+  const acak=()=>{try{const a=new Uint8Array(9);crypto.getRandomValues(a);
+    return Array.from(a,b=>b.toString(36).padStart(2,"0")).join("").slice(0,14);}
+    catch(e){return Math.random().toString(36).slice(2,16);}};
+  const idSaya=acak();
+  const terlihat=new Map(); /* id -> waktu heartbeat terakhir */
+  let ws=null, tersambung=false, indeksBroker=0, cobaLagi=null, detakTimer=null;
+  const enc=new TextEncoder(), dec=new TextDecoder();
+  function paket(jenis,isi){
+    const badan=isi||[]; let sisa=badan.length; const panjang=[];
+    do{let b=sisa%128; sisa=Math.floor(sisa/128); if(sisa>0)b|=128; panjang.push(b);}while(sisa>0);
+    return new Uint8Array([jenis,...panjang,...badan]);
+  }
+  function teks(t){const b=enc.encode(t);return [b.length>>8,b.length&255,...b];}
+  function kirim(bytes){ if(ws&&ws.readyState===1){try{ws.send(bytes);}catch(e){}} }
+  function detak(){
+    terlihat.set(idSaya,Date.now());
+    kirim(paket(0x30,[...teks(TOPIK),...enc.encode("p:"+idSaya)]));
+    gambar();
+  }
+  function gambar(){
+    const batas=Date.now()-KEDALUWARSA;
+    for(const [id,w] of terlihat) if(w<batas&&id!==idSaya) terlihat.delete(id);
+    if(!tersambung){ wrap.classList.remove("tampil"); return; }
+    terlihat.set(idSaya,Date.now());
+    angka.textContent=String(Math.max(1,terlihat.size));
+    wrap.classList.add("tampil");
+    strip.classList.add("tampil");
+    const total=document.getElementById("statTotalWrap");
+    const pemisah=document.getElementById("statPemisah");
+    if(pemisah) pemisah.style.display=(total&&total.classList.contains("tampil"))?"":"none";
+  }
+  function sembunyi(){
+    tersambung=false; wrap.classList.remove("tampil");
+    const total=document.getElementById("statTotalWrap");
+    if(!total||!total.classList.contains("tampil")) strip.classList.remove("tampil");
+  }
+  let sisaByte=new Uint8Array(0);
+  function proses(data){
+    const gabung=new Uint8Array(sisaByte.length+data.length);
+    gabung.set(sisaByte); gabung.set(data,sisaByte.length); sisaByte=gabung;
+    for(;;){
+      if(sisaByte.length<2) return;
+      let pengali=1,panjang=0,idx=1,byte;
+      do{ if(idx>=sisaByte.length) return; byte=sisaByte[idx++];
+        panjang+=(byte&127)*pengali; pengali*=128; }while(byte&128);
+      if(sisaByte.length<idx+panjang) return;
+      const jenis=sisaByte[0]>>4, isi=sisaByte.slice(idx,idx+panjang);
+      sisaByte=sisaByte.slice(idx+panjang);
+      if(jenis===2){ /* CONNACK */
+        if(isi.length>=2&&isi[1]===0){
+          kirim(paket(0x82,[0,1,...teks(TOPIK),0])); /* SUBSCRIBE QoS0 */
+        } else if(ws) ws.close();
+      }else if(jenis===9){ /* SUBACK: presence aktif */
+        tersambung=true; indeksBroker=0; detak();
+        clearInterval(detakTimer); detakTimer=setInterval(detak,DETAK);
+      }else if(jenis===3){ /* PUBLISH dari tab lain */
+        try{
+          const pj=(isi[0]<<8)|isi[1];
+          const muatan=dec.decode(isi.slice(2+pj));
+          const m=/^([px]):([a-z0-9]{6,20})$/.exec(muatan.trim());
+          if(m){ if(m[1]==="p") terlihat.set(m[2],Date.now());
+                 else terlihat.delete(m[2]); gambar(); }
+        }catch(e){}
+      }
+    }
+  }
+  function sambung(){
+    clearTimeout(cobaLagi);
+    const url=BROKER[Math.min(indeksBroker,BROKER.length-1)];
+    try{ ws=new WebSocket(url,"mqtt"); }catch(e){ jadwalUlang(); return; }
+    ws.binaryType="arraybuffer";
+    const batas=setTimeout(()=>{ if(!tersambung&&ws) try{ws.close();}catch(e){} },7000);
+    ws.onopen=()=>{
+      /* CONNECT MQTT 3.1.1, clean session, keepalive 30 detik,
+         client id acak anonim; tanpa username/password. */
+      kirim(paket(0x10,[...teks("MQTT"),4,2,0,30,...teks("skp-"+idSaya)]));
+    };
+    ws.onmessage=e=>{ clearTimeout(batas); proses(new Uint8Array(e.data)); };
+    ws.onerror=()=>{ try{ws.close();}catch(e){} };
+    ws.onclose=()=>{ clearTimeout(batas); clearInterval(detakTimer);
+      const pernah=tersambung; sembunyi();
+      if(!pernah) indeksBroker++;
+      jadwalUlang(); };
+  }
+  function jadwalUlang(){
+    clearTimeout(cobaLagi);
+    cobaLagi=setTimeout(sambung, indeksBroker>=BROKER.length?30000:4000);
+    if(indeksBroker>=BROKER.length) indeksBroker=0;
+  }
+  setInterval(gambar,2000); /* buang sesi kedaluwarsa */
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) detak(); });
+  window.addEventListener("pagehide",()=>{
+    kirim(paket(0x30,[...teks(TOPIK),...enc.encode("x:"+idSaya)]));
+    kirim(new Uint8Array([0xe0,0])); /* DISCONNECT */
+    if(ws) try{ws.close();}catch(e){}
+  });
+  /* Mulai setelah halaman selesai dimuat agar loading tidak terganggu. */
+  if(document.readyState==="complete") setTimeout(sambung,300);
+  else window.addEventListener("load",()=>setTimeout(sambung,300),{once:true});
 })();
 </script>
 <script>
@@ -9953,6 +10183,7 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     "tahunan":["pdf-laporan-tahunan","Laporan Kinerja Akhir Tahun Penyuluh Pertanian"]
   };
   window.catatPdfStatistik=function(){
+    try{ if(typeof catatCounterRealtime==="function") catatCounterRealtime("pdf"); }catch(e){}
     kirim("pdf-dibuat","PDF Dibuat SKP Generator");
     const kat=PDF_KATEGORI[el("kategori").value];
     if(kat) kirim(kat[0],"PDF dibuat: "+kat[1]);
@@ -9982,6 +10213,8 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
    (naikkan ?v= di header bila APK berubah). */
 (function(){
   const INFO_UPDATE=[
+    {id:"update-2.7.0",
+     ringkas:"\uD83D\uDCF4 Kini bisa offline \u00b7 \u25cf online \u00b7 Unduhan gabungan"},
     {id:"tahun-baru-2027",
      judul:"\uD83C\uDF89 Selamat Tahun Baru 2027",
      poin:[
@@ -10031,6 +10264,21 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     kotak.classList.remove("tampil");
     setTimeout(()=>{ kotak.hidden=true; kotak.innerHTML=""; },300);
   }
+  if(update.ringkas){
+    kotak.classList.add("ringkas");
+    const teks=document.createElement("span"); teks.className="iu-ringkas-teks";
+    teks.textContent=update.ringkas;
+    const baris=document.createElement("div"); baris.className="iu-tombol";
+    const btnM=document.createElement("button");
+    btnM.type="button"; btnM.id="infoUpdateMengerti";
+    btnM.textContent="Mengerti"; btnM.addEventListener("click",tutup);
+    const btnX=document.createElement("button");
+    btnX.type="button"; btnX.className="iu-tutup"; btnX.textContent="\u00d7";
+    btnX.setAttribute("aria-label","Tutup notifikasi update");
+    btnX.addEventListener("click",tutup);
+    baris.append(btnM,btnX);
+    kotak.append(teks,baris);
+  } else {
   const kepala=document.createElement("div"); kepala.className="iu-kepala";
   const judul=document.createElement("div"); judul.className="iu-judul";
   judul.textContent=update.judul;
@@ -10072,6 +10320,7 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   btnMengerti.addEventListener("click",tutup);
   barisTombol.appendChild(btnMengerti);
   kotak.append(kepala,daftar,barisTombol);
+  }
   /* Tampil sesudah halaman tenang; bila popup pemberitahuan sedang
      terbuka, tunggu sampai tertutup supaya tidak bertumpuk. */
   let percobaan=0;
@@ -10085,6 +10334,25 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
       ()=>kotak.classList.add("tampil")));
   }
   setTimeout(tampilkan,900);
+})();
+</script>
+<script>
+/* Mode offline (2.7.0): daftarkan service worker supaya webapp
+   bisa dibuka lagi tanpa internet setelah pernah dibuka online.
+   Hanya di http/https (bukan file://, bukan panel berkas lokal).
+   Strategi di sw.js network-first: online selalu versi terbaru,
+   offline memakai cache terakhir, jadi tidak terkunci versi lama. */
+(function(){
+  try{
+    if(!("serviceWorker" in navigator)) return;
+    if(location.protocol!=="https:"&&location.protocol!=="http:") return;
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").then(function(reg){
+        /* Cek update berkala selagi halaman terbuka. */
+        setInterval(function(){ reg.update().catch(function(){}); },60*60*1000);
+      }).catch(function(){ /* gagal daftar: webapp tetap jalan online */ });
+    });
+  }catch(e){}
 })();
 </script>
 </body>
