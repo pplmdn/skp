@@ -730,13 +730,42 @@ button:disabled{opacity:.65;cursor:wait}
     background:linear-gradient(135deg,#fef3c7,#fde68a);
     box-shadow:0 8px 22px rgba(245,158,11,.28)}
   .popup-dukungan .popup-isi{text-align:center;padding:12px 24px 2px;color:#374151}
-  .popup-dukungan .popup-tombol{flex-direction:column;flex-wrap:nowrap;
+  /* 2.7.3: tombol TikTok dan Traktir Kopi sebelahan sama besar,
+     Tutup full di bawahnya (perintah Yang Mulia 1 Jan 2027). */
+  .popup-dukungan .popup-tombol{flex-direction:row;flex-wrap:wrap;
     padding:16px 24px 22px}
-  .popup-dukungan .popup-tombol button{width:100%;min-height:48px;border-radius:14px}
+  .popup-dukungan .popup-tombol button{min-height:48px;border-radius:14px}
+  .popup-dukungan #popupYa,.popup-dukungan #popupKopi{flex:1 1 0;min-width:0;
+    min-height:62px;display:flex;align-items:center;justify-content:center;
+    gap:10px;padding:8px 10px;line-height:1.2}
+  .popup-dukungan .popup-label-dukungan{text-align:left}
+  .popup-dukungan .ikon-tiktok{flex:0 0 auto}
+  .popup-dukungan .ikon-kopi-besar{flex:0 0 auto}
   .popup-dukungan #popupYa{order:1;background:#111827;color:#fff;border:0}
   .popup-dukungan #popupKopi{order:2;color:#fff;border:0;
-    background:linear-gradient(90deg,#16a34a,#f59e0b)}
-  .popup-dukungan #popupBatal{order:3;background:#fff;color:#6b7280;border:0}
+    background:linear-gradient(90deg,#16a34a,#f59e0b);
+    animation:denyutKopi 2s ease-in-out infinite}
+  /* Tutup berupa kotak X di sudut kanan atas popup, bukan
+     tombol bawah (perintah Yang Mulia 1 Jan 2027). */
+  .popup-dukungan .popup-kotak{position:relative}
+  .popup-dukungan #popupBatal{position:absolute;top:10px;right:10px;z-index:2;
+    width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:10px;
+    background:rgba(243,244,246,.65);color:#9ca3af;border:1px solid #e5e7eb;
+    font-size:20px;line-height:1;display:grid;place-items:center}
+  .popup-dukungan #popupBatal:focus-visible{outline:2px solid #d1d5db;outline-offset:1px}
+  /* Uap kopi naik pelan dan denyut lembut tombol traktir tiap
+     2 detik: hidup tapi tidak norak. */
+  .popup-dukungan .uap-kopi{opacity:0;animation:uapNaik 2s ease-in-out infinite}
+  .popup-dukungan .uap-kopi.uap-2{animation-delay:.65s}
+  .popup-dukungan .uap-kopi.uap-3{animation-delay:1.3s}
+  @keyframes uapNaik{0%{opacity:0;transform:translateY(2.5px)}
+    35%{opacity:.95}100%{opacity:0;transform:translateY(-3.5px)}}
+  @keyframes denyutKopi{0%,100%{transform:scale(1);
+      box-shadow:0 4px 14px rgba(245,158,11,.25)}
+    50%{transform:scale(1.025);box-shadow:0 7px 20px rgba(245,158,11,.42)}}
+  @media (prefers-reduced-motion:reduce){
+    .popup-dukungan #popupKopi,.popup-dukungan .uap-kopi{animation:none}
+    .popup-dukungan .uap-kopi{opacity:.7}}
   @media (max-width:640px){
     .popup-latar{padding:12px}
     .popup-kotak{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
@@ -925,10 +954,10 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.7.1</span>
+    <span class="ua-versi">Versi 2.7.3</span>
   </div>
 </header>
-<div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b> · PDF <b id="statPdf">…</b></span></div>
+<div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b></span></div>
 <div class="wrap">
   <div class="panel form">
 
@@ -1801,7 +1830,7 @@ function jadwalPopupReviewTiktok(){
     }catch(e){ popupReviewTerjadwal=false; return; }
     konfirmasiWebapp("Kalau SKP Generator membantumu, kasih ulasan di TikTok atau traktir kopi untuk pengembangnya.\n\nContoh ulasan: \u201Cterbantu banget, laporan selesai lebih cepat.\u201D",
       {judul:"Laporanmu Sudah Jadi!",labelYa:"Komentar di TikTok",
-       labelKopi:"\u2615 Traktir Kopi",labelBatal:"Tutup",dukungan:true})
+       labelKopi:"Traktir Kopi",labelBatal:"Tutup",dukungan:true})
       .then(pilihan=>{
         popupReviewTerjadwal=false;
         if(pilihan===true){
@@ -1818,6 +1847,22 @@ function jadwalPopupReviewTiktok(){
   window.addEventListener("afterprint",tampilkan);
   setTimeout(tampilkan,6000);
 }
+/* Logo TikTok (putih, aksen cyan-merah) dan ikon kopi besar
+   ber-uap untuk tombol popup dukungan (2.7.3). */
+const IKON_TIKTOK_POPUP='<svg class="ikon-tiktok" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">'
+ +'<g transform="translate(-.7,.5)" fill="#25f4ee"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></g>'
+ +'<g transform="translate(.7,-.5)" fill="#fe2c55"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></g>'
+ +'<path fill="#fff" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>';
+const IKON_KOPI_POPUP='<svg class="ikon-kopi-besar" width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">'
+ +'<g fill="none" stroke="#fff7e0" stroke-width="2.4" stroke-linecap="round">'
+ +'<path class="uap-kopi uap-1" d="M17 13c-1.6-2.2 1.6-3.4 0-5.6"/>'
+ +'<path class="uap-kopi uap-2" d="M24 13.5c-1.6-2.2 1.6-3.4 0-5.6"/>'
+ +'<path class="uap-kopi uap-3" d="M31 13c-1.6-2.2 1.6-3.4 0-5.6"/></g>'
+ +'<path d="M9 18h26l-2.4 13.2a6 6 0 0 1-5.9 4.8h-9.4a6 6 0 0 1-5.9-4.8z" fill="#fff"/>'
+ +'<path d="M35 20.5h2.6a5.4 5.4 0 0 1 0 10.8h-3.4" fill="none" stroke="#fff" stroke-width="3"/>'
+ +'<ellipse cx="22" cy="18.6" rx="11.6" ry="2.5" fill="#6f3b17"/>'
+ +'<ellipse cx="22" cy="18.2" rx="8.6" ry="1.7" fill="#8a5324"/>'
+ +'<ellipse cx="22" cy="41.5" rx="15" ry="3" fill="#fff" opacity=".92"/></svg>';
 function prosesPopup(){
   if(popupAktif||!antrePopup.length) return;
   popupAktif=true;
@@ -1838,7 +1883,23 @@ function prosesPopup(){
   ya.classList.toggle("btn-hapus",!!opsi.hapus);
   latar.classList.toggle("popup-dukungan",!!opsi.dukungan);
   kopi.hidden=!opsi.labelKopi;
-  kopi.textContent=opsi.labelKopi||"☕ Traktir Kopi";
+  if(opsi.dukungan){
+    ya.innerHTML=IKON_TIKTOK_POPUP
+      +'<span class="popup-label-dukungan">Komentar<br> di TikTok</span>';
+    ya.setAttribute("aria-label","Komentar di TikTok");
+    kopi.innerHTML=IKON_KOPI_POPUP
+      +'<span class="popup-label-dukungan">Traktir<br> Kopi</span>';
+    kopi.setAttribute("aria-label","Traktir Kopi");
+    batal.innerHTML="\u00d7";
+    batal.setAttribute("aria-label","Tutup");
+    batal.title="Tutup";
+  }else{
+    ya.removeAttribute("aria-label");
+    kopi.removeAttribute("aria-label");
+    batal.removeAttribute("aria-label");
+    batal.removeAttribute("title");
+    kopi.textContent=opsi.labelKopi||"Traktir Kopi";
+  }
   ya.disabled=false; batal.disabled=false; kopi.disabled=false;
   latar.hidden=false;
   latar.classList.add("tampil");
@@ -9883,11 +9944,11 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
 
 </script>
 <script>
-/* Strip statistik publik realtime (2.7.0): Unduhan gabungan dan PDF
+/* Strip statistik publik realtime (2.7.2): Unduhan gabungan saja (jumlah PDF dihapus dari strip atas perintah Yang Mulia 1 Jan 2027); PDF
    dicatat ke counter publik Abacus (gratis, tanpa akun) supaya angka
    naik segera setelah klik, tidak menunggu cache GoatCounter.
    Baseline dari dashboard GoatCounter sebelum realtime (1 Jan 2027
-   18.13 WIB: APK 480 + Ekstensi 11 = 491, PDF 125); counter Abacus melanjutkan
+   18.13 WIB: APK 480 + Ekstensi 11 = 491); counter Abacus melanjutkan
    dari baseline itu. GoatCounter event tetap dikirim untuk arsip.
    Bila Abacus gagal, fallback angka GoatCounter/cache lama; angka
    tampil tidak pernah turun. Polling singkat 15 detik saat tab
@@ -9895,18 +9956,16 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
 (function(){
   const strip=document.getElementById("statistikPublik");
   if(!strip) return;
-  const target={unduhan:document.getElementById("statUnduhan"),
-    pdf:document.getElementById("statPdf")};
+  const target={unduhan:document.getElementById("statUnduhan")};
   const fmt=n=>Number(n).toLocaleString("id-ID");
-  const BASE={unduhan:491,pdf:125};
+  const BASE={unduhan:491};
   const NS="pplmdn-skp-generator-7f3k9x2q";
-  const KUNCI={unduhan:"unduhan-v1",pdf:"pdf-v1"};
+  const KUNCI={unduhan:"unduhan-v1"};
   const KUNCI_CACHE="skp-statistik-realtime";
-  const kini={unduhan:BASE.unduhan,pdf:BASE.pdf};
+  const kini={unduhan:BASE.unduhan};
   function tampil(simpan=true){
-    if(kini.unduhan==null||kini.pdf==null) return false;
+    if(kini.unduhan==null) return false;
     target.unduhan.textContent=fmt(kini.unduhan);
-    target.pdf.textContent=fmt(kini.pdf);
     const total=document.getElementById("statTotalWrap");
     if(total) total.classList.add("tampil");
     const online=document.getElementById("statOnlineWrap");
@@ -9928,18 +9987,17 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   /* Cache lama (realtime atau GoatCounter 2.6.8) tampil duluan. */
   try{
     const c=JSON.parse(localStorage.getItem(KUNCI_CACHE)||"null");
-    if(c){ kini.unduhan=Number(c.unduhan); kini.pdf=Number(c.pdf); }
-    if(!Number.isFinite(kini.unduhan)||!Number.isFinite(kini.pdf)){
+    if(c){ kini.unduhan=Number(c.unduhan); }
+    if(!Number.isFinite(kini.unduhan)){
       const g=JSON.parse(localStorage.getItem("skp-statistik-publik")||"null");
-      if(g){ kini.unduhan=Number(g.apk)+Number(g.ekstensi); kini.pdf=Number(g.pdf); }
+      if(g){ kini.unduhan=Number(g.apk)+Number(g.ekstensi); }
     }
-    if(Number.isFinite(kini.unduhan)&&Number.isFinite(kini.pdf)){
+    if(Number.isFinite(kini.unduhan)){
       kini.unduhan=Math.max(BASE.unduhan,kini.unduhan);
-      kini.pdf=Math.max(BASE.pdf,kini.pdf);
       tampil();
     }
-    else { kini.unduhan=BASE.unduhan; kini.pdf=BASE.pdf; tampil(); }
-  }catch(e){ kini.unduhan=BASE.unduhan; kini.pdf=BASE.pdf; tampil(); }
+    else { kini.unduhan=BASE.unduhan; tampil(); }
+  }catch(e){ kini.unduhan=BASE.unduhan; tampil(); }
   async function minta(url){
     const ctl=("AbortController" in window)?new AbortController():null;
     const batas=ctl?setTimeout(()=>ctl.abort(),4000):null;
@@ -9958,15 +10016,13 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     "https://abacus.jasoncameron.dev/"+aksi+"/"+NS+"/"+KUNCI[jenis];
   async function segarkan(){
     try{
-      const [u,p]=await Promise.all([minta(urlAbacus("get","unduhan")),
-        minta(urlAbacus("get","pdf"))]);
+      const u=await minta(urlAbacus("get","unduhan"));
       naikkanKe("unduhan",BASE.unduhan+u);
-      naikkanKe("pdf",BASE.pdf+p);
     }catch(e){ fallbackGoatCounter(); }
   }
   let fallbackTerakhir=0;
   async function fallbackGoatCounter(){
-    if(kini.unduhan!=null&&kini.pdf!=null) return;
+    if(kini.unduhan!=null) return;
     if(Date.now()-fallbackTerakhir<3600000) return;
     fallbackTerakhir=Date.now();
     async function ambil(event){
@@ -9980,13 +10036,12 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
       return n;
     }
     try{
-      const [apk,eks,pdf]=await Promise.all([ambil("download-apk"),
-        ambil("download-ekstensi"),ambil("pdf-dibuat")]);
+      const [apk,eks]=await Promise.all([ambil("download-apk"),
+        ambil("download-ekstensi")]);
       naikkanKe("unduhan",Math.max(BASE.unduhan,apk+eks));
-      naikkanKe("pdf",Math.max(BASE.pdf,pdf));
     }catch(e){ /* diam: strip hanya tampil bila cache sudah ada */ }
   }
-  /* Dipanggil klik Download APK/Ekstensi dan Simpan PDF: angka naik
+  /* Dipanggil klik Download APK/Ekstensi: angka naik
      optimistis seketika, lalu diselaraskan nilai counter server. */
   window.catatCounterRealtime=function(jenis){
     if(!KUNCI[jenis]) return;
@@ -10186,7 +10241,6 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     "tahunan":["pdf-laporan-tahunan","Laporan Kinerja Akhir Tahun Penyuluh Pertanian"]
   };
   window.catatPdfStatistik=function(){
-    try{ if(typeof catatCounterRealtime==="function") catatCounterRealtime("pdf"); }catch(e){}
     kirim("pdf-dibuat","PDF Dibuat SKP Generator");
     const kat=PDF_KATEGORI[el("kategori").value];
     if(kat) kirim(kat[0],"PDF dibuat: "+kat[1]);
