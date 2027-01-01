@@ -705,6 +705,26 @@ button:disabled{opacity:.65;cursor:wait}
     border:1px solid #a5d6a7}
   .popup-tombol button.popup-batal:hover{background:#dcedc8;opacity:1}
   .popup-tombol button:focus-visible{outline:2px solid #2e7d32;outline-offset:2px}
+  /* Popup dukungan (2.6.7): hanya popup selesai PDF yang lebih hidup,
+     popup pemberitahuan/konfirmasi biasa tetap seperti sebelumnya. */
+  .popup-ikon{display:none}
+  .popup-latar.popup-dukungan{background:rgba(20,83,45,.62)}
+  .popup-dukungan .popup-kotak{max-width:440px;border-radius:22px;
+    box-shadow:0 22px 56px rgba(20,83,45,.42)}
+  .popup-dukungan .popup-kepala{text-align:center;font-size:20px;
+    padding:22px 20px 8px;background:linear-gradient(120deg,#14532d 0%,#16a34a 58%,#f59e0b 135%)}
+  .popup-dukungan .popup-ikon{display:grid;place-items:center;width:72px;height:72px;
+    margin:18px auto 2px;border-radius:50%;font-size:38px;line-height:1;
+    background:linear-gradient(135deg,#fef3c7,#fde68a);
+    box-shadow:0 8px 22px rgba(245,158,11,.28)}
+  .popup-dukungan .popup-isi{text-align:center;padding:12px 24px 2px;color:#374151}
+  .popup-dukungan .popup-tombol{flex-direction:column;flex-wrap:nowrap;
+    padding:16px 24px 22px}
+  .popup-dukungan .popup-tombol button{width:100%;min-height:48px;border-radius:14px}
+  .popup-dukungan #popupYa{order:1;background:#111827;color:#fff;border:0}
+  .popup-dukungan #popupKopi{order:2;color:#fff;border:0;
+    background:linear-gradient(90deg,#16a34a,#f59e0b)}
+  .popup-dukungan #popupBatal{order:3;background:#fff;color:#6b7280;border:0}
   @media (max-width:640px){
     .popup-latar{padding:12px}
     .popup-kotak{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
@@ -841,10 +861,12 @@ button:disabled{opacity:.65;cursor:wait}
 <body>
 <div id="popupNotif" class="popup-latar no-print" role="dialog" aria-modal="true" aria-labelledby="popupJudul" hidden>
   <div class="popup-kotak">
+    <div id="popupIkon" class="popup-ikon" aria-hidden="true">☕</div>
     <div id="popupJudul" class="popup-kepala">Pemberitahuan</div>
     <div id="popupIsi" class="popup-isi"></div>
     <div class="popup-tombol">
       <button type="button" id="popupBatal" class="popup-batal">Batal</button>
+      <button type="button" id="popupKopi" hidden>☕ Traktir Kopi</button>
       <button type="button" id="popupYa">Oke</button>
     </div>
   </div>
@@ -862,7 +884,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.6</span>
+    <span class="ua-versi">Versi 2.6.7</span>
   </div>
 </header>
 <div class="wrap">
@@ -1672,33 +1694,74 @@ function tampilPopup(pesan,konfirmasi,opsi){
 }
 function notifWebapp(pesan){ return tampilPopup(pesan,false); }
 function konfirmasiWebapp(pesan,opsi){ return tampilPopup(pesan,true,opsi); }
-/* ===== Popup review TikTok setelah Simpan PDF =====
-   Isi LINK_TIKTOK_REVIEW dengan link video TikTok SKP Generator
-   (mis. "https://www.tiktok.com/@akun/video/1234567890") lalu
-   publish. Selama kosong, popup tidak pernah muncul. Popup hanya
-   tampil sekali per perangkat (penanda di localStorage). */
+/* ===== Popup dukungan setelah Simpan PDF =====
+   Satu popup menggabungkan ajakan komentar TikTok dan traktir kopi.
+   Tampil maksimal 3 kali sehari per perangkat, jeda minimal 3 jam
+   antar tampilan, hitungan reset pada tanggal lokal berikutnya. */
 const LINK_TIKTOK_REVIEW = "https://vt.tiktok.com/YSJdkTrpAn/";
-const PENANDA_REVIEW_TIKTOK = "skp-review-tiktok-sudah";
+const LINK_TRAKTIR_KOPI = "https://saweria.co/bangnurung";
+const PENANDA_POPUP_DUKUNGAN = "skp-popup-dukungan-harian";
+const MAKS_POPUP_DUKUNGAN_SEHARI = 3;
+const JEDA_POPUP_DUKUNGAN_MS = 3*60*60*1000;
 let popupReviewTerjadwal=false;
+function tanggalLokalPopupDukungan(waktu){
+  const d=new Date(waktu);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"
+    +String(d.getDate()).padStart(2,"0");
+}
+function bacaStatePopupDukungan(sekarang){
+  const hariIni=tanggalLokalPopupDukungan(sekarang);
+  let state=null;
+  try{ state=JSON.parse(localStorage.getItem(PENANDA_POPUP_DUKUNGAN)||"null"); }catch(e){}
+  if(!state||state.tanggal!==hariIni)
+    return {tanggal:hariIni,jumlah:0,terakhir:0};
+  return {tanggal:hariIni,
+    jumlah:Math.max(0,Math.min(MAKS_POPUP_DUKUNGAN_SEHARI,Number(state.jumlah)||0)),
+    terakhir:Number(state.terakhir)||0};
+}
+function bolehTampilPopupDukungan(sekarang){
+  const state=bacaStatePopupDukungan(sekarang);
+  return state.jumlah<MAKS_POPUP_DUKUNGAN_SEHARI
+    && sekarang-state.terakhir>=JEDA_POPUP_DUKUNGAN_MS;
+}
+function catatTampilPopupDukungan(sekarang){
+  const state=bacaStatePopupDukungan(sekarang);
+  state.jumlah+=1;
+  state.terakhir=sekarang;
+  localStorage.setItem(PENANDA_POPUP_DUKUNGAN,JSON.stringify(state));
+}
 function jadwalPopupReviewTiktok(){
   /* Dipanggil simpanPdf() SESUDAH window.print(): popup tidak boleh
      muncul sebelum/menghalangi dialog cetak. Tampil sesudah peristiwa
      afterprint; cadangan 6 detik untuk browser/APK yang tidak
      mengirim afterprint. */
   if(!LINK_TIKTOK_REVIEW||popupReviewTerjadwal) return;
-  try{ if(localStorage.getItem(PENANDA_REVIEW_TIKTOK)) return; }catch(e){ return; }
+  try{ if(!bolehTampilPopupDukungan(Date.now())) return; }catch(e){ return; }
   popupReviewTerjadwal=true;
   let tampil=false;
   const tampilkan=()=>{
     if(tampil) return; tampil=true;
     window.removeEventListener("afterprint",tampilkan);
+    const sekarang=Date.now();
     try{
-      if(localStorage.getItem(PENANDA_REVIEW_TIKTOK)) return;
-      localStorage.setItem(PENANDA_REVIEW_TIKTOK,"1");
-    }catch(e){ return; }
-    konfirmasiWebapp("Laporanmu sudah jadi! \uD83C\uDF89 Bantu kami berkembang, tulis review singkatmu di komentar video TikTok kami ya.\n\nContohnya: \u201Cterbantu banget, laporan tahunan selesai sehari.\u201D",
-      {judul:"Laporanmu Sudah Jadi!",labelYa:"Review di TikTok",labelBatal:"Nanti saja"})
-      .then(ya=>{ if(ya) window.open(LINK_TIKTOK_REVIEW,"_blank","noopener"); });
+      if(!bolehTampilPopupDukungan(sekarang)){ popupReviewTerjadwal=false; return; }
+      catatTampilPopupDukungan(sekarang);
+    }catch(e){ popupReviewTerjadwal=false; return; }
+    konfirmasiWebapp("Kalau SKP Generator membantumu, kasih ulasan di TikTok atau traktir kopi untuk pengembangnya.\n\nContoh ulasan: \u201Cterbantu banget, laporan selesai lebih cepat.\u201D",
+      {judul:"Laporanmu Sudah Jadi!",labelYa:"Komentar di TikTok",
+       labelKopi:"\u2615 Traktir Kopi",labelBatal:"Tutup",dukungan:true})
+      .then(pilihan=>{
+        popupReviewTerjadwal=false;
+        if(pilihan===true){
+          try{ if(typeof kirimGoatCounter==="function")
+            kirimGoatCounter("review-tiktok","Klik Komentar TikTok SKP Generator"); }catch(e){}
+          window.open(LINK_TIKTOK_REVIEW,"_blank","noopener");
+        }else if(pilihan==="kopi"){
+          try{ if(typeof kirimGoatCounter==="function")
+            kirimGoatCounter("traktir-kopi","Klik Traktir Kopi SKP Generator"); }catch(e){}
+          window.open(LINK_TRAKTIR_KOPI,"_blank","noopener");
+        }
+      });
   };
   window.addEventListener("afterprint",tampilkan);
   setTimeout(tampilkan,6000);
@@ -1711,6 +1774,7 @@ function prosesPopup(){
         judul=document.getElementById("popupJudul"),
         isi=document.getElementById("popupIsi"),
         ya=document.getElementById("popupYa"),
+        kopi=document.getElementById("popupKopi"),
         batal=document.getElementById("popupBatal");
   judul.textContent=opsi.judul||(konfirmasi?"Konfirmasi"
     :pesan.includes("✅")?"Berhasil"
@@ -1720,7 +1784,10 @@ function prosesPopup(){
   batal.textContent=opsi.labelBatal||"Batal";
   ya.textContent=konfirmasi?(opsi.labelYa||"Ya"):"Oke";
   ya.classList.toggle("btn-hapus",!!opsi.hapus);
-  ya.disabled=false; batal.disabled=false;
+  latar.classList.toggle("popup-dukungan",!!opsi.dukungan);
+  kopi.hidden=!opsi.labelKopi;
+  kopi.textContent=opsi.labelKopi||"☕ Traktir Kopi";
+  ya.disabled=false; batal.disabled=false; kopi.disabled=false;
   latar.hidden=false;
   latar.classList.add("tampil");
   /* Fokus awal: konfirmasi ke Batal (Enter tidak sengaja menyetujui),
@@ -1728,7 +1795,9 @@ function prosesPopup(){
      pemanggil popup. */
   const fokusAwal=document.activeElement;
   const tutup=hasil=>{
-    ya.onclick=batal.onclick=latar.onclick=null;
+    ya.onclick=batal.onclick=kopi.onclick=latar.onclick=null;
+    latar.classList.remove("popup-dukungan");
+    kopi.hidden=true;
     document.removeEventListener("keydown",tekan);
     latar.classList.remove("tampil");
     latar.hidden=true;
@@ -1740,6 +1809,7 @@ function prosesPopup(){
   };
   const tekan=e=>{ if(e.key==="Escape") tutup(!konfirmasi); };
   ya.onclick=()=>tutup(true);
+  kopi.onclick=()=>tutup("kopi");
   batal.onclick=()=>tutup(false);
   latar.onclick=e=>{ if(e.target===latar) tutup(!konfirmasi); };
   document.addEventListener("keydown",tekan);
@@ -8573,7 +8643,7 @@ document.addEventListener("focusin",e=>{
   if(el.matches&&el.matches('input[inputmode="decimal"], input[type="number"]')) el.select();
 });
 document.addEventListener("click",e=>{
-  const btn=e.target.closest("button"); if(!btn||btn.id==="btnUbahId"||btn.id==="popupYa"||btn.id==="popupBatal"||btn.classList.contains("secondary")||btn.classList.contains("unggah-btn")) return;
+  const btn=e.target.closest("button"); if(!btn||btn.id==="btnUbahId"||btn.id==="popupYa"||btn.id==="popupBatal"||btn.id==="popupKopi"||btn.classList.contains("secondary")||btn.classList.contains("unggah-btn")) return;
   const sp=document.createElement("span"); sp.className="spinner"; btn.after(sp);
   const dikunciHandler=btn.disabled; // tombol async (Generate AI) sudah dimatikan handler-nya
   if(!dikunciHandler) btn.disabled=true;
