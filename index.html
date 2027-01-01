@@ -815,6 +815,15 @@ button:disabled{opacity:.65;cursor:wait}
   .unduh-aplikasi .ua-versi{font-size:11.5px;color:rgba(255,255,255,.85);
     letter-spacing:.3px;text-align:center}
   @media print{ .unduh-aplikasi{display:none!important} }
+  /* Strip statistik publik sangat kecil di bawah header (2.6.8):
+     satu baris, tersembunyi sampai angka GoatCounter berhasil
+     diambil; tidak tercetak dan tidak menggeser apa pun saat gagal. */
+  .statistik-publik{display:none;text-align:center;background:#f0fdf4;
+    border-bottom:1px solid #bbf7d0;color:#14532d;font-size:11px;
+    line-height:1.35;padding:4px 8px;white-space:nowrap;overflow:hidden}
+  .statistik-publik.tampil{display:block}
+  .statistik-publik b{font-weight:800}
+  @media print{ .statistik-publik{display:none!important} }
 
   /* 2.3.8 tabel/grafik/keterangan gambar tahunan */
   .th-tabel-box{margin:8px 0 14px;padding:10px;border:1px solid #c8e6c9;border-radius:10px;background:#f7fbf7}
@@ -884,9 +893,10 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.6.7</span>
+    <span class="ua-versi">Versi 2.6.8</span>
   </div>
 </header>
+<div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator">APK <b id="statApk">…</b> · Ekstensi <b id="statEkstensi">…</b> · PDF <b id="statPdf">…</b></div>
 <div class="wrap">
   <div class="panel form">
 
@@ -9830,6 +9840,58 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
 
 </script>
 <script>
+/* Strip statistik publik (2.6.8): angka total seluruh pengguna dari
+   public counter GoatCounter (event download-apk, download-ekstensi,
+   pdf-dibuat). Tanpa API token. Endpoint hanya bekerja bila pemilik
+   mengaktifkan "Allow adding visitor counts" (allow_counter) di
+   GoatCounter; bila 403/gagal, strip tetap tersembunyi dan webapp
+   tidak terganggu. Cache lokal 1 jam; file:// dilewati sama sekali
+   supaya loading lokal tidak menahan/menembak jaringan. */
+(function(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  const KUNCI="skp-statistik-publik", JEDA=3600000;
+  const strip=document.getElementById("statistikPublik");
+  if(!strip) return;
+  const target={apk:document.getElementById("statApk"),
+    ekstensi:document.getElementById("statEkstensi"),
+    pdf:document.getElementById("statPdf")};
+  const fmt=n=>Number(n).toLocaleString("id-ID");
+  function tampil(d){
+    if(!d||![d.apk,d.ekstensi,d.pdf].every(n=>Number.isFinite(Number(n)))) return false;
+    target.apk.textContent=fmt(d.apk);
+    target.ekstensi.textContent=fmt(d.ekstensi);
+    target.pdf.textContent=fmt(d.pdf);
+    strip.classList.add("tampil");
+    return true;
+  }
+  let cache=null;
+  try{ cache=JSON.parse(localStorage.getItem(KUNCI)||"null"); }catch(e){}
+  if(cache&&tampil(cache)&&Date.now()-(cache.waktu||0)<JEDA) return;
+  async function ambil(event){
+    const ctl=("AbortController" in window)?new AbortController():null;
+    const batas=ctl?setTimeout(()=>ctl.abort(),4000):null;
+    try{
+      const r=await fetch("https://skp.goatcounter.com/counter/"+event+".json",
+        {credentials:"omit",cache:"no-store",signal:ctl?ctl.signal:undefined});
+      if(!r.ok) throw new Error("counter "+r.status);
+      const j=await r.json();
+      const mentah=(j&&(j.count!=null?j.count:j.count_unique));
+      const n=Number(String(mentah).replace(/[^0-9]/g,""));
+      if(!Number.isFinite(n)||mentah==null||mentah==="") throw new Error("counter kosong");
+      return n;
+    }finally{ if(batas) clearTimeout(batas); }
+  }
+  Promise.all([ambil("download-apk"),ambil("download-ekstensi"),ambil("pdf-dibuat")])
+    .then(([apk,ekstensi,pdf])=>{
+      const d={apk,ekstensi,pdf,waktu:Date.now()};
+      try{ localStorage.setItem(KUNCI,JSON.stringify(d)); }catch(e){}
+      tampil(d);
+    })
+    .catch(()=>{ /* 403 allow_counter belum aktif / offline: diam,
+       strip hanya tampil bila cache lama lengkap sudah ada. */ });
+})();
+</script>
+<script>
 /* Statistik pengguna: hanya kecamatan, kabupaten, provinsi, dan
    jumlah PDF total dan per kategori yang dicatat langsung karena hanya nama lokasi. Nama, NIP, umur, dan isi laporan tidak dicatat.
    Daerah hanya dicatat bila ketiganya terisi, paling banyak sekali
@@ -9920,6 +9982,11 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
    (naikkan ?v= di header bila APK berubah). */
 (function(){
   const INFO_UPDATE=[
+    {id:"tahun-baru-2027",
+     judul:"\uD83C\uDF89 Selamat Tahun Baru 2027",
+     poin:[
+       {teks:"Terima kasih sudah memakai SKP Generator sepanjang 2026. Semoga di tahun 2027 laporan Bapak/Ibu Penyuluh makin ringan disusun, target tercapai, dan sehat selalu di lapangan. \uD83C\uDF31"}
+     ]},
     {id:"update-2.6.6",
      judul:"Ada yang baru \u2014 Versi 2.6.6",
      poin:[
