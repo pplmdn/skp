@@ -766,6 +766,22 @@ button:disabled{opacity:.65;cursor:wait}
     background:linear-gradient(135deg,#fef3c7,#fde68a);
     box-shadow:0 8px 22px rgba(245,158,11,.28)}
   .popup-dukungan .popup-isi{text-align:center;padding:12px 24px 2px;color:#374151}
+  /* 2.8.1: manfaat traktir terasa di popup selesai PDF: kotak
+     hijau muda berisi kegunaan dukungan + kemudahan nominal/QRIS,
+     dan catatan tidak wajib di bawah tombol. */
+  .popup-manfaat{display:none}
+  .popup-dukungan .popup-manfaat{display:block;margin:14px 24px 0;
+    background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;
+    padding:11px 14px;text-align:left}
+  .popup-manfaat li{list-style:none;position:relative;padding-left:24px;
+    margin:5px 0;font-size:13.5px;line-height:1.45;color:#14532d}
+  .popup-manfaat li::before{content:"\2713";position:absolute;left:0;top:0;
+    width:17px;height:17px;border-radius:50%;background:#16a34a;color:#fff;
+    font-size:11px;font-weight:800;line-height:17px;text-align:center}
+  .popup-manfaat ul{margin:0;padding:0}
+  .popup-catatan-dukungan{display:none}
+  .popup-dukungan .popup-catatan-dukungan{display:block;text-align:center;
+    margin:-8px 24px 16px;font-size:12.5px;color:#6b7280}
   /* 2.7.3: tombol TikTok dan Traktir Kopi sebelahan sama besar,
      Tutup full di bawahnya (1 Jan 2027). */
   .popup-dukungan .popup-tombol{flex-direction:row;flex-wrap:wrap;
@@ -877,7 +893,9 @@ button:disabled{opacity:.65;cursor:wait}
      alamat lama diarahkan ke domain baru). Pengunjung yang membuka
      penyuluhdigital.my.id langsung lewat browser HP tidak diblokir.
      Di dalam APK (UA SKPGeneratorApp), desktop, dan iPhone tidak
-     tampil. Tombol langsung mengunduh APK 1.6. Tidak tercetak. */
+     tampil. Tombol langsung mengunduh APK 1.6. Pengguna browser
+     yang salah sasaran dari tautan lama punya jalan keluar dua
+     langkah (.wu-lewat, audit 2.8.1). Tidak tercetak. */
   html.kunci-gulir,html.kunci-gulir body{overflow:hidden}
   .wajib-update{position:fixed;inset:0;z-index:300;overflow-y:auto;
     background:radial-gradient(circle at 88% -6%,rgba(255,255,255,.16) 0 26%,transparent 27%),
@@ -919,6 +937,30 @@ button:disabled{opacity:.65;cursor:wait}
   .wu-tombol:focus-visible{outline:3px solid #14532d;outline-offset:3px}
   .wu-catatan{font-size:13.5px!important;color:#60756a!important}
   .wu-domain{margin-top:5px!important;font-weight:800;color:#2e7d32!important}
+  /* Jalan keluar pengguna browser (audit 2.8.1): tautan lama juga
+     bisa diklik pengguna browser biasa, jadi layar wajib tidak
+     boleh mengunci total. Tombolnya sekunder (teks bergaris bawah,
+     jauh lebih kecil dari tombol Update) dan membuka konfirmasi
+     dua langkah; pilihan hanya diingat per sesi tab, bukan
+     permanen, supaya APK lama tetap diarahkan update tiap sesi
+     baru. */
+  .wu-lewat{margin-top:10px;background:none;border:0;color:#2e7d32;
+    font-weight:700;font-size:14px;text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer;padding:8px 10px}
+  .wu-lewat:focus-visible{outline:3px solid #14532d;outline-offset:2px}
+  .wu-konfirmasi{margin-top:8px;background:#fff8e1;
+    border:1px solid #ffe082;border-radius:14px;padding:12px 14px;
+    text-align:left}
+  .wu-konfirmasi[hidden]{display:none}
+  .wu-konfirmasi p{margin:0;font-size:13.5px;line-height:1.5;color:#455a4a}
+  .wu-konfirmasi .wu-konfirmasi-tombol{display:flex;gap:8px;
+    flex-wrap:wrap;margin-top:10px}
+  .wu-konfirmasi button{margin:0;padding:9px 14px;border-radius:999px;
+    font-weight:700;font-size:13.5px;cursor:pointer}
+  .wu-konfirmasi .wu-tetap-lanjut{background:#fff;color:#14532d;
+    border:1.5px solid #2e7d32}
+  .wu-konfirmasi .wu-kembali{background:none;color:#60756a;border:0;
+    text-decoration:underline;text-underline-offset:3px}
   @media (max-width:640px){
     .wajib-update{padding:20px 12px 24px}
     .wu-kartu{padding:24px 18px 20px;border-radius:24px}
@@ -961,6 +1003,14 @@ button:disabled{opacity:.65;cursor:wait}
     color:#fff;border:1px solid rgba(255,255,255,.5);box-shadow:none;
     font-size:12px;padding:4px 11px;line-height:1.25}
   .unduh-aplikasi button.ua-tombol.ua-sekunder:hover{background:rgba(255,255,255,.3)}
+  /* 2.8.1: tombol Traktir Kopi tetap di header, tampil di semua
+     perangkat (Android/APK/iPhone/desktop), emas supaya terlihat
+     tanpa denyut. Klik tercatat GoatCounter terpisah dari popup. */
+  .unduh-aplikasi a.ua-tombol.ua-kopi{display:inline-flex;
+    background:linear-gradient(90deg,#ffd54f,#ffb300);color:#5d4037;
+    box-shadow:0 2px 8px rgba(0,0,0,.28)}
+  .unduh-aplikasi a.ua-tombol.ua-kopi:hover{background:linear-gradient(90deg,#ffe082,#ffc107)}
+  .unduh-aplikasi a.ua-tombol.ua-kopi:focus-visible{outline:2px solid #fff;outline-offset:2px}
   @media (max-width:640px){
     .unduh-aplikasi a.ua-tombol{font-size:12px;padding:6px 10px}
   }
@@ -1032,11 +1082,17 @@ button:disabled{opacity:.65;cursor:wait}
     <div id="popupIkon" class="popup-ikon" aria-hidden="true">☕</div>
     <div id="popupJudul" class="popup-kepala">Pemberitahuan</div>
     <div id="popupIsi" class="popup-isi"></div>
+    <div id="popupManfaat" class="popup-manfaat" hidden><ul>
+      <li>SKP Generator tetap <b>gratis</b> untuk semua penyuluh</li>
+      <li>Membantu biaya domain &amp; pengembangan fitur berikutnya</li>
+      <li>Nominal bebas, bisa <b>QRIS / e-wallet</b></li>
+    </ul></div>
     <div class="popup-tombol">
       <button type="button" id="popupBatal" class="popup-batal">Batal</button>
       <button type="button" id="popupKopi" hidden>☕ Traktir Kopi</button>
       <button type="button" id="popupYa">Oke</button>
     </div>
+    <div id="popupCatatanDukungan" class="popup-catatan-dukungan" hidden>Tidak wajib &mdash; laporanmu tetap gratis.</div>
   </div>
 </div>
 <div id="infoUpdate" class="info-update no-print" role="status"
@@ -1059,6 +1115,18 @@ button:disabled{opacity:.65;cursor:wait}
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5" stroke="#14532d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/></svg>
       <span id="wajibUpdateLabel">Update Sekarang</span></a>
     <p class="wu-catatan" id="wajibUpdateCatatan">Aplikasi lama tidak dapat dilanjutkan sebelum update.</p>
+    <button type="button" class="wu-lewat" id="wajibUpdateLewat"
+      aria-expanded="false" aria-controls="wajibUpdateKonfirmasi">Saya pakai browser, lanjutkan</button>
+    <div class="wu-konfirmasi" id="wajibUpdateKonfirmasi" hidden>
+      <p>Layar ini muncul karena tautan berasal dari alamat/aplikasi lama.
+        Jika Anda memang memakai browser, Anda bisa lanjut di browser.
+        Jika Anda membuka dari aplikasi lama, update tetap disarankan
+        agar SKP Generator terbuka langsung di aplikasi.</p>
+      <div class="wu-konfirmasi-tombol">
+        <button type="button" class="wu-tetap-lanjut" id="wajibUpdateTetapLanjut">Tetap lanjut di browser</button>
+        <button type="button" class="wu-kembali" id="wajibUpdateKembali">Kembali</button>
+      </div>
+    </div>
     <p class="wu-domain">penyuluhdigital.my.id</p>
   </div>
 </div>
@@ -1070,9 +1138,15 @@ button:disabled{opacity:.65;cursor:wait}
    membuka penyuluhdigital.my.id langsung lewat browser HP (tanpa
    penanda kedatangan dari alamat lama/APK lama) TIDAK diblokir. Di dalam APK,
    desktop, iPhone, dan berkas lokal (file://, untuk panel) tidak
-   tampil. Tidak ada tombol tutup; penanda sesi tab membuat reload
-   tetap terblokir, tetapi tab/kunjungan langsung berikutnya tidak
-   ikut terblokir. */
+   tampil. Penanda sesi tab membuat reload tetap terblokir, tetapi
+   tab/kunjungan langsung berikutnya tidak ikut terblokir.
+   Audit 2.8.1: pengguna browser biasa yang mengklik tautan lama
+   ikut terblokir dan dulu tidak punya jalan keluar. Sekarang ada
+   pilihan sekunder "Saya pakai browser, lanjutkan" dua langkah:
+   konfirmasi dulu, lalu penanda tautan lama dibersihkan dari URL
+   dan pilihan diingat HANYA per sesi tab (bukan permanen), jadi
+   pengguna APK lama yang membuka aplikasi lagi di sesi baru tetap
+   diarahkan update, sedangkan pengguna browser tidak terkunci. */
 (function(){
   try{
     if(location.protocol!=="http:"&&location.protocol!=="https:") return;
@@ -1083,6 +1157,8 @@ button:disabled{opacity:.65;cursor:wait}
       ||(kasar&&/Linux|X11/i.test(ua)&&!/Windows|Macintosh|Mac OS/i.test(ua));
     if(!android) return;
     var KUNCI_SESI="skp-wajib-update-dari-alamat-lama";
+    var KUNCI_LEWAT="skp-wajib-update-browser-dipilih";
+    try{ if(sessionStorage.getItem(KUNCI_LEWAT)==="1") return; }catch(e){}
     var dariLama=false;
     try{ dariLama=sessionStorage.getItem(KUNCI_SESI)==="1"; }catch(e){}
     if(!dariLama&&/(^|\.)pplmdn\.github\.io$/i.test(location.hostname))
@@ -1110,6 +1186,51 @@ button:disabled{opacity:.65;cursor:wait}
     try{ sessionStorage.setItem(KUNCI_SESI,"1"); }catch(e){}
     document.documentElement.classList.add("kunci-gulir");
     document.getElementById("wajibUpdate").hidden=false;
+    var btnLewat=document.getElementById("wajibUpdateLewat");
+    var kotakKonfirmasi=document.getElementById("wajibUpdateKonfirmasi");
+    if(btnLewat&&kotakKonfirmasi){
+      btnLewat.addEventListener("click",function(){
+        kotakKonfirmasi.hidden=false;
+        btnLewat.setAttribute("aria-expanded","true");
+        var btnTetap=document.getElementById("wajibUpdateTetapLanjut");
+        if(btnTetap) try{ btnTetap.focus({preventScroll:true}); }catch(e){}
+      });
+      var btnKembali=document.getElementById("wajibUpdateKembali");
+      if(btnKembali) btnKembali.addEventListener("click",function(){
+        kotakKonfirmasi.hidden=true;
+        btnLewat.setAttribute("aria-expanded","false");
+        try{ btnLewat.focus({preventScroll:true}); }catch(e){}
+      });
+      var btnTetapLanjut=document.getElementById("wajibUpdateTetapLanjut");
+      if(btnTetapLanjut) btnTetapLanjut.addEventListener("click",function(){
+        var tersimpan=false;
+        try{
+          sessionStorage.setItem(KUNCI_LEWAT,"1");
+          sessionStorage.removeItem(KUNCI_SESI);
+          tersimpan=true;
+        }catch(e){}
+        /* Bersihkan penanda tautan lama dari URL supaya reload dan
+           tautan yang dibagikan ulang tidak memblokir lagi;
+           parameter lain dan hash dipertahankan. */
+        try{
+          var u=new URL(location.href);
+          if(/^\d{12,14}$/.test(u.searchParams.get("t")||""))
+            u.searchParams.delete("t");
+          if(/^(apk-lama|alamat-lama)$/i.test(u.searchParams.get("dari")||""))
+            u.searchParams.delete("dari");
+          history.replaceState(null,"",u.toString());
+        }catch(e){}
+        if(/(^|\.)pplmdn\.github\.io$/i.test(location.hostname)){
+          location.replace("https://penyuluhdigital.my.id/");
+          return;
+        }
+        if(tersimpan){ location.reload(); return; }
+        /* sessionStorage tidak bisa dipakai: jangan reload (bisa
+           terblokir lagi dari referrer lama), cukup buka layarnya. */
+        document.getElementById("wajibUpdate").hidden=true;
+        document.documentElement.classList.remove("kunci-gulir");
+      });
+    }
   }catch(e){}
 })();
 </script>
@@ -1124,7 +1245,8 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=16" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.8.0</span>
+    <a class="ua-tombol ua-kopi" id="uaKopi" href="https://saweria.co/bangnurung" target="_blank" rel="noopener" aria-label="Traktir Kopi untuk pengembang SKP Generator"><svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 18h26l-2.4 13.2a6 6 0 0 1-5.9 4.8h-9.4a6 6 0 0 1-5.9-4.8z" fill="#fff"/><path d="M35 20.5h2.6a5.4 5.4 0 0 1 0 10.8h-3.4" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="22" cy="18.6" rx="11.6" ry="2.5" fill="#6f3b17"/><ellipse cx="22" cy="41.5" rx="15" ry="3" fill="#fff" opacity=".92"/></svg>Traktir Kopi</a>
+    <span class="ua-versi">Versi 2.8.1</span>
   </div>
 </header>
 <div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b></span></div>
@@ -2003,7 +2125,7 @@ function jadwalPopupReviewTiktok(){
       if(!bolehTampilPopupDukungan(sekarang)){ popupReviewTerjadwal=false; return; }
       catatTampilPopupDukungan(sekarang);
     }catch(e){ popupReviewTerjadwal=false; return; }
-    konfirmasiWebapp("Kalau SKP Generator membantumu, kasih ulasan di TikTok atau traktir kopi untuk pengembangnya.\n\nContoh ulasan: \u201Cterbantu banget, laporan selesai lebih cepat.\u201D",
+    konfirmasiWebapp("Satu laporan beres tanpa ngetik ulang dari nol. Kalau SKP Generator menghemat waktumu, traktir kopi seikhlasnya atau kasih ulasan di TikTok ya.\n\nContoh ulasan: \u201Cterbantu banget, laporan selesai lebih cepat.\u201D",
       {judul:"Laporanmu Sudah Jadi!",labelYa:"Komentar di TikTok",
        labelKopi:"Traktir Kopi",labelBatal:"Tutup",dukungan:true})
       .then(pilihan=>{
@@ -2047,7 +2169,9 @@ function prosesPopup(){
         isi=document.getElementById("popupIsi"),
         ya=document.getElementById("popupYa"),
         kopi=document.getElementById("popupKopi"),
-        batal=document.getElementById("popupBatal");
+        batal=document.getElementById("popupBatal"),
+        manfaat=document.getElementById("popupManfaat"),
+        catatan=document.getElementById("popupCatatanDukungan");
   judul.textContent=opsi.judul||(konfirmasi?"Konfirmasi"
     :pesan.includes("✅")?"Berhasil"
     :/gagal|❌/i.test(pesan)?"Gagal":"Pemberitahuan");
@@ -2057,6 +2181,8 @@ function prosesPopup(){
   ya.textContent=konfirmasi?(opsi.labelYa||"Ya"):"Oke";
   ya.classList.toggle("btn-hapus",!!opsi.hapus);
   latar.classList.toggle("popup-dukungan",!!opsi.dukungan);
+  if(manfaat) manfaat.hidden=!opsi.dukungan;
+  if(catatan) catatan.hidden=!opsi.dukungan;
   kopi.hidden=!opsi.labelKopi;
   if(opsi.dukungan){
     ya.innerHTML=IKON_TIKTOK_POPUP
@@ -2085,6 +2211,8 @@ function prosesPopup(){
   const tutup=hasil=>{
     ya.onclick=batal.onclick=kopi.onclick=latar.onclick=null;
     latar.classList.remove("popup-dukungan");
+    if(manfaat) manfaat.hidden=true;
+    if(catatan) catatan.hidden=true;
     kopi.hidden=true;
     document.removeEventListener("keydown",tekan);
     latar.classList.remove("tampil");
@@ -9257,12 +9385,58 @@ function gambarBatasHalaman(hanyaNomor){
         }
         if(berurutan&&n===berikut.el) j.dasar=Math.max(j.dasar,berikut.bawah);
       }
+      /* Kebutuhan isi minimum sesudah judul, diukur dari dasar
+         rantai judul sampai potongan isi pertama yang saat cetak
+         tidak terpisah dari judulnya (break-after:avoid). Dulu
+         tetap 42px (2 baris) untuk semua judul: judul tabel yang
+         jatuh di dasar halaman dianggap muat padahal kepala tabel
+         + baris pertama (bisa multi-baris) tidak muat, sehingga
+         saat cetak judul+tabel pindah halaman dan nomor Daftar
+         Tabel meleset satu (audit 2.8.1, laporan panjang). Jarak
+         margin judul->isi ikut dihitung. */
+      j.minIsi=MIN_ISI;
+      try{
+        let n=j.el.nextElementSibling;
+        while(n&&n.classList&&(n.classList.contains("th-judul")
+            ||n.classList.contains("th-judul-hal")
+            ||n.classList.contains("th-judul-tabel")))
+          n=n.nextElementSibling;
+        if(n){
+          const atasN=atas(n), bawahN=atasN+tinggiEl(n);
+          if(n.tagName==="TABLE"){
+            const kepala=n.querySelector("thead");
+            const baris1=n.querySelector("tbody tr")||n.querySelector("tr");
+            const dasarPotongan=baris1?atas(baris1)+tinggiEl(baris1)
+              :(kepala?atas(kepala)+tinggiEl(kepala):bawahN);
+            j.minIsi=Math.max(MIN_ISI,dasarPotongan-j.dasar);
+          }else if(n.classList&&(n.classList.contains("th-lampiran-foto-grid")
+              ||n.classList.contains("th-lampiran-lcs-grid"))){
+            const anak=n.firstElementChild;
+            j.minIsi=Math.max(MIN_ISI,
+              (anak?atas(anak)+tinggiEl(anak):bawahN)-j.dasar);
+          }else if(n.classList&&(n.classList.contains("th-grafik")
+              ||n.classList.contains("th-lampiran-pdf-img")
+              ||n.classList.contains("ttd")
+              ||n.classList.contains("th-ttd-kp"))){
+            j.minIsi=Math.max(MIN_ISI,bawahN-j.dasar);
+          }else{
+            const lh=parseFloat(getComputedStyle(n).lineHeight)||21;
+            j.minIsi=Math.max(0,atasN-j.dasar)
+              +Math.min(tinggiEl(n),2*lh);
+          }
+        }
+      }catch(e){}
     });
     /* Batas paksa (judul bab tahunan): halaman baru tepat sebelum
        judul bab, berapa pun isi halaman sebelumnya. Segmen antar
-       batas paksa dipaginasi sendiri; judul bab yang sudah jatuh
-       nyaris di awal halaman (<=48px sesudah batas) tidak diberi
-       batas lagi agar tidak lahir halaman kosong ganda. */
+       batas paksa dipaginasi sendiri. Judul bab yang hanya berjarak
+       margin (<=16px) dari awal halaman model tidak diberi batas
+       lagi (tidak ada isi di antaranya, halaman kosong ganda tidak
+       lahir); tetapi bila ada isi nyata di awal halaman itu
+       (mis. 1-2 baris akhir bab sebelumnya yang meluber), bab tetap
+       mulai halaman cetak berikutnya. Ambang lama 48px menelan
+       luberan 1 baris + margin sehingga nomor bab berikutnya
+       meleset satu pada laporan panjang (audit 2.8.1). */
     const paksa=(daftarPaksa||[]).map(el=>atas(el))
       .filter(y=>y>mulai+2&&y<akhir).sort((a,c)=>a-c);
     /* Blok tak terpotong (tabel data, grafik): garis batas tidak boleh
@@ -9288,19 +9462,31 @@ function gambarBatasHalaman(hanyaNomor){
       .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el)}))
       .filter(r=>r.bawah>mulai&&r.y<akhir);
     const paragraf=((ekstra&&ekstra.paragraf)||[])
-      .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el)}))
-      .filter(r=>r.bawah>mulai&&r.y<akhir&&r.bawah-r.y>30);
+      .map(el=>({el,y:atas(el),bawah:atas(el)+tinggiEl(el),
+        lh:parseFloat(getComputedStyle(el).lineHeight)||21}))
+      .filter(r=>r.bawah>mulai&&r.y<akhir&&r.bawah-r.y>4);
     let awalHal=mulai,penjaga=0;
     const paginasiSampai=batasAkhir=>{
       while(awalHal+tinggiHalaman<batasAkhir&&penjaga++<500){
         const calon=awalHal+tinggiHalaman;
+        /* Semua calon batas halaman dikumpulkan lalu yang PALING
+           AWAL yang dipakai, karena di situlah cetak benar-benar
+           memutus halaman; sisanya dihitung ulang sesudah isi
+           bergeser ke halaman berikut. Dulu judul yatim/blok yang
+           lebih akhir menang atas baris tabel/paragraf yang
+           terpotong lebih awal, sehingga model memuat isi lebih
+           banyak per halaman daripada cetak dan nomor daftar
+           bergeser pada laporan panjang (audit 2.8.1). */
+        const kandidat=[];
         const yatim=judul.find(j=>j.y>awalHal+2&&j.y<calon
-          &&j.dasar+MIN_ISI>calon);
+          &&j.dasar+(j.minIsi||MIN_ISI)>calon
+          /* Judul+isi minimum yang memang tidak muat satu halaman
+             penuh tidak dipindah terus-menerus (diukur dari judul
+             itu sendiri, bukan dari awal halaman berjalan). */
+          &&(j.dasar-j.y)+(j.minIsi||MIN_ISI)<=tinggiHalaman+2);
+        if(yatim) kandidat.push({yBatas:yatim.y-6,awalBerikut:yatim.y});
         const terpotong=blok.find(b=>b.y>awalHal+2&&b.y<calon&&b.bawah>calon);
-        if(yatim&&(!terpotong||yatim.y<=terpotong.y)){
-          batas.push(yatim.y-6);
-          awalHal=yatim.y;
-        }else if(terpotong){
+        if(terpotong){
           /* Batas sebelum blok ikut membawa judul yang langsung
              mendahuluinya (judul tabel, judul subbab di atasnya),
              supaya judul tidak yatim di dasar halaman sebelumnya. */
@@ -9311,40 +9497,68 @@ function gambarBatasHalaman(hanyaNomor){
             yBatas=atas(n);
             n=n.previousElementSibling;
           }
-          batas.push(yBatas-6);
-          awalHal=yBatas;
-        }else{
-          let yBatas=calon,awalBerikut=calon;
-          const tabel=tabelPecah.find(t=>calon>t.y+2&&calon<t.bawah-2);
-          const baris=barisTabel.find(r=>calon>r.y+2&&calon<r.bawah-2);
-          if(baris&&baris.y>awalHal+2){
+          kandidat.push({yBatas:yBatas-6,awalBerikut:yBatas});
+        }
+        const tabel=tabelPecah.find(t=>calon>t.y+2&&calon<t.bawah-2);
+        const baris=barisTabel.find(r=>calon>r.y+2&&calon<r.bawah-2);
+        if(baris&&baris.y>awalHal+2){
+          if(baris.bawah-baris.y<tinggiHalaman-(tabel?tabel.kepala:0)){
             /* Baris utuh pindah ke halaman berikut; kepala tabel
                berulang memakan tempat di halaman itu. */
-            yBatas=baris.y-2;
-            awalBerikut=baris.y-(tabel?tabel.kepala:0);
-          }else if(tabel){
-            awalBerikut=calon-tabel.kepala;
+            kandidat.push({yBatas:baris.y-2,
+              awalBerikut:baris.y-(tabel?tabel.kepala:0)});
           }else{
-            const par=paragraf.find(r=>calon>r.y+2&&calon<r.bawah-2);
-            if(par){
-              const barisSebelum=Math.floor((calon-par.y)/21);
-              const barisSesudah=Math.ceil((par.bawah-calon)/21);
-              if(barisSebelum<2&&par.y>awalHal+2){
-                yBatas=par.y-2; awalBerikut=par.y;
-              }else if(barisSesudah<2){
-                yBatas=calon-21; awalBerikut=calon-21;
-              }
-            }
+            /* Baris lebih tinggi dari satu halaman: cetak terpaksa
+               memotongnya; kepala berulang di halaman berikut. */
+            kandidat.push({yBatas:calon,
+              awalBerikut:calon-(tabel?tabel.kepala:0)});
           }
-          if(awalBerikut<=awalHal+2){ yBatas=calon; awalBerikut=calon; }
-          batas.push(yBatas);
-          awalHal=awalBerikut;
+        }else if(tabel){
+          kandidat.push({yBatas:calon,awalBerikut:calon-tabel.kepala});
         }
+        const par=paragraf.find(r=>calon>r.y+2&&calon<r.bawah-2);
+        if(par){
+          /* Orphans/widows 2 baris dengan batas sejajar baris
+             sebenarnya (tinggi baris elemen itu), bukan calon-21
+             yang bisa meleset sampai satu baris dan menumpuk
+             jadi selisih halaman di laporan panjang. Widows 2
+             berarti dua baris terakhir pindah bersama, bukan satu.
+             Entri daftar satu baris dan paragraf pendek ikut
+             dihitung: yang terpotong batas pindah utuh. */
+          const totalBaris=Math.max(1,Math.round((par.bawah-par.y)/par.lh));
+          const barisSebelum=Math.floor((calon-par.y)/par.lh);
+          const barisSesudah=totalBaris-barisSebelum;
+          if(barisSesudah<2&&barisSebelum>=3){
+            const atasDuaBarisTerakhir=par.y+(totalBaris-2)*par.lh;
+            if(atasDuaBarisTerakhir>awalHal+2)
+              kandidat.push({yBatas:atasDuaBarisTerakhir,
+                awalBerikut:atasDuaBarisTerakhir});
+            else kandidat.push({yBatas:calon,awalBerikut:calon});
+          }else if(par.y>awalHal+2&&(totalBaris<=2||barisSebelum<2
+              ||barisSesudah<2)){
+            kandidat.push({yBatas:par.y-2,awalBerikut:par.y});
+          }else{
+            /* Potongan paragraf biasa juga sejajar baris: halaman
+               berikut mulai di atas baris pertama yang pindah,
+               bukan di calon kontinu yang memotong tengah baris.
+               Selisih pecahan baris yang dibiarkan menumpuk jadi
+               satu halaman pada laporan panjang (audit 2.8.1). */
+            const atasBarisBerikut=par.y+barisSebelum*par.lh;
+            kandidat.push({yBatas:atasBarisBerikut,
+              awalBerikut:atasBarisBerikut});
+          }
+        }
+        kandidat.sort((a,c)=>a.yBatas-c.yBatas);
+        let pilihan=kandidat[0]||{yBatas:calon,awalBerikut:calon};
+        if(pilihan.awalBerikut<=awalHal+2)
+          pilihan={yBatas:calon,awalBerikut:calon};
+        batas.push(pilihan.yBatas);
+        awalHal=pilihan.awalBerikut;
       }
     };
     paksa.forEach(y=>{
       paginasiSampai(y);
-      if(y-awalHal>48){ batas.push(y-6); }
+      if(y-awalHal>16){ batas.push(y-6); }
       awalHal=y;
     });
     paginasiSampai(akhir);
@@ -9373,18 +9587,26 @@ function gambarBatasHalaman(hanyaNomor){
        Kata Pengantar membuat keduanya terbaca halaman ii yang sama. */
     const romawiEls=[...lap.querySelectorAll(".th-hal-romawi")];
     const isiEls=[...lap.querySelectorAll(".th-hal-isi")];
-    const bagian=romawiEls.map((el,i)=>({el,mulai:atas(el),
-      akhir:i+1<romawiEls.length?atas(romawiEls[i+1]):atas(isi),gaya:"romawi"}));
-    isiEls.forEach((el,i)=>bagian.push({el,mulai:atas(el),
-      akhir:i+1<isiEls.length?atas(isiEls[i+1]):atas(lampiran),gaya:"angka"}));
+    /* Akhir bagian = dasar kontennya sendiri, bukan awal bagian
+       berikutnya: jarak margin antar-bagian di layar (6-14px,
+       termasuk margin judul bagian berikut yang saat cetak
+       terpotong di atas halaman barunya) dulu ikut terhitung
+       sebagai tinggi bagian, sehingga bagian yang isinya nyaris
+       tepat satu halaman (mis. Daftar Gambar 2 halaman, lampiran
+       foto/LCS banyak) bisa terhitung satu halaman lebih banyak
+       dan menggeser semua nomor sesudahnya (audit 2.8.1). */
+    const dasarBagian=el=>atas(el)+tinggiEl(el);
+    const bagian=romawiEls.map(el=>({el,mulai:atas(el),
+      akhir:dasarBagian(el),gaya:"romawi"}));
+    isiEls.forEach(el=>bagian.push({el,mulai:atas(el),
+      akhir:dasarBagian(el),gaya:"angka"}));
     /* Lembar lampiran (langsung sesudah isi/pustaka, tanpa halaman
        daftar bernomor) ikut dihitung urutan halamannya (tanpa nomor
        tercetak di halamannya sendiri), supaya entri LAMPIRAN dan
        foto/PDF di Daftar Gambar menunjuk halaman sebenarnya. */
     const lampiranEls=[...lap.querySelectorAll(".th-lampiran")];
-    lampiranEls.forEach((el,i)=>bagian.push({el,mulai:atas(el),
-      akhir:i+1<lampiranEls.length?atas(lampiranEls[i+1]):total,
-      gaya:"lampiran"}));
+    lampiranEls.forEach(el=>bagian.push({el,mulai:atas(el),
+      akhir:dasarBagian(el),gaya:"lampiran"}));
     /* Batas antarhalaman tiap bagian, menghormati judul tidak terpisah
        dari isinya; nomor tengah bawah dan nomor Daftar Isi mengikuti
        posisi batas yang sudah digeser ini. */
@@ -9397,11 +9619,20 @@ function gambarBatasHalaman(hanyaNomor){
         /* Tabel data TIDAK masuk blok tak terpotong: saat cetak tabel
            panjang terpecah antarhalaman (baris utuh, kepala berulang)
            dan judul tabelnya tetap di halaman awal tabel. Grafik,
-           foto, dan gambar PDF lampiran yang tidak boleh terpotong. */
-        b.el?[...b.el.querySelectorAll(".th-grafik,.th-lampiran-foto,.th-lampiran-pdf-img,.ttd")]:[],
+           foto, gambar PDF lampiran, dan blok tanda tangan Kata
+           Pengantar (.th-ttd-kp, break-inside:avoid) tidak boleh
+           terpotong. */
+        b.el?[...b.el.querySelectorAll(".th-grafik,.th-lampiran-foto,.th-lampiran-pdf-img,.ttd,.th-ttd-kp")]:[],
         b.el?{tabel:[...b.el.querySelectorAll(".th-tabel-data")],
           baris:[...b.el.querySelectorAll(".th-tabel-data tr")],
-          paragraf:[...b.el.querySelectorAll("p")]}:null);
+          /* Paragraf isi + entri daftar + poin bernomor; judul
+             ditangani jalur yatim, paragraf di dalam tabel/grafik/
+             foto/tanda tangan mengikuti bloknya masing-masing. */
+          paragraf:[...b.el.querySelectorAll("p,.th-poin-nomor li")]
+            .filter(el=>!el.classList.contains("th-judul")
+              &&!el.classList.contains("th-judul-hal")
+              &&!el.classList.contains("th-judul-tabel")
+              &&!el.closest("table,.th-grafik,.th-lampiran-foto,.ttd,.th-ttd-kp"))}:null);
       b.jml=b.akhir>b.mulai?b.batas.length+1:0;
     });
     const halRomawi=bagian.filter(b=>b.gaya==="romawi")
@@ -10307,6 +10538,10 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     try{ kirimGoatCounter(peristiwa,judul); }catch(e){}
     try{ if(typeof catatCounterRealtime==="function") catatCounterRealtime("unduhan"); }catch(e){}
   }
+  const kopiHeader=document.getElementById("uaKopi");
+  if(kopiHeader) kopiHeader.addEventListener("click",()=>{
+    try{ kirimGoatCounter("traktir-kopi-header","Klik Traktir Kopi Header SKP Generator"); }catch(e){}
+  });
   apk.addEventListener("click",()=>catatUnduh("download-apk","Download APK SKP Generator"));
   eks.addEventListener("click",()=>catatUnduh("download-ekstensi","Download Ekstensi Chrome SKP Generator"));
   tut.addEventListener("click",()=>{
@@ -10643,21 +10878,27 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
    Untuk mengumumkan update berikutnya (APK terbaru, kategori/versi
    laporan terbaru, atau update lain) cukup tambah satu entri BARU
    di paling atas INFO_UPDATE dengan id yang belum pernah dipakai;
-   entri lama boleh dibiarkan (yang sudah dilihat tidak tampil lagi,
-   yang belum dilihat tampil satu per satu pada kunjungan berikutnya).
+   entri lama boleh dibiarkan (hanya entri banner terbaru yang
+   tampil sekali; entri lebih lama otomatis dianggap terlihat).
    Poin dengan apk:true menampilkan tombol Download APK hanya di
    Android di luar aplikasi; alamatnya mengikuti tombol header
    (naikkan ?v= di header bila APK berubah). Entri ringkas boleh
    apk:true (tombol Update APK) dan hanyaAndroid:true supaya hanya
    tampil di browser Android di luar aplikasi. Khusus APK 1.6,
    pengguna APK lama yang datang dari alamat lama dipaksa update
-   lewat layar penuh #wajibUpdate (tanpa tombol tutup; kunjungan
-   langsung ke domain baru tidak diblokir); entri wajibApk di
-   bawah hanya penanda
-   supaya banner kecil tidak ikut tampil. Notifikasi hanya untuk
-   update besar. */
+   lewat layar penuh #wajibUpdate (kunjungan langsung ke domain
+   baru tidak diblokir). Entri wajibApk BUKAN banner dan tidak
+   boleh menghentikan banner: audit 2.8.1 menemukan entri wajibApk
+   di puncak daftar membuat script berhenti, sehingga notifikasi
+   update tidak pernah tampil untuk pengguna lain. Banner yang
+   tampil adalah entri non-wajibApk terbaru; entri banner yang
+   lebih lama otomatis dianggap sudah terlihat supaya pengguna
+   baru tidak menerima antrean notifikasi lama. Notifikasi hanya
+   untuk update besar, kartu kecil satu baris. */
 (function(){
   const INFO_UPDATE=[
+    {id:"update-2.8.1",
+     ringkas:"\u2728 Lampiran LCS tahunan \u00b7 APK 1.6"},
     {id:"apk-1.6-wajib",wajibApk:true},
     {id:"update-2.7.0",
      ringkas:"\uD83D\uDCF4 Kini bisa offline \u00b7 \u25cf online \u00b7 Unduhan gabungan"},
@@ -10680,21 +10921,36 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   ];
   const KUNCI="skp-info-update-dilihat";
   function bacaDilihat(){
-    try{
-      const v=JSON.parse(localStorage.getItem(KUNCI)||"[]");
-      return Array.isArray(v)?v:[];
-    }catch(e){
+    /* Gabungan localStorage + sessionStorage: bila penulisan ke
+       localStorage gagal (penyimpanan diblokir) tandanya tersimpan
+       di sessionStorage, dan pembacaan berikutnya harus tetap
+       menemukannya supaya notifikasi tidak tampil berulang. */
+    const hasil=[];
+    [localStorage,sessionStorage].forEach(penyimpanan=>{
       try{
-        const v=JSON.parse(sessionStorage.getItem(KUNCI)||"[]");
-        return Array.isArray(v)?v:[];
-      }catch(e2){ return []; }
-    }
+        const v=JSON.parse(penyimpanan.getItem(KUNCI)||"[]");
+        if(Array.isArray(v)) v.forEach(id=>{
+          if(!hasil.includes(id)) hasil.push(id);
+        });
+      }catch(e){}
+    });
+    return hasil;
   }
   function tandaiDilihat(id){
     const daftar=bacaDilihat();
-    if(!daftar.includes(id)) daftar.push(id);
-    try{ localStorage.setItem(KUNCI,JSON.stringify(daftar)); }
-    catch(e){ try{ sessionStorage.setItem(KUNCI,JSON.stringify(daftar)); }catch(e2){} }
+    (Array.isArray(id)?id:[id]).forEach(x=>{
+      if(!daftar.includes(x)) daftar.push(x);
+    });
+    /* sessionStorage hanya cadangan bila localStorage gagal
+       ditulis/dibaca kembali, supaya tanda dilihat tidak
+       mengunci lebih lama dari penyimpanan utamanya. */
+    let tersimpan=false;
+    try{
+      localStorage.setItem(KUNCI,JSON.stringify(daftar));
+      tersimpan=localStorage.getItem(KUNCI)===JSON.stringify(daftar);
+    }catch(e){}
+    if(!tersimpan)
+      try{ sessionStorage.setItem(KUNCI,JSON.stringify(daftar)); }catch(e){}
   }
   const kotak=document.getElementById("infoUpdate");
   if(!kotak) return;
@@ -10716,15 +10972,20 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     }
     return; /* layar wajib menggantikan banner kecil */
   }
-  /* Entri wajibApk bukan banner: di luar browser Android (di dalam
-     APK/desktop/iPhone) tidak ada notifikasi apa pun yang tampil. */
-  if(INFO_UPDATE[0]&&INFO_UPDATE[0].wajibApk) return;
-  /* Hanya notifikasi terbaru yang boleh tampil. Entri lama otomatis
-     dianggap sudah terlihat, terutama untuk pengguna baru, supaya
-     tidak muncul berurutan pada kunjungan berikutnya. */
-  INFO_UPDATE.slice(1).forEach(u=>tandaiDilihat(u.id));
-  const update=INFO_UPDATE[0]&&!bacaDilihat().includes(INFO_UPDATE[0].id)
-    ?INFO_UPDATE[0]:null;
+  /* Banner = entri non-wajibApk terbaru (di perangkat apa pun,
+     termasuk di dalam APK/desktop/iPhone; layar wajib di atas
+     sudah menangani yang terblokir dan tidak menandai apa pun,
+     jadi sesudah update/lewat browser banner ini tetap tampil).
+     Hanya notifikasi terbaru yang boleh tampil: entri banner yang
+     lebih lama otomatis dianggap sudah terlihat, terutama untuk
+     pengguna baru, supaya tidak muncul berurutan pada kunjungan
+     berikutnya. Pengguna yang belum pernah melihat entri terbaru
+     melihatnya sekali; yang sudah menutupnya tidak diganggu. */
+  const entriBanner=INFO_UPDATE.filter(u=>!u.wajibApk);
+  if(entriBanner.length>1)
+    tandaiDilihat(entriBanner.slice(1).map(u=>u.id));
+  const update=entriBanner[0]&&!bacaDilihat().includes(entriBanner[0].id)
+    ?entriBanner[0]:null;
   if(!update) return;
   const ua=navigator.userAgent||"";
   const diAplikasi=/SKPGeneratorApp/i.test(ua);
