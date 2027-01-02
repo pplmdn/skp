@@ -954,7 +954,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.7.3</span>
+    <span class="ua-versi">Versi 2.7.4</span>
   </div>
 </header>
 <div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b></span></div>
@@ -1554,7 +1554,7 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <p style="font-size:13px;color:#555;margin:4px 0 0">Nama, NIP, Wilayah Binaan, dan Kabupaten/Kota pada sampul mengikuti profil aktif. Rencana Tindak Lanjut otomatis untuk tahun berikutnya. Tiap subbab satu kolom: tulis kata kunci/poinnya lalu tekan Generate, hasil uraiannya menggantikan isi kolom itu dan tetap bisa diedit manual.</p>
     <div id="thEkstrakBox">
     <h2>Ekstrak dari Laporan Bulanan</h2>
-    <p class="ekstrak-petunjuk">Gabungkan dulu semua laporan SKP satu bulan menjadi 1 berkas PDF, lalu unggah PDF itu pada baris bulannya. Satu bulan cukup 1 PDF. AI merangkumnya ke kolom subbab di bawah; default Kata Pengantar, 1.1, dan 1.2 tidak ditimpa.</p>
+    <p class="ekstrak-petunjuk">Unggah 1 berkas PDF pada baris bulannya, atau 1 berkas ZIP berisi PDF laporan beberapa bulan sekaligus — PDF di dalam ZIP masuk ke baris bulan sesuai nama berkasnya (mis. mengandung nama/angka bulan), dan bila namanya tidak menyebut bulan, diurutkan mulai dari bulan baris ini. Satu bulan cukup 1 PDF. AI merangkumnya ke kolom subbab di bawah; default Kata Pengantar, 1.1, dan 1.2 tidak ditimpa.</p>
     <div id="thEkstrakBaris"></div>
     <div class="ekstrak-kaki">
     <button type="button" class="secondary" id="thEkstrakTambahBulan" onclick="tambahBarisEkstrak()">+ Tambah Bulan</button>
@@ -4067,7 +4067,7 @@ function bacaEntriZip(buffer){
   for(let i=buffer.byteLength-22;i>=Math.max(0,buffer.byteLength-65558);i--){
     if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
   }
-  if(eocd<0) throw new Error("berkas bukan .docx yang valid");
+  if(eocd<0) throw new Error("berkas ZIP/.docx tidak valid atau rusak");
   const jumlah=dv.getUint16(eocd+10,true);
   let pos=dv.getUint32(eocd+16,true);
   const entri=new Map();
@@ -4075,13 +4075,15 @@ function bacaEntriZip(buffer){
     if(dv.getUint32(pos,true)!==0x02014b50) break;
     const metode=dv.getUint16(pos+10,true);
     const ukuranPadat=dv.getUint32(pos+20,true);
+    const ukuranAsli=dv.getUint32(pos+24,true);
+    const bendera=dv.getUint16(pos+8,true);
     const panjangNama=dv.getUint16(pos+28,true);
     const panjangEkstra=dv.getUint16(pos+30,true);
     const panjangKomentar=dv.getUint16(pos+32,true);
     const offsetLokal=dv.getUint32(pos+42,true);
     const nama=new TextDecoder().decode(
       u8.subarray(pos+46,pos+46+panjangNama));
-    entri.set(nama,{metode,ukuranPadat,offsetLokal});
+    entri.set(nama,{metode,ukuranPadat,ukuranAsli,bendera,offsetLokal});
     pos+=46+panjangNama+panjangEkstra+panjangKomentar;
   }
   return entri;
@@ -4090,16 +4092,16 @@ async function ekstrakEntriZip(buffer,entri){
   const dv=new DataView(buffer), u8=new Uint8Array(buffer);
   const pos=entri.offsetLokal;
   if(dv.getUint32(pos,true)!==0x04034b50)
-    throw new Error("struktur .docx rusak");
+    throw new Error("struktur ZIP/.docx rusak");
   const panjangNama=dv.getUint16(pos+26,true);
   const panjangEkstra=dv.getUint16(pos+28,true);
   const mulai=pos+30+panjangNama+panjangEkstra;
   const padat=u8.subarray(mulai,mulai+entri.ukuranPadat);
   if(entri.metode===0) return padat.slice();
   if(entri.metode!==8)
-    throw new Error("kompresi .docx tidak didukung");
+    throw new Error("kompresi ZIP/.docx tidak didukung");
   if(typeof DecompressionStream==="undefined")
-    throw new Error("browser ini belum bisa membuka .docx, gunakan Chrome atau unggah versi PDF-nya");
+    throw new Error("browser ini belum bisa membuka ZIP/.docx, gunakan Chrome atau unggah PDF-nya langsung");
   const aliran=new Blob([padat]).stream()
     .pipeThrough(new DecompressionStream("deflate-raw"));
   return new Uint8Array(await new Response(aliran).arrayBuffer());
@@ -7607,8 +7609,8 @@ function renderBarisEkstrak(){
           <select class="thEkstrakBulan" aria-label="Bulan laporan" title="Bulan laporan" onchange="gantiBulanEkstrak(${b.id},this)">${NAMA_BULAN.map((n,i)=>`<option value="${i}"${i===b.bulan?" selected":""}>${n}</option>`).join("")}</select>
         </div>
         <div class="ekstrak-unggah">
-            <button type="button" class="unggah-btn" title="Unggah 1 berkas PDF laporan bulan ${NAMA_BULAN[b.bulan]}" onclick="document.getElementById('thEkstrakBerkas${b.id}').click()">${IKON_UNGGAH_BERKAS}<span class="unggah-teks">Unggah File</span></button>
-            <input type="file" id="thEkstrakBerkas${b.id}" data-unggah="1" accept="application/pdf,.pdf" style="display:none" onchange="tambahBerkasEkstrak(this.files,${b.id});this.value=''">
+            <button type="button" class="unggah-btn" title="Unggah PDF laporan bulan ${NAMA_BULAN[b.bulan]} atau ZIP berisi PDF beberapa bulan" onclick="document.getElementById('thEkstrakBerkas${b.id}').click()">${IKON_UNGGAH_BERKAS}<span class="unggah-teks">Unggah File</span></button>
+            <input type="file" id="thEkstrakBerkas${b.id}" data-unggah="1" accept="application/pdf,.pdf,application/zip,.zip" style="display:none" onchange="tambahBerkasEkstrak(this.files,${b.id});this.value=''">
         </div>
         ${barisEkstrak.length>1?`<button type="button" class="btn-hapus secondary ekstrak-hapus-baris" title="Hapus Bulan ${NAMA_BULAN[b.bulan]}" aria-label="Hapus Bulan ${NAMA_BULAN[b.bulan]}" onclick="hapusBarisEkstrak(${b.id})">✕</button>`:""}
       </div>
@@ -7661,20 +7663,106 @@ function gantiBulanEkstrak(id,sel){
   barisEkstrak.sort((a,b)=>a.bulan-b.bulan);
   renderBarisEkstrak();
 }
-function tambahBerkasEkstrak(fileList,idBaris){
+function bulanDariNamaBerkas(nama){
+  const n=String(nama||"").toLowerCase().replace(/[_-]+/g," ");
+  const pola=[["januari","jan"],["februari","feb"],["maret","mar"],["april","apr"],["mei"],["juni","jun"],["juli","jul"],["agustus","agu","ags","aug"],["september","sep","sept"],["oktober","okt","oct"],["november","nov"],["desember","des","dec"]];
+  for(let i=0;i<12;i++)
+    for(const kata of pola[i])
+      if(new RegExp("(^|[^a-z])"+kata+"([^a-z]|$)").test(n)) return i;
+  let m=n.match(/(?:19|20)\d{2}\s*[/. ]\s*(0?[1-9]|1[0-2])(?!\d)/)
+       ||n.match(/(^|\D)(0?[1-9]|1[0-2])\s*[/. ]\s*(?:19|20)\d{2}(?!\d)/)
+       ||n.match(/bulan\s*(0?[1-9]|1[0-2])(?!\d)/);
+  if(m){ const v=+(m[2]||m[1]); if(v>=1&&v<=12) return v-1; }
+  return -1;
+}
+function barisBulanEkstrak(bulan){
+  let b=barisEkstrak.find(x=>x.bulan===bulan);
+  if(!b){
+    b={id:idBarisEkstrakBerikut++,bulan,berkas:[],pesan:""};
+    barisEkstrak.push(b); barisEkstrak.sort((a,c)=>a.bulan-c.bulan);
+  }
+  return b;
+}
+async function pdfDariZipEkstrak(berkasZip){
+  const buffer=await berkasZip.arrayBuffer();
+  const entri=[...bacaEntriZip(buffer).entries()]
+    .filter(([nama])=>/\.pdf$/i.test(nama)&&!nama.endsWith("/")
+      &&!/(^|\/)__MACOSX\//.test(nama)&&!/(^|\/)\._/.test(nama))
+    .sort((a,b)=>a[0].localeCompare(b[0],"id",{numeric:true}));
+  if(!entri.length) throw new Error("ZIP "+berkasZip.name+" tidak berisi berkas PDF");
+  const hasil=[],dilewati=[];
+  for(const [nama,e] of entri.slice(0,24)){
+    const dasar=nama.split("/").pop();
+    if(e.bendera&1){ dilewati.push(dasar+" (terenkripsi)"); continue; }
+    if(e.ukuranAsli>TH_EKSTRAK_MAKS_BERKAS){ dilewati.push(dasar+" (lebih dari "+ukuranTeks(TH_EKSTRAK_MAKS_BERKAS)+")"); continue; }
+    try{
+      const bytes=await ekstrakEntriZip(buffer,e);
+      if(bytes.length>TH_EKSTRAK_MAKS_BERKAS){ dilewati.push(dasar+" (lebih dari "+ukuranTeks(TH_EKSTRAK_MAKS_BERKAS)+")"); continue; }
+      hasil.push(new File([bytes],dasar,{type:"application/pdf"}));
+    }catch(err){ dilewati.push(dasar+" ("+err.message+")"); }
+  }
+  if(entri.length>24) dilewati.push((entri.length-24)+" PDF lain (melebihi batas 24 berkas per ZIP)");
+  return {pdf:hasil,dilewati};
+}
+async function tambahBerkasEkstrak(fileList,idBaris){
   const baris=barisEkstrak.find(b=>b.id===idBaris)||barisEkstrak[0];
   const masuk=[...(fileList||[])];
-  const pdf=masuk.filter(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name));
-  const diabaikan=masuk.length-pdf.length;
-  /* Satu bulan satu PDF: berkas baru menggantikan yang sebelumnya. */
-  const diganti=baris.berkas.length>0&&pdf.length>0;
-  if(pdf.length) baris.berkas=[pdf[0]];
-  baris.pesan=baris.berkas.length
-    ? "1 berkas PDF bulan "+NAMA_BULAN[baris.bulan]+" terpilih ("+ukuranTeks(baris.berkas[0].size)+")"
-      +(diganti?"; berkas sebelumnya digantikan":"")
-      +(pdf.length>1?"; hanya 1 PDF per bulan yang diambil":"")
-      +(diabaikan?"; "+diabaikan+" berkas bukan PDF diabaikan":"")+"."
-    : "Berkas bukan PDF diabaikan. Pilih 1 berkas PDF laporan bulan "+NAMA_BULAN[baris.bulan]+".";
+  const zip=masuk.filter(f=>/\.zip$/i.test(f.name)||/zip/.test(f.type||""));
+  const pdfLangsung=masuk.filter(f=>!zip.includes(f)&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name)));
+  const diabaikan=masuk.length-zip.length-pdfLangsung.length;
+  if(!zip.length){
+    /* Satu bulan satu PDF: berkas baru menggantikan yang sebelumnya. */
+    const diganti=baris.berkas.length>0&&pdfLangsung.length>0;
+    if(pdfLangsung.length) baris.berkas=[pdfLangsung[0]];
+    baris.pesan=baris.berkas.length
+      ? "1 berkas PDF bulan "+NAMA_BULAN[baris.bulan]+" terpilih ("+ukuranTeks(baris.berkas[0].size)+")"
+        +(diganti?"; berkas sebelumnya digantikan":"")
+        +(pdfLangsung.length>1?"; hanya 1 PDF per bulan yang diambil":"")
+        +(diabaikan?"; "+diabaikan+" berkas bukan PDF/ZIP diabaikan":"")+"."
+      : "Berkas bukan PDF/ZIP diabaikan. Pilih 1 PDF laporan bulan "+NAMA_BULAN[baris.bulan]+" atau ZIP berisi PDF beberapa bulan.";
+    renderBarisEkstrak();
+    return;
+  }
+  baris.pesan="Membuka ZIP ..."; renderBarisEkstrak();
+  const catatan=[],terpasang=[];
+  let pdfSemua=[...pdfLangsung];
+  for(const z of zip){
+    try{
+      const r=await pdfDariZipEkstrak(z);
+      pdfSemua.push(...r.pdf);
+      if(r.dilewati.length) catatan.push("dilewati dari "+z.name+": "+r.dilewati.join(", "));
+    }catch(e){ catatan.push(e.message); }
+  }
+  if(!pdfSemua.length){
+    baris.pesan="Tidak ada PDF yang bisa diambil. "+catatan.join("; ")+".";
+    renderBarisEkstrak(); return;
+  }
+  /* PDF bernama bulan masuk baris bulannya; yang tidak bernama
+     diurutkan mulai bulan baris unggah, melewati bulan yang sudah
+     terisi dari ZIP ini. Satu bulan tetap 1 PDF. */
+  const terpakai=new Set(); let urut=baris.bulan;
+  for(const f of pdfSemua){
+    let bulan=bulanDariNamaBerkas(f.name);
+    if(bulan<0){
+      while(urut<12&&terpakai.has(urut)) urut++;
+      bulan=urut<12?urut:-1;
+    }
+    if(bulan<0||terpakai.has(bulan)){
+      catatan.push(f.name+" diabaikan (bulan "+(bulan<0?"melebihi Desember":NAMA_BULAN[bulan]+" sudah terisi dari unggahan ini")+"; satu bulan cukup 1 PDF)");
+      continue;
+    }
+    terpakai.add(bulan);
+    const tujuan=barisBulanEkstrak(bulan);
+    const diganti=tujuan.berkas.length>0;
+    tujuan.berkas=[f];
+    tujuan.pesan="1 berkas PDF bulan "+NAMA_BULAN[bulan]+" terpilih ("+ukuranTeks(f.size)+") dari ZIP"+(diganti?"; berkas sebelumnya digantikan":"")+".";
+    terpasang.push(bulan);
+  }
+  if(diabaikan) catatan.push(diabaikan+" berkas bukan PDF/ZIP diabaikan");
+  baris.pesan=(terpasang.length
+    ? "ZIP dibuka: "+terpasang.length+" PDF masuk baris bulan "+[...terpasang].sort((a,c)=>a-c).map(b=>NAMA_BULAN[b]).join(", ")+"."
+    : "Tidak ada PDF dari ZIP yang terpasang.")
+    +(catatan.length?" "+catatan.join("; ")+".":"");
   renderBarisEkstrak();
 }
 function hapusBerkasEkstrak(idBaris,i){
