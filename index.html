@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="SKP Generator">
 <meta property="og:title" content="SKP Generator">
 <meta property="og:description" content="Isi data, laporan jadi, siap PDF. Generator laporan SKP bulanan dan tahunan untuk Penyuluh Pertanian.">
-<meta property="og:url" content="https://pplmdn.github.io/skp/">
-<meta property="og:image" content="https://pplmdn.github.io/skp/og-skp-generator.png">
+<meta property="og:url" content="https://penyuluhdigital.my.id/">
+<meta property="og:image" content="https://penyuluhdigital.my.id/og-skp-generator.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -547,6 +547,24 @@ button:disabled{opacity:.65;cursor:wait}
     overflow:hidden;break-inside:avoid;page-break-inside:avoid}
   #laporan .th-lampiran-foto img{display:block;width:100%;height:100%;
     border:0;background:#fff;object-fit:cover;object-position:center}
+  /* Lampiran LCS (2.8.0): screenshot media sosial tegak ditampilkan
+     utuh (contain, tidak terpotong) dalam grid 4 kolom; tabel rekap
+     penderasan per bulan mendahului grid screenshot terpilih. */
+  #laporan .th-lampiran-lcs-grid{display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;
+    align-items:start;border:0;margin:10px 0 12px;max-width:100%}
+  #laporan .th-lampiran-lcs{aspect-ratio:auto;border:0;background:#fff;
+    min-width:0;overflow:visible;display:flex;flex-direction:column;
+    break-inside:avoid;page-break-inside:avoid}
+  #laporan .th-lampiran-lcs-grid .th-lampiran-lcs img{display:block;
+    width:100%;height:auto;aspect-ratio:1/1;flex:none;
+    border:1px solid #bbb;background:#fff;
+    object-fit:contain;object-position:center}
+  #laporan .th-lampiran-lcs .th-keterangan-gambar{margin:4px 0 0;
+    min-height:3.6em;line-height:1.2;overflow-wrap:break-word}
+  #laporan .th-tabel-lcs{table-layout:fixed}
+  #laporan .th-tabel-lcs .th-lcs-jumlah{text-align:center;white-space:nowrap}
+  #laporan .th-lcs-catatan{font-style:italic;text-align:justify}
   @media print{
     #laporan .th-lampiran-foto-grid{
       grid-template-columns:repeat(2,8.8cm);grid-auto-rows:8.8cm;gap:0.4cm;
@@ -554,6 +572,15 @@ button:disabled{opacity:.65;cursor:wait}
     #laporan .th-lampiran-foto{width:8.8cm;height:8.8cm}
     #laporan .th-lampiran-foto img{width:8.8cm;height:8.8cm;
       object-fit:cover;object-position:center}
+    #laporan:has(>.th-hal-sampul){width:180mm;max-width:180mm}
+    #laporan .th-lampiran-lcs-grid{
+      grid-template-columns:repeat(4,4.2cm);gap:0.35cm 0.3cm;
+      justify-content:center}
+    #laporan .th-lampiran-lcs-grid .th-lampiran-lcs{width:4.2cm;
+      height:auto;aspect-ratio:auto}
+    #laporan .th-lampiran-lcs-grid .th-lampiran-lcs img{width:4.2cm;
+      height:4.6cm;aspect-ratio:auto;flex:none;
+      object-fit:contain;object-position:center}
   }
   /* Batas halaman pratinjau: dekorasi wadah, bukan isi dokumen; layar saja */
   .pratinjau-kertas{position:relative}
@@ -632,6 +659,13 @@ button:disabled{opacity:.65;cursor:wait}
     gap:0.4cm;justify-content:center}
   #laporan.ukur-cetak .th-lampiran-foto{width:8.8cm;height:8.8cm}
   #laporan.ukur-cetak .th-lampiran-foto img{width:8.8cm;height:8.8cm}
+  #laporan.ukur-cetak .th-lampiran-lcs-grid{
+    grid-template-columns:repeat(4,4.2cm);gap:0.35cm 0.3cm;
+    justify-content:center}
+  #laporan.ukur-cetak .th-lampiran-lcs-grid .th-lampiran-lcs{
+    width:4.2cm;height:auto;aspect-ratio:auto}
+  #laporan.ukur-cetak .th-lampiran-lcs-grid .th-lampiran-lcs img{
+    width:4.2cm;height:4.6cm;aspect-ratio:auto;flex:none}
   #laporan.ukur-cetak .th-lampiran-pdf-img{height:235mm;
     object-fit:contain;object-position:center}
   #laporan.ukur-cetak .di-sub{margin-left:20px}
@@ -733,7 +767,7 @@ button:disabled{opacity:.65;cursor:wait}
     box-shadow:0 8px 22px rgba(245,158,11,.28)}
   .popup-dukungan .popup-isi{text-align:center;padding:12px 24px 2px;color:#374151}
   /* 2.7.3: tombol TikTok dan Traktir Kopi sebelahan sama besar,
-     Tutup full di bawahnya (perintah Yang Mulia 1 Jan 2027). */
+     Tutup full di bawahnya (1 Jan 2027). */
   .popup-dukungan .popup-tombol{flex-direction:row;flex-wrap:wrap;
     padding:16px 24px 22px}
   .popup-dukungan .popup-tombol button{min-height:48px;border-radius:14px}
@@ -748,7 +782,7 @@ button:disabled{opacity:.65;cursor:wait}
     background:linear-gradient(90deg,#16a34a,#f59e0b);
     animation:denyutKopi 2s ease-in-out infinite}
   /* Tutup berupa kotak X di sudut kanan atas popup, bukan
-     tombol bawah (perintah Yang Mulia 1 Jan 2027). */
+     tombol bawah (1 Jan 2027). */
   .popup-dukungan .popup-kotak{position:relative}
   .popup-dukungan #popupBatal{position:absolute;top:10px;right:10px;z-index:2;
     width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:10px;
@@ -796,8 +830,10 @@ button:disabled{opacity:.65;cursor:wait}
   .iu-ringkas-teks{font-size:12.5px;font-weight:bold;color:#1b5e20;
     white-space:nowrap;line-height:1.3}
   .info-update.ringkas .iu-tombol{margin:0;flex-wrap:nowrap;gap:4px}
-  .info-update.ringkas .iu-tombol button{padding:6px 11px;font-size:12.5px;
+  .info-update.ringkas .iu-tombol button,
+  .info-update.ringkas .iu-tombol a{padding:6px 11px;font-size:12.5px;
     border-radius:999px;white-space:nowrap}
+  .info-update.ringkas .iu-tombol a{background:#2e7d32;color:#fff;border:0}
   .info-update.ringkas button.iu-tutup{margin:0;padding:4px 7px;font-size:15px}
   .iu-kepala{display:flex;align-items:flex-start;gap:8px}
   .iu-judul{flex:1;font-weight:bold;font-size:15px;color:#1b5e20;line-height:1.35}
@@ -827,13 +863,71 @@ button:disabled{opacity:.65;cursor:wait}
     .info-update.ringkas{left:12px;right:12px;justify-content:space-between}
     .iu-ringkas-teks{font-size:10.5px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis}
     .info-update.ringkas{gap:5px;padding:7px 7px 7px 10px}
-    .info-update.ringkas .iu-tombol button{flex:0 0 auto;min-height:0;
+    .info-update.ringkas .iu-tombol button,
+    .info-update.ringkas .iu-tombol a{flex:0 0 auto;min-height:0;
       padding:6px 9px;font-size:11.5px}
   }
   @media (prefers-reduced-motion:reduce){
     .info-update{transition:none;transform:none}
   }
   @media print{ .info-update{display:none!important} }
+
+  /* Layar wajib update APK lama (2.8.0): hanya untuk yang datang
+     dari alamat lama/APK lama (terlempar ke browser Android karena
+     alamat lama diarahkan ke domain baru). Pengunjung yang membuka
+     penyuluhdigital.my.id langsung lewat browser HP tidak diblokir.
+     Di dalam APK (UA SKPGeneratorApp), desktop, dan iPhone tidak
+     tampil. Tombol langsung mengunduh APK 1.6. Tidak tercetak. */
+  html.kunci-gulir,html.kunci-gulir body{overflow:hidden}
+  .wajib-update{position:fixed;inset:0;z-index:300;overflow-y:auto;
+    background:radial-gradient(circle at 88% -6%,rgba(255,255,255,.16) 0 26%,transparent 27%),
+      radial-gradient(circle at -12% 108%,rgba(255,255,255,.14) 0 30%,transparent 31%),
+      linear-gradient(160deg,#14532d 0%,#1b5e20 55%,#2e7d32 100%);
+    padding:26px 16px 30px;box-sizing:border-box;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wajib-update[hidden]{display:none}
+  .wu-merek{text-align:center;color:#fff;margin:2px 0 18px}
+  .wu-merek b{display:block;font-size:19px;letter-spacing:1.6px}
+  .wu-merek span{display:block;margin-top:5px;font-size:14.5px;color:#dcedc8}
+  .wu-merek i{display:block;width:64px;height:4px;border-radius:99px;
+    background:#ffca28;margin:11px auto 0}
+  .wu-kartu{background:#fff;border-radius:28px;max-width:460px;margin:0 auto;
+    padding:30px 24px 24px;text-align:center;box-sizing:border-box;
+    box-shadow:0 22px 55px rgba(0,0,0,.35)}
+  .wu-logo{width:104px;height:104px;margin:0 auto;border-radius:26px;
+    background:linear-gradient(145deg,#1b5e20,#388e3c);display:flex;
+    align-items:center;justify-content:center;
+    box-shadow:0 12px 26px rgba(27,94,32,.35)}
+  .wu-badge{display:inline-block;margin-top:18px;background:#ffca28;
+    color:#14532d;font-weight:800;font-size:13.5px;letter-spacing:.6px;
+    padding:7px 16px;border-radius:999px}
+  .wu-kartu h2{margin:14px 0 0;font-size:38px;line-height:1.12;color:#14532d;border:0;padding:0}
+  .wu-kartu p{margin:12px 0 0;font-size:16px;line-height:1.5;color:#455a4a}
+  .wu-cek{list-style:none;margin:18px 0 0;padding:14px 16px;text-align:left;
+    background:#e8f5e9;border-radius:16px}
+  .wu-cek li{position:relative;padding-left:34px;margin:7px 0;
+    font-size:14.5px;line-height:1.4;color:#1b3a22}
+  .wu-cek li::before{content:"\2713";position:absolute;left:0;top:-1px;
+    width:23px;height:23px;border-radius:50%;background:#2e7d32;color:#fff;
+    font-weight:800;font-size:14px;line-height:23px;text-align:center}
+  .wu-tombol{display:flex;align-items:center;justify-content:center;gap:10px;
+    margin-top:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);
+    color:#14532d;font-weight:800;font-size:19px;text-decoration:none;
+    padding:16px 20px;border-radius:999px;
+    box-shadow:0 10px 22px rgba(255,179,0,.4)}
+  .wu-tombol:active{transform:translateY(1px)}
+  .wu-tombol:focus-visible{outline:3px solid #14532d;outline-offset:3px}
+  .wu-catatan{font-size:13.5px!important;color:#60756a!important}
+  .wu-domain{margin-top:5px!important;font-weight:800;color:#2e7d32!important}
+  @media (max-width:640px){
+    .wajib-update{padding:20px 12px 24px}
+    .wu-kartu{padding:24px 18px 20px;border-radius:24px}
+    .wu-logo{width:92px;height:92px}
+    .wu-kartu h2{font-size:33px}
+    .wu-kartu p{font-size:15px}
+  }
+  @media print{ .wajib-update{display:none!important}
+    html.kunci-gulir,html.kunci-gulir body{overflow:visible} }
 
   /* Tombol unduh aplikasi di sisi kanan header: APK di HP,
      ekstensi Chrome + tutorial di desktop. Ringkas, tidak makan tempat. */
@@ -947,6 +1041,78 @@ button:disabled{opacity:.65;cursor:wait}
 </div>
 <div id="infoUpdate" class="info-update no-print" role="status"
      aria-live="polite" aria-label="Notifikasi update" hidden></div>
+<div id="wajibUpdate" class="wajib-update no-print" role="alertdialog"
+     aria-modal="true" aria-labelledby="wuJudul" aria-describedby="wuIsi" hidden>
+  <div class="wu-merek"><b>SKP GENERATOR</b>
+    <span>Isi data, laporan jadi, siap PDF.</span><i></i></div>
+  <div class="wu-kartu">
+    <div class="wu-logo" aria-hidden="true"><svg width="68" height="68" viewBox="0 0 48 48" fill="none"><path d="M24 40V24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M24 26C24 16 17 10 6 9c0 12 7 18 18 17z" fill="#c8e6c9"/><path d="M24 22c0-10 7-16 18-17 0 12-7 18-18 17z" fill="#ffca28"/><path d="M13 43h22" stroke="#ffe082" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+    <span class="wu-badge">APK VERSI BARU &bull; 1.6</span>
+    <h2 id="wuJudul">Update Wajib</h2>
+    <p id="wuIsi">Versi APK lama sudah tidak didukung. Update sekarang agar SKP Generator terbuka langsung di aplikasi.</p>
+    <ul class="wu-cek">
+      <li>Terbuka langsung, tanpa diarahkan ke browser</li>
+      <li>Sudah memakai alamat penyuluhdigital.my.id</li>
+      <li>Install menimpa aplikasi lama</li>
+    </ul>
+    <a class="wu-tombol" id="wajibUpdateApk" href="generator-laporan-skp.apk?v=16" download>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5" stroke="#14532d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span id="wajibUpdateLabel">Update Sekarang</span></a>
+    <p class="wu-catatan" id="wajibUpdateCatatan">Aplikasi lama tidak dapat dilanjutkan sebelum update.</p>
+    <p class="wu-domain">penyuluhdigital.my.id</p>
+  </div>
+</div>
+<script>
+/* Tampilkan layar wajib update sedini mungkin (sebelum isi halaman
+   sempat dipakai), HANYA untuk yang datang dari alamat lama/APK
+   lama: APK lama membuka alamat lama lalu diarahkan (redirect) ke
+   domain ini dan terlempar ke browser Android. Pengunjung yang
+   membuka penyuluhdigital.my.id langsung lewat browser HP (tanpa
+   penanda kedatangan dari alamat lama/APK lama) TIDAK diblokir. Di dalam APK,
+   desktop, iPhone, dan berkas lokal (file://, untuk panel) tidak
+   tampil. Tidak ada tombol tutup; penanda sesi tab membuat reload
+   tetap terblokir, tetapi tab/kunjungan langsung berikutnya tidak
+   ikut terblokir. */
+(function(){
+  try{
+    if(location.protocol!=="http:"&&location.protocol!=="https:") return;
+    var ua=navigator.userAgent||"";
+    if(/SKPGeneratorApp/i.test(ua)) return;
+    var kasar=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+    var android=/Android/i.test(ua)
+      ||(kasar&&/Linux|X11/i.test(ua)&&!/Windows|Macintosh|Mac OS/i.test(ua));
+    if(!android) return;
+    var KUNCI_SESI="skp-wajib-update-dari-alamat-lama";
+    var dariLama=false;
+    try{ dariLama=sessionStorage.getItem(KUNCI_SESI)==="1"; }catch(e){}
+    if(!dariLama&&/(^|\.)pplmdn\.github\.io$/i.test(location.hostname))
+      dariLama=true;
+    if(!dariLama&&document.referrer){
+      try{
+        dariLama=/(^|\.)pplmdn\.github\.io$/i
+          .test(new URL(document.referrer).hostname);
+      }catch(e){}
+    }
+    if(!dariLama){
+      try{
+        var q=new URLSearchParams(location.search);
+        var dari=q.get("dari")||"";
+        /* APK lama membuka alamat lama dengan penanda ?t=<epoch
+           millis> yang terbawa saat terlempar ke browser; kunjungan
+           langsung ke domain baru tidak membawa penanda itu.
+           (redirectCount tidak dipakai: redirect lintas origin
+           alamat lama -> domain baru selalu terbaca 0.) */
+        dariLama=/^(apk-lama|alamat-lama)$/i.test(dari)
+          ||/^\d{12,14}$/.test(q.get("t")||"");
+      }catch(e){}
+    }
+    if(!dariLama) return;
+    try{ sessionStorage.setItem(KUNCI_SESI,"1"); }catch(e){}
+    document.documentElement.classList.add("kunci-gulir");
+    document.getElementById("wajibUpdate").hidden=false;
+  }catch(e){}
+})();
+</script>
 <header>
   <div class="logo"><svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M24 40V24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M24 26C24 16 17 10 6 9c0 12 7 18 18 17z" fill="#c8e6c9"/><path d="M24 22c0-10 7-16 18-17 0 12-7 18-18 17z" fill="#ffca28"/><path d="M13 43h22" stroke="#ffe082" stroke-width="3.2" stroke-linecap="round"/></svg></div>
   <div>
@@ -955,10 +1121,10 @@ button:disabled{opacity:.65;cursor:wait}
   </div>
 
   <div class="unduh-aplikasi no-print" id="unduhAplikasi">
-    <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
+    <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=16" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.7.8</span>
+    <span class="ua-versi">Versi 2.8.0</span>
   </div>
 </header>
 <div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b></span></div>
@@ -1700,19 +1866,23 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <label>Daftar Pustaka (opsional, satu pustaka per baris, tampil bila diisi)</label>
     <textarea id="thPustaka" placeholder="cth: Kementerian Pertanian. 2025. Petunjuk Teknis Penyuluhan Pertanian. Jakarta."></textarea>
     <h2>LAMPIRAN</h2>
-    <label>1. Lampiran Data Kelembagaan Petani (foto/dokumen, tampil di lembar terpisah)</label>
+    <label>1. Dokumentasi Pendampingan Program Pertanian (foto/dokumen, tampil di lembar terpisah)</label>
     <input type="file" id="thLamp1" accept="image/*,application/pdf" multiple>
     <div id="thLampDaftar1" class="th-lampiran-daftar"></div>
     <label>2. Dokumentasi Kegiatan Penyuluhan (foto/dokumen, tampil di lembar terpisah)</label>
     <input type="file" id="thLamp2" accept="image/*,application/pdf" multiple>
     <div id="thLampDaftar2" class="th-lampiran-daftar"></div>
-    <label>3. Dokumentasi Media Sosial (foto/dokumen, tampil di lembar terpisah)</label>
+    <label>3. Lampiran Data Kelembagaan Petani (foto/dokumen, tampil di lembar terpisah)</label>
     <input type="file" id="thLamp3" accept="image/*,application/pdf" multiple>
     <div id="thLampDaftar3" class="th-lampiran-daftar"></div>
-    <label>4. Dokumen Inovasi Yang Dihasilkan (foto/dokumen, tampil di lembar terpisah)</label>
+    <label>4. Dokumentasi Media Sosial / LCS (screenshot bukti, tampil grid 4 kolom)</label>
     <input type="file" id="thLamp4" accept="image/*,application/pdf" multiple>
     <div id="thLampDaftar4" class="th-lampiran-daftar"></div>
-    <label>5. Dokumentasi Pendampingan Program Pertanian (foto/dokumen, tampil di lembar terpisah)</label>
+    <label>Rekap LCS dan Penderasan Kelompencapir per Bulan (opsional, satu baris per bulan: Bulan | Konten LCS tercantum | Penderasan Kelompencapir | Platform)</label>
+    <textarea id="thLcsRekap" placeholder="cth: Januari | 59 item | — | IG · TikTok · YT · FB&#10;April | 3 konten | 12.216 | IG · TikTok · YT · FB"></textarea>
+    <label>Catatan Rekap LCS (opsional, tampil di bawah tabel rekap)</label>
+    <textarea id="thLcsCatatan" placeholder="cth: Angka dinyatakan per bulan dari postingan yang tercantum dan tidak ditotal sebagai seluruh postingan tahunan."></textarea>
+    <label>5. Dokumen Inovasi Yang Dihasilkan (foto/dokumen, tampil di lembar terpisah)</label>
     <input type="file" id="thLamp5" accept="image/*,application/pdf" multiple>
     <div id="thLampDaftar5" class="th-lampiran-daftar"></div>
     </div>
@@ -3364,7 +3534,7 @@ function generateDiseminasi(bulan){
   const kotakDis=[...document.querySelectorAll(".dis-kegiatan")];
   const berkasDis=kotakDis.map(fotoDis1DariBox);
   /* Foto dokumentasi tampil di dalam sel tabel TANPA keterangan
-     "Gambar N" (permintaan Yang Mulia). Dokumen PDF tetap di lembar
+     "Gambar N" . Dokumen PDF tetap di lembar
      dokumentasi sesudah tanda tangan; hanya PDF itu yang diberi
      caption Gambar bernomor di lembarnya, sel tabel cukup merujuk
      ke lembar dokumentasi tanpa nomor. */
@@ -4065,7 +4235,7 @@ function kotakSisipKosong(box,jenis){
   return !(utama&&utama.value.trim())&&!(tgl&&tgl.value);
 }
 /* ===== Sisipkan tabel Word/PDF ke Diseminasi LCS =====
-   Pengganti fitur tempel tabel (dibatalkan Yang Mulia): pengguna
+   Pengganti fitur tempel tabel (dibatalkan): pengguna
    mengunggah berkas Word (.docx) atau PDF, tabel di dalamnya dibaca,
    lalu disisipkan sebagai tabel Materi yang Didistribusikan tepat di
    bawah judul B pada pratinjau (Versi 1) atau menggantikan tabel
@@ -7001,7 +7171,10 @@ const TH_SUB=[
   {id:"th61",no:"6.1",judul:"Kesimpulan",bab:"VI. PENUTUP"},
   {id:"th62",no:"6.2",judul:"Saran dan Rekomendasi",bab:"VI. PENUTUP"}
 ];
-const TH_LAMPIRAN=["Lampiran Data Kelembagaan Petani", "Dokumentasi Kegiatan Penyuluhan", "Dokumentasi Media Sosial", "Dokumen Inovasi Yang Dihasilkan", "Dokumentasi Pendampingan Program Pertanian"];
+/* Urutan lampiran (2.7.9): Dokumentasi Pendampingan Program
+   Pertanian pertama, lalu Dokumentasi Kegiatan Penyuluhan.
+   Autosave lama (urutan sebelum 2.7.9) dimigrasi saat pulih. */
+const TH_LAMPIRAN=["Dokumentasi Pendampingan Program Pertanian", "Dokumentasi Kegiatan Penyuluhan", "Lampiran Data Kelembagaan Petani", "Dokumentasi Media Sosial", "Dokumen Inovasi Yang Dihasilkan"];
 let fotoTahunan=[[],[],[],[],[]];
 let tabelTahunan=[];
 let idTabelBerikut=1;
@@ -7142,7 +7315,29 @@ function htmlGrafikTahunan(t){
 function htmlTabelSubTahunan(sub){
   return tabelTahunan.filter(t=>t.sub===sub).map(htmlTabelTahunan).join("");
 }
-function adaDaftarTabel(){ return tabelTampilTahunan().length>0; }
+/* Lampiran LCS (2.8.0): rekap penderasan per bulan diisi satu baris
+   per bulan "Bulan | Jumlah | Platform" pada kolom thLcsRekap;
+   tampil sebagai tabel bernomor sesudah tabel bab, diikuti grid
+   screenshot terpilih (unggahan lampiran media sosial) yang
+   dikompres otomatis saat unggah seperti foto lampiran lain.
+   Isian lama 4 kolom (ada kolom bukti di tengah) tetap diterima:
+   kolom buktinya dibuang. */
+function barisRekapLcs(){
+  const teks=($("thLcsRekap")?.value||"").trim();
+  if(!teks) return [];
+  return teks.split(/\n+/).map(b=>{
+    const r=b.split("|").map(x=>x.trim());
+    return r.length>=4?[r[0],r[1],r[2],r.slice(3).join(" | ")]:r.length===3?[r[0],r[1],"",r[2]]:r;
+  }).filter(r=>r.some(x=>x));
+}
+function adaRekapLcs(){ return barisRekapLcs().length>0; }
+function nomorTabelLcs(){ return tabelTampilTahunan().length+1; }
+function judulTabelLcs(){
+  return "Rekap LCS dan Penderasan Informasi (Kelompencapir) per Bulan Tahun "+tahunTahunan();
+}
+function adaDaftarTabel(){
+  return tabelTampilTahunan().length>0||adaRekapLcs();
+}
 function adaDaftarGambar(){
   return daftarGrafikTahunan().length>0
     ||fotoTahunan.some(d=>(d||[]).length>0);
@@ -7169,9 +7364,10 @@ function daftarTabelGambarHtml(){
   const entri=(judul,kunci)=>`<p class="di-sub"><span class="di-judul">${judul}</span><span class="di-titik" aria-hidden="true">${".".repeat(240)}</span><span class="di-nomor" data-di-nomor="${kunci}"></span></p>`;
   let hasil="";
   const tabelTampil=tabelTampilTahunan();
-  if(tabelTampil.length){
+  if(tabelTampil.length||adaRekapLcs()){
     hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-tabel">Daftar Tabel</p>`+
-      tabelTampil.map(t=>entri(`Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}`,"tabel:"+t.id)).join("")+"</div>";
+      tabelTampil.map(t=>entri(`Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}`,"tabel:"+t.id)).join("")+
+      (adaRekapLcs()?entri(`Tabel ${nomorTabelLcs()}. ${esc(judulTabelLcs())}`,"tabel-lcs"):"")+"</div>";
   }
   const gambar=[];
   daftarGrafikTahunan().forEach(t=>gambar.push({teks:`Gambar ${nomorGambarGrafik(t)}. ${esc(ringkasCaptionDaftarGambar(t.grafik.judul||t.judul||""))}`,kunci:"gambar:"+t.id}));
@@ -7429,7 +7625,7 @@ function daftarIsiTahunan(tahun,sertakan34){
   if(($("thPustaka")?.value||"").trim()) baris.push(entri("di-bab","DAFTAR PUSTAKA","pustaka"));
   /* Tanpa halaman daftar lampiran: entri LAMPIRAN hanya ada bila
      memang ada berkas lampiran, menunjuk lembar lampiran pertama. */
-  if(fotoTahunan.some(d=>(d||[]).length>0)) baris.push(entri("di-bab","LAMPIRAN","lampiran"));
+  if(fotoTahunan.some(d=>(d||[]).length>0)||adaRekapLcs()) baris.push(entri("di-bab","LAMPIRAN","lampiran"));
   return baris.join("");
 }
 /* Kata Pengantar default: tampil sejak awal tanpa mengetik, mengikuti Tahun
@@ -7493,10 +7689,15 @@ function generateTahunan(){
     const sub=s.id==="th5"?"":`<p class="th-judul" data-di-tujuan="sub:${s.id}"><b>${s.no} ${esc(s.judul)}</b></p>`;
     return kepala+sub+isiSubTahunan(s)+htmlTabelSubTahunan(s.id);
   }).join("");
-  let lampiranPertama=true;
+  let lampiranPertama=true, nomorLampiran=0;
   const lampiran=TH_LAMPIRAN.map((nama,i)=>{
     const berkas=fotoTahunan[i]||[];
-    if(!berkas.length) return "";
+    const lcs=i===3;
+    if(!berkas.length&&!(lcs&&adaRekapLcs())) return "";
+    /* Nomor tampil berurutan mulai 1 di antara lampiran yang
+       terisi; slot kosong tidak memakan nomor (tidak ada lagi
+       laporan yang hanya memuat "LAMPIRAN 2"). */
+    nomorLampiran++;
     /* Lampiran langsung mulai tanpa halaman daftar bernomor;
        lembar pertama menjadi tujuan entri LAMPIRAN daftar isi. */
     const tandaLampiran=lampiranPertama?' data-di-tujuan="lampiran"':"";
@@ -7507,13 +7708,34 @@ function generateTahunan(){
     const foto=berkas.filter(f=>!f.pdf), pdf=berkas.filter(f=>f.pdf);
     const nomorGambar=new Map(); let hitungGambar=jumlahGambarGrafik();
     urutanGambarLampiranTahunan().forEach(f=>nomorGambar.set(f,++hitungGambar));
-    const judul=`<p class="th-judul" style="text-align:center"${tandaLampiran}><b>LAMPIRAN ${i+1}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}</b></p>`;
+    const judul=`<p class="th-judul" style="text-align:center"${tandaLampiran}><b>LAMPIRAN ${nomorLampiran}</b></p><p class="th-judul" style="text-align:center"><b>${esc(nama.toUpperCase())}${lcs?" (LCS)":""}</b></p>`;
     let hasil="";
-    if(foto.length){
+    if(lcs&&adaRekapLcs()){
+      const barisLcs=barisRekapLcs();
+      const catatan=($("thLcsCatatan")?.value||"").trim();
       hasil+=`<div class="dis2-hal th-lampiran">`+judul+
-        `<div class="th-lampiran-foto-grid">`+
-        foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
-        "</div></div>";
+        `<p style="text-align:justify">Kegiatan media sosial selama tahun ${tahun} terdiri atas LCS (like, comment, share) terhadap konten pertanian dan penderasan informasi melalui Kelompencapir. Keduanya dicatat terpisah pada tabel berikut.</p>`+
+        `<p class="th-judul-tabel" data-di-tujuan="tabel-lcs">Tabel ${nomorTabelLcs()}. ${esc(judulTabelLcs())}</p>`+
+        `<table class="th-tabel-data th-tabel-lcs"><colgroup><col style="width:40px"><col style="width:110px"><col style="width:150px"><col style="width:190px"><col></colgroup>`+
+        `<thead><tr><th class="th-kolom-no">No</th><th>Bulan</th><th>Konten LCS tercantum</th><th>Penderasan informasi (Kelompencapir)</th><th>Platform</th></tr></thead><tbody>`+
+        barisLcs.map((r,j)=>`<tr><td class="th-kolom-no">${j+1}</td><td>${esc(r[0]||"")}</td><td class="th-lcs-jumlah">${esc(r[1]||"")}</td><td class="th-lcs-jumlah">${esc(r[2]||"")}</td><td>${esc(r[3]||"")}</td></tr>`).join("")+
+        "</tbody></table>"+
+        (catatan?`<p class="th-lcs-catatan">Catatan: ${esc(catatan)}</p>`:"")+
+        "</div>";
+    }
+    if(foto.length){
+      const judulFoto=lcs&&adaRekapLcs()
+        ?`<p class="th-judul" style="text-align:center"><b>LAMPIRAN ${nomorLampiran} (lanjutan)</b></p><p class="th-judul" style="text-align:center"><b>SCREENSHOT LCS TERPILIH</b></p>`+
+          `<p style="text-align:center">Bukti kegiatan LCS (like, comment, share) pada konten pertanian di media sosial. Screenshot yang terlampir merupakan sebagian bukti yang tercantum dalam laporan bulanan dan tidak dinyatakan sebagai total postingan.</p>`
+        :judul;
+      hasil+=`<div class="dis2-hal th-lampiran">`+judulFoto+
+        (lcs?`<div class="th-lampiran-lcs-grid">`+
+          foto.map(f=>`<div class="th-lampiran-foto th-lampiran-lcs"><img src="${f.data}"><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
+          "</div>"
+        :`<div class="th-lampiran-foto-grid">`+
+          foto.map(f=>`<div class="th-lampiran-foto"><img src="${f.data}"><p class="th-keterangan-gambar" data-di-tujuan="gambar-foto:${nomorGambar.get(f)}">Gambar ${nomorGambar.get(f)}. ${esc(f.ket||"")}</p></div>`).join("")+
+          "</div>")+
+        "</div>";
     }
     pdf.forEach(f=>{
       hasil+=htmlLembarPdfLampiran(f,
@@ -8235,7 +8457,7 @@ function unduhDoc(){
   a.download=judulLaporan()+".doc";
   a.click(); URL.revokeObjectURL(a.href);
 }
-const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","profilProvinsi","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spWilayah","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62","thRingkasan","thPustaka"];
+const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","profilProvinsi","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spWilayah","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62","thRingkasan","thPustaka","thLcsRekap","thLcsCatatan"];
 
 /* ===== Simpan otomatis seluruh progres form =====
    Semua isian teks semua kategori/varian disimpan ke localStorage
@@ -8313,7 +8535,7 @@ function ambilBerkasProgres(daftarDinamis){
   return {
     dinamis:daftarDinamis,
     fotoCpcl2,fotoVerval,fotoIrigasi,fotoTernak,fotoAls2,fotoLtt2,fotoRdkk2,
-    fotoTahunan,
+    fotoTahunan,fotoTahunanUrutan:2,
     halamanDokumenLcs:bersihHalaman(halamanDokumenLcs),
     halamanDokumenPen:bersihHalaman(halamanDokumenPen),
     tabelSisipLcs
@@ -8499,8 +8721,14 @@ function pulihkanProgres(){
     fotoIrigasi=berkas.fotoIrigasi||[]; fotoTernak=berkas.fotoTernak||[];
     fotoAls2=berkas.fotoAls2||[]; fotoLtt2=berkas.fotoLtt2||[];
     fotoRdkk2=berkas.fotoRdkk2||[];
-    if(Array.isArray(berkas.fotoTahunan))
-      fotoTahunan=[0,1,2,3,4].map(i=>berkas.fotoTahunan[i]||[]);
+    if(Array.isArray(berkas.fotoTahunan)){
+      const lama=[0,1,2,3,4].map(i=>berkas.fotoTahunan[i]||[]);
+      /* Migrasi urutan lampiran sebelum 2.7.9:
+         [kelembagaan,kegiatan,media sosial,inovasi,program]
+         -> [program,kegiatan,kelembagaan,media sosial,inovasi]. */
+      fotoTahunan=berkas.fotoTahunanUrutan===2?lama
+        :[lama[4],lama[1],lama[0],lama[2],lama[3]];
+    }
     halamanDokumenLcs=berkas.halamanDokumenLcs||[];
     halamanDokumenPen=berkas.halamanDokumenPen||[];
     if(berkas.tabelSisipLcs&&typeof berkas.tabelSisipLcs==="object")
@@ -9231,7 +9459,11 @@ function gambarBatasHalaman(hanyaNomor){
         if(tujuan) y=atas(tujuan);
       }
       if(y==null) return;
-      const label=labelHalaman(y);
+      /* Koreksi manual nomor daftar (script automasi dua putaran:
+         nomor hasil ukur diganti halaman fisik PDF pertama) dihormati
+         agar pengukuran ulang tidak menimpanya kembali. */
+      const manual=window.__nomorDaftarManual;
+      const label=manual&&manual[kunci]?manual[kunci]:labelHalaman(y);
       if(el.textContent!==label) el.textContent=label;
     });
   }else{
@@ -10092,7 +10324,7 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
 
 </script>
 <script>
-/* Strip statistik publik realtime (2.7.2): Unduhan gabungan saja (jumlah PDF dihapus dari strip atas perintah Yang Mulia 1 Jan 2027); PDF
+/* Strip statistik publik realtime (2.7.2): Unduhan gabungan saja (jumlah PDF dihapus dari strip 1 Jan 2027); PDF
    dicatat ke counter publik Abacus (gratis, tanpa akun) supaya angka
    naik segera setelah klik, tidak menunggu cache GoatCounter.
    Baseline dari dashboard GoatCounter sebelum realtime (1 Jan 2027
@@ -10415,9 +10647,18 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
    yang belum dilihat tampil satu per satu pada kunjungan berikutnya).
    Poin dengan apk:true menampilkan tombol Download APK hanya di
    Android di luar aplikasi; alamatnya mengikuti tombol header
-   (naikkan ?v= di header bila APK berubah). */
+   (naikkan ?v= di header bila APK berubah). Entri ringkas boleh
+   apk:true (tombol Update APK) dan hanyaAndroid:true supaya hanya
+   tampil di browser Android di luar aplikasi. Khusus APK 1.6,
+   pengguna APK lama yang datang dari alamat lama dipaksa update
+   lewat layar penuh #wajibUpdate (tanpa tombol tutup; kunjungan
+   langsung ke domain baru tidak diblokir); entri wajibApk di
+   bawah hanya penanda
+   supaya banner kecil tidak ikut tampil. Notifikasi hanya untuk
+   update besar. */
 (function(){
   const INFO_UPDATE=[
+    {id:"apk-1.6-wajib",wajibApk:true},
     {id:"update-2.7.0",
      ringkas:"\uD83D\uDCF4 Kini bisa offline \u00b7 \u25cf online \u00b7 Unduhan gabungan"},
     {id:"tahun-baru-2027",
@@ -10457,6 +10698,27 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   }
   const kotak=document.getElementById("infoUpdate");
   if(!kotak) return;
+  const layarWajib=document.getElementById("wajibUpdate");
+  if(layarWajib&&!layarWajib.hidden){
+    const tombol=document.getElementById("wajibUpdateApk");
+    if(tombol){
+      tombol.addEventListener("click",()=>{
+        try{ if(typeof kirimGoatCounter==="function")
+          kirimGoatCounter("download-apk","Download APK SKP Generator"); }catch(e){}
+        try{ if(typeof catatCounterRealtime==="function")
+          catatCounterRealtime("unduhan"); }catch(e){}
+        const label=document.getElementById("wajibUpdateLabel");
+        if(label) label.textContent="Mengunduh APK 1.6\u2026";
+        const catatan=document.getElementById("wajibUpdateCatatan");
+        if(catatan) catatan.textContent="Setelah unduhan selesai, ketuk notif unduhan lalu Install / Update. Sesudah itu buka SKP Generator dari ikon aplikasi.";
+      });
+      try{ tombol.focus({preventScroll:true}); }catch(e){}
+    }
+    return; /* layar wajib menggantikan banner kecil */
+  }
+  /* Entri wajibApk bukan banner: di luar browser Android (di dalam
+     APK/desktop/iPhone) tidak ada notifikasi apa pun yang tampil. */
+  if(INFO_UPDATE[0]&&INFO_UPDATE[0].wajibApk) return;
   /* Hanya notifikasi terbaru yang boleh tampil. Entri lama otomatis
      dianggap sudah terlihat, terutama untuk pengguna baru, supaya
      tidak muncul berurutan pada kunjungan berikutnya. */
@@ -10469,6 +10731,7 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
   const kasar=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
   const android=!diAplikasi&&(/Android/i.test(ua)
     ||(kasar&&/Linux|X11/i.test(ua)&&!/Windows|Macintosh|Mac OS/i.test(ua)));
+  if(update.hanyaAndroid&&!android) return;
   function tutup(){
     tandaiDilihat(update.id);
     kotak.classList.remove("tampil");
@@ -10479,6 +10742,21 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     const teks=document.createElement("span"); teks.className="iu-ringkas-teks";
     teks.textContent=update.ringkas;
     const baris=document.createElement("div"); baris.className="iu-tombol";
+    if(update.apk&&android){
+      const tautanApk=document.getElementById("uaApk");
+      const a=document.createElement("a");
+      a.id="infoUpdateApk";
+      a.href=tautanApk?tautanApk.getAttribute("href"):"generator-laporan-skp.apk";
+      a.setAttribute("download","");
+      a.textContent="Update APK";
+      a.addEventListener("click",()=>{
+        try{ if(typeof kirimGoatCounter==="function")
+          kirimGoatCounter("download-apk","Download APK SKP Generator"); }catch(e){}
+        try{ if(typeof catatCounterRealtime==="function")
+          catatCounterRealtime("unduhan"); }catch(e){}
+      });
+      baris.appendChild(a);
+    }
     const btnM=document.createElement("button");
     btnM.type="button"; btnM.id="infoUpdateMengerti";
     btnM.textContent="Mengerti"; btnM.addEventListener("click",tutup);
@@ -10486,7 +10764,10 @@ else window.addEventListener("load",()=>setTimeout(muatGoatCounter,0));
     btnX.type="button"; btnX.className="iu-tutup"; btnX.textContent="\u00d7";
     btnX.setAttribute("aria-label","Tutup notifikasi update");
     btnX.addEventListener("click",tutup);
-    baris.append(btnM,btnX);
+    /* Dengan tombol Update APK, Mengerti ditiadakan supaya teks
+       satu baris tidak terpotong di HP; X tetap untuk menutup. */
+    if(update.apk&&android) baris.append(btnX);
+    else baris.append(btnM,btnX);
     kotak.append(teks,baris);
   } else {
   const kepala=document.createElement("div"); kepala.className="iu-kepala";
