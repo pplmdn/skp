@@ -515,20 +515,22 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .th-ttd-kp{width:46%;margin:34px 0 0 auto;page-break-inside:avoid;break-inside:avoid}
   #laporan .di-bab{font-weight:bold;margin:14px 0 4px}
   #laporan .di-sub{margin:2px 0 2px 20px}
-  /* Penuntun Daftar Isi memakai rangkaian karakter titik keyboard
-     sungguhan, bukan gambar latar, supaya tampak natural seperti daftar
-     isi dokumen resmi di pratinjau maupun cetak/PDF. Rangkaian titik
-     mengisi ruang flex lalu terpotong rapi oleh overflow wadahnya.
-     Line-height judul, titik, dan nomor disamakan dan baris flex rata
-     bawah, sehingga titik sejajar garis dasar baris terakhir judul dan
-     nomor halaman tetap satu kolom lebar tetap rata kanan. */
-  #laporan .di-bab,#laporan .di-sub{display:flex;align-items:flex-end;font-size:.92em}
-  #laporan .di-judul{flex:0 1 auto;min-width:0;line-height:1.5}
-  #laporan .di-titik{flex:1 1 0;min-width:18px;margin:0 6px;
+  /* Penuntun Daftar Isi/Tabel/Gambar: titik memenuhi lebar baris
+     terakhir di belakang judul; latar putih judul menutup titik di
+     belakang teksnya, sehingga titik tampak mulai tepat sesudah kata
+     terakhir walau judul/caption panjang sampai 2 baris, dan nomor
+     halaman tetap satu kolom tetap rata kanan. */
+  #laporan .di-bab,#laporan .di-sub{position:relative;font-size:.92em;
+    line-height:1.5;padding-right:3em}
+  #laporan .di-judul{position:relative;z-index:1;background:#fff;
+    padding-right:6px;line-height:1.5;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone}
+  #laporan .di-titik{position:absolute;left:0;right:3em;bottom:0;
     overflow:hidden;white-space:nowrap;line-height:1.5;
     letter-spacing:.08em;font-weight:400;color:#444}
-  #laporan .di-nomor{flex:0 0 2.4em;width:2.4em;text-align:right;
-    line-height:1.5;font-variant-numeric:tabular-nums}
+  #laporan .di-nomor{position:absolute;right:0;bottom:0;width:2.4em;
+    text-align:right;background:#fff;line-height:1.5;
+    font-variant-numeric:tabular-nums}
   /* Foto lampiran tahunan: tabel tak terlihat, 2 foto per baris,
      foto berikutnya otomatis turun ke baris baru. Di pratinjau layar
      kotak diskalakan proporsional mengikuti lebar pratinjau; saat
@@ -954,7 +956,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.7.4</span>
+    <span class="ua-versi">Versi 2.7.7</span>
   </div>
 </header>
 <div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b></span></div>
@@ -1715,6 +1717,7 @@ Input e-RDKK usulan Gapoktan.</textarea>
     <div id="formSuratPernyataan" style="display:none">
     <h2>Surat Pernyataan</h2>
     <label>Unit Kerja</label><input id="spUnit" value="">
+    <label>Wilayah Binaan</label><input id="spWilayah" value="" placeholder="Otomatis mengikuti WKPP profil, bisa diedit manual">
     <label>Kecamatan</label><input id="spKecamatan" value="">
     <label>Kabupaten</label><input id="spKabupaten" value="">
     <label>Indikator Kinerja SKP</label>
@@ -2870,6 +2873,38 @@ function sinkronWilayahProfil(paksaTempat=false){
   if($("ttdTempat")&&(paksaTempat||!ttdTempatManual)) $("ttdTempat").value=kec;
 }
 ["profilKecamatan","profilKabupaten","namaBpp"].forEach(id=>$(id).addEventListener("input",()=>{sinkronWilayahProfil();generate();}));
+/* Wilayah Binaan Surat Pernyataan (semua kategori): otomatis dari
+   WKPP profil (kolom Wilayah Kerja; bila kosong, daftar WKPP
+   kategori yang sudah terisi), posisi di atas Kecamatan. Edit
+   manual dihormati: mengetik menandainya manual (tersimpan di
+   autosave), mengosongkan lalu keluar kolom mengembalikannya
+   otomatis mengikuti profil lagi. */
+let spWilayahManual=false, spWilayahOtomatisTerakhir="";
+function teksWilayahBinaanSp(){
+  const profil=rapiNama($("wilayah")?.value.trim()||"");
+  if(profil) return profil;
+  for(const id of ["hortiWkpp","lttWkpp","ltt2Wkpp","penWkpp","als2Wkpp",
+      "terWkpp","iriWkpp","cp2Wkpp","rdkk2Wkpp"]){
+    const desa=daftarDesaWkpp($(id)?.value||"");
+    if(desa.length) return desa.map(namaDesaSasaran).join(", ");
+  }
+  return "";
+}
+function sinkronWilayahBinaanSp(){
+  const el=$("spWilayah"); if(!el||spWilayahManual) return;
+  const otomatis=teksWilayahBinaanSp();
+  if(!el.value.trim()||el.value.trim()===spWilayahOtomatisTerakhir){
+    el.value=otomatis; spWilayahOtomatisTerakhir=otomatis;
+  }
+}
+if($("spWilayah")){
+  $("spWilayah").addEventListener("input",()=>{
+    spWilayahManual=!!$("spWilayah").value.trim();
+  });
+  $("spWilayah").addEventListener("blur",()=>{
+    if(!$("spWilayah").value.trim()){ spWilayahManual=false; generate(); }
+  });
+}
 /* Sasaran mengikuti WKPP/profil otomatis (Hortikultura, LTT,
    Hilirisasi). Contoh fiktif lama (Desa Sukamaju dst, Kecamatan
    Sukamukti) bukan isi: nilai bawaan lama dan teks otomatis pola
@@ -6795,6 +6830,7 @@ function generateSuratPernyataan(bulan){
     <tr><td>NIP</td><td>:</td><td>${esc($("nip").value)}</td></tr>
     <tr><td>Jabatan</td><td>:</td><td>${esc(rapiNama($("jabatan").value))}</td></tr>
     <tr><td>Unit Kerja</td><td>:</td><td>${esc(rapiNama($("spUnit").value))}</td></tr>
+    <tr><td>Wilayah Binaan</td><td>:</td><td>${esc(rapiNama($("spWilayah").value))}</td></tr>
     <tr><td>Kecamatan</td><td>:</td><td>${esc(rapiNama($("spKecamatan").value))}</td></tr>
     <tr><td>Kabupaten</td><td>:</td><td>${esc(rapiNama($("spKabupaten").value))}</td></tr>
   </table>
@@ -7105,6 +7141,21 @@ function adaDaftarGambar(){
   return daftarGrafikTahunan().length>0
     ||fotoTahunan.some(d=>(d||[]).length>0);
 }
+function ringkasCaptionDaftarGambar(ket){
+  /* Daftar Gambar: caption diringkas agar tiap entri 1 baris.
+     Tanggal dalam kurung dan ekor lokasi (kecamatan/kabupaten)
+     dibuang; caption lengkap tetap tampil di lampiran. */
+  let t=String(ket||"").trim().replace(/\s+/g," ");
+  t=t.replace(/\s*\([^)]*\d{4}\)\.?$/,"");
+  t=t.replace(/,\s*Kecamatan\b.*$/i,"").replace(/\s+di Kecamatan\b.*$/i,"");
+  t=t.replace(/,\s*Kabupaten\b.*$/i,"").replace(/\.$/,"");
+  if(t.length>76){
+    const potong=t.slice(0,76);
+    const batas=Math.max(potong.lastIndexOf(", "),potong.lastIndexOf(" dan "));
+    t=(batas>40?potong.slice(0,batas):potong.slice(0,potong.lastIndexOf(" "))).trim().replace(/[,;]$/,"")+"…";
+  }
+  return t;
+}
 function daftarTabelGambarHtml(){
   /* Tiap entri bertitik-titik keyboard dan nomor halaman tujuannya,
      sama seperti entri Daftar Isi (termasuk entri DAFTAR TABEL dan
@@ -7117,9 +7168,9 @@ function daftarTabelGambarHtml(){
       tabelTampil.map(t=>entri(`Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}`,"tabel:"+t.id)).join("")+"</div>";
   }
   const gambar=[];
-  daftarGrafikTahunan().forEach(t=>gambar.push({teks:`Gambar ${nomorGambarGrafik(t)}. ${esc(t.grafik.judul||t.judul||"")}`,kunci:"gambar:"+t.id}));
+  daftarGrafikTahunan().forEach(t=>gambar.push({teks:`Gambar ${nomorGambarGrafik(t)}. ${esc(ringkasCaptionDaftarGambar(t.grafik.judul||t.judul||""))}`,kunci:"gambar:"+t.id}));
   let n=jumlahGambarGrafik();
-  urutanGambarLampiranTahunan().forEach(f=>{ n++; gambar.push({teks:`Gambar ${n}. ${esc(f.ket||"")}`,kunci:"gambar-foto:"+n}); });
+  urutanGambarLampiranTahunan().forEach(f=>{ n++; gambar.push({teks:`Gambar ${n}. ${esc(ringkasCaptionDaftarGambar(f.ket||""))}`,kunci:"gambar-foto:"+n}); });
   if(gambar.length){
     hasil+=`<div class="dis2-hal th-hal-romawi"><p class="th-judul-hal" data-di-tujuan="daftar-gambar">Daftar Gambar</p>`+
       gambar.map(g=>entri(g.teks,g.kunci)).join("")+"</div>";
@@ -7915,7 +7966,7 @@ async function ekstrakBulananAI(){
 }
 renderBarisEkstrak();
 
-function generate(){ sinkronSasaranWilayah(); generateIsi(); rapikanKapitalWilayahPratinjau(); perbaruiJudulDokumen(); }
+function generate(){ sinkronWilayahBinaanSp(); sinkronSasaranWilayah(); generateIsi(); rapikanKapitalWilayahPratinjau(); perbaruiJudulDokumen(); }
 /* Nama berkas PDF diambil browser dari document.title. Judul tab
    selalu mengikuti kategori/versi/bulan/tahun/komoditas aktif agar
    nama berkas otomatis sesuai laporan yang sedang dibuat, termasuk
@@ -8178,7 +8229,7 @@ function unduhDoc(){
   a.download=judulLaporan()+".doc";
   a.click(); URL.revokeObjectURL(a.href);
 }
-const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","profilProvinsi","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62","thRingkasan","thPustaka"];
+const FIELD=["nama","nip","jabatan","wilayah","profilKecamatan","profilKabupaten","profilProvinsi","bulan","bpNama","bpDesa","bpKomoditi","bpLuas","bpAnggota","bpStatus","ttdTempat","namaBpp","koordinator","nipKoordinator","kategori","versiLaporan","cpclPembuka","cpclKegiatan","disPangkat","disDasar","dis2Pangkat","dis2Dasar","hortiKomoditas","hortiWkpp","hortiKecamatan","hortiLatar","hortiTujuan","hortiSasaran","hortiTempat","hortiKeyword","hortiJumlahMateri","lttKabupaten","lttWkpp","lttKecamatan","lttLatar","lttTujuan","lttSasaran","lttWaktu","lttKomoditas","lttKeyword","lttHasil","lttTabelDesa","spUnit","spWilayah","spKecamatan","spKabupaten","spIndikator","spAlasan","rdkk2Wkpp","rdkk2Kecamatan","rdkk2Poktan","rdkk2StatusTotal","ltt2Wkpp","ltt2Kecamatan","ltt2TargetPadi","ltt2TargetJagung","als2Wkpp","als2Kecamatan","terKomoditi","terKecamatan","terWkpp","iriWkpp","iriKecamatan","verBpp","verKecamatan","cp2Wkpp","cp2Kecamatan","penWkpp","penKecamatan","thTahun","thJenjang","thProvinsi","thKata","th11","th12","th13","th21","th22","th23","th24","th31","th32","th33","th34","th41","th42","th43","th5","th61","th62","thRingkasan","thPustaka"];
 
 /* ===== Simpan otomatis seluruh progres form =====
    Semua isian teks semua kategori/varian disimpan ke localStorage
@@ -8320,7 +8371,7 @@ function simpanProgres(){
   WADAH_DINAMIS.forEach(id=>{
     const w=$(id); if(w) dinamis[id]=htmlWadahDinamis(w,daftarBerkas);
   });
-  const data={v:1,waktu:Date.now(),statis,dinamis,spPerKategori,sasaranManual,
+  const data={v:1,waktu:Date.now(),statis,dinamis,spPerKategori,sasaranManual,spWilayahManual,
     ekstrakBulan:barisEkstrak.map(b=>b.bulan),tabelTahunan,idTabelBerikut};
   try{
     localStorage.setItem(PROGRES_KEY,JSON.stringify(data));
@@ -8426,6 +8477,9 @@ function pulihkanProgres(){
       renderBarisEkstrak();
     }
     if(Array.isArray(data.tabelTahunan)){ tabelTahunan=data.tabelTahunan; idTabelBerikut=data.idTabelBerikut||(Math.max(0,...tabelTahunan.map(t=>t.id||0))+1); }
+    if(typeof data.spWilayahManual==="boolean")
+      spWilayahManual=data.spWilayahManual;
+    if(!spWilayahManual) spWilayahOtomatisTerakhir=$("spWilayah").value.trim();
     if(data.sasaranManual&&typeof data.sasaranManual==="object")
       Object.keys(sasaranManual).forEach(id=>{
         if(typeof data.sasaranManual[id]==="boolean")
@@ -9562,7 +9616,7 @@ function frasaTujuanPratinjau(el){
   if(/^(kategori|versiLaporan)$/.test(id)) return null;
   if(/^(bulan|profil|nama|nip|jabatan|wilayah|profilKecamatan|profilKabupaten|profilProvinsi|thTahun|thJenjang|thProvinsi)$/.test(id))
     return ["__atas__"];
-  if(/^(spUnit|spKecamatan|spKabupaten|spIndikator|spAlasan)$/.test(id))
+  if(/^(spUnit|spWilayah|spKecamatan|spKabupaten|spIndikator|spAlasan)$/.test(id))
     return ["surat pernyataan"];
   if(/(^|\s)(d-foto|d-foto-daftar)(\s|$)/.test(kelas)||el.closest&&el.closest(".d-foto-daftar"))
     return ["pemantauan pelaksanaan kegiatan"];
