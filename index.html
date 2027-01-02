@@ -910,6 +910,8 @@ button:disabled{opacity:.65;cursor:wait}
   #laporan .th-tabel-data th,#laporan .th-tabel-data td{border:1px solid #000;padding:5px 7px;font-size:.95em}
   #laporan .th-tabel-data th{background:#e8f5e9}
   #laporan .th-tabel-data .th-kolom-no{width:44px;text-align:center}
+  #laporan .th-tabel-rekap{table-layout:fixed}
+  #laporan .th-tabel-rekap .th-kolom-tanggal,#laporan .th-tabel-rekap .th-kolom-lokasi,#laporan .th-tabel-rekap .th-kolom-peserta{white-space:nowrap;word-break:normal;overflow-wrap:normal}
   .th-tabel-editor .th-kolom-no{width:44px;text-align:center;background:#e8f5e9;font-weight:bold;color:#2e7d32}
   #laporan .th-judul-tabel{text-align:center;font-weight:bold;margin:14px 0 4px;
     break-after:avoid;page-break-after:avoid}
@@ -956,7 +958,7 @@ button:disabled{opacity:.65;cursor:wait}
     <a class="ua-tombol" id="uaApk" href="generator-laporan-skp.apk?v=15" download>Download APK</a>
     <a class="ua-tombol" id="uaEkstensi" href="ekstensi-chrome.zip" download>Download Ekstensi Chrome</a>
     <button type="button" class="ua-tombol ua-sekunder" id="uaTutorial">Tutorial Pasang Ekstensi</button>
-    <span class="ua-versi">Versi 2.7.7</span>
+    <span class="ua-versi">Versi 2.7.8</span>
   </div>
 </header>
 <div id="statistikPublik" class="statistik-publik no-print" aria-label="Statistik pengguna SKP Generator"><span class="stat-online" id="statOnlineWrap"><span class="stat-titik">●</span> <b id="statOnline">1</b> online</span><span class="stat-total" id="statTotalWrap"><span id="statPemisah"> · </span>Unduhan <b id="statUnduhan">…</b></span></div>
@@ -7098,9 +7100,13 @@ function angkaSel(v){
   const n=parseFloat(t); return isNaN(n)?NaN:n;
 }
 function htmlTabelTahunan(t){
-  const baris=(t.sel||[]).map((r,i)=>"<tr>"+(i===0?`<th class="th-kolom-no">No</th>`:`<td class="th-kolom-no">${i}</td>`)+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>");
+  const kepala=(t.sel&&t.sel[0])||[];
+  const rekap=kepala.length===4&&/lokasi/i.test(kepala[2]||"")&&/peserta/i.test(kepala[3]||"");
+  const kelasSel=j=>rekap&&j===0?' class="th-kolom-tanggal"':rekap&&j===2?' class="th-kolom-lokasi"':rekap&&j===3?' class="th-kolom-peserta"':"";
+  const baris=(t.sel||[]).map((r,i)=>"<tr>"+(i===0?`<th class="th-kolom-no">No</th>`:`<td class="th-kolom-no">${i}</td>`)+r.map((c,j)=>i===0?`<th${kelasSel(j)}>${esc(c)}</th>`:`<td${kelasSel(j)}>${esc(c)}</td>`).join("")+"</tr>");
   const barisTabel=baris.length?"<thead>"+baris[0]+"</thead><tbody>"+baris.slice(1).join("")+"</tbody>":"";
-  return `<p class="th-judul-tabel" data-di-tujuan="tabel:${t.id}">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data">${barisTabel}</table>`+htmlGrafikTahunan(t);
+  const colgroup=rekap?'<colgroup><col style="width:40px"><col style="width:76px"><col><col style="width:118px"><col style="width:76px"></colgroup>':"";
+  return `<p class="th-judul-tabel" data-di-tujuan="tabel:${t.id}">Tabel ${nomorTabel(t)}. ${esc(t.judul||"")}</p><table class="th-tabel-data${rekap?" th-tabel-rekap":""}">${colgroup}${barisTabel}</table>`+htmlGrafikTahunan(t);
 }
 function htmlGrafikTahunan(t){
   if(!t.grafik||!t.grafik.aktif) return "";
